@@ -8,14 +8,32 @@
 <style>
 body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;user-select:none;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#top{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font-size:14px;font-weight:600}
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;font-size:13px;font-weight:700;border-bottom:1px solid #e5e7eb}
+.side{display:flex;align-items:center;gap:6px;min-width:0}
+.side.r{flex-direction:row-reverse}
+.who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{flex:1;min-width:40px;max-width:200px;height:15px;border-radius:8px;background:#eef2f7;position:relative;overflow:hidden}
+.hp i{position:absolute;top:0;bottom:0;left:0;background:#3b82f6}
+.side.r .hp i{left:auto;right:0;background:#ef4444}
+.hp span{position:absolute;inset:0;font-size:10px;line-height:15px;text-align:center}
+.chip{padding:2px 8px;border-radius:10px;background:#f1f5f9;font-size:12px;white-space:nowrap}
+.chip.gold{background:#fef3c7}
+#augT{font-size:12px;padding:3px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e5e7eb;white-space:nowrap}
+#augT.on{background:#fef3c7;border-color:#f59e0b}
+.grid6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 3px repeat(2,minmax(0,1fr));gap:6px}
+.sep{background:#e5e7eb;border-radius:2px}
 #wrap{flex:1;min-height:0;position:relative}
 canvas{width:100%;height:100%;display:block}
-#bar{display:flex;gap:6px;padding:6px}
-#bar button{white-space:pre-line;line-height:1.25}
+#bar{padding:6px;border-top:1px solid #e5e7eb}
+#bar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px 8px;min-width:0;overflow:hidden;border-color:#cbd5e1}
+#bar button:not(:disabled){border-color:#111}
+#bar .l1{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bar .l2{font-size:11px;font-weight:500;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bar .pg{position:absolute;left:0;bottom:0;height:4px;background:#facc15}
+#bar .ag{position:absolute;top:2px;right:4px;font-size:12px}
+#bar .act{background:#f8fafc}
 #augBar{display:none;flex-direction:column;gap:4px;padding:6px 6px 0}
 #augBar .t{font-size:12px;font-weight:700;color:#a16207}
-#augBar .r{display:flex;gap:6px}
 #augBar .c{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 #augBar button{flex:none;text-align:left;font-size:11px;line-height:1.3;padding:5px 6px;border-color:#ca8a04;background:#fefce8;white-space:pre-line}
 button{flex:1;padding:8px 4px;border:1.5px solid #111;border-radius:8px;background:#fff;color:#111;font:600 13px system-ui,sans-serif}
@@ -68,27 +86,31 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #end div{display:flex;gap:10px}
 #end button{flex:none;white-space:nowrap;padding:10px 24px}
 </style>
-<div id="top"><span id="me"></span><span id="foe"></span></div>
+<div id="top">
+<div class="side"><span class="who" id="meN"></span><div class="hp"><i id="meH"></i><span id="meHT"></span></div><span class="chip" id="meA"></span><span class="chip gold" id="meG"></span></div>
+<div id="augT"></div>
+<div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span></div>
+</div>
 <div id="wrap"><canvas id="c"></canvas><div id="end"><span id="msg"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
-<div id="bar"></div>
+<div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.12';
+const VERSION='0.13';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
  {name:'인간',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'적 유닛 전체에 45 피해 (시대가 오를수록 강해짐)',passive:'',units:[
   U('민병','🗡️',1,50,105,17,24,28,1,24),
   U('궁수','🏹',1,80,60,15,150,25,1.2,24,{fx:'arrow'}),
-  U('기사','🐴',2,160,330,30,30,30,1.3,36,{charge:true}),
-  U('대포','💣',3,280,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
+  U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
+  U('대포','💣',3,230,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
  {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도 1.4배',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸움 (해골은 피해를 받지 않고, 고블린과 같은 공격력)',units:[
-  U('고블린','👺',1,30,70,14,22,42,.9,22),
-  U('독침꾼','🦂',1,65,65,9,115,32,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
-  U('트롤','👹',2,150,460,28,28,22,1.5,40),
-  U('드래곤','🐉',3,280,380,45,110,29,2,44,{splash:50,fx:'fire'})]},
+  U('고블린','👺',1,30,70,14,22,50,.9,22),
+  U('독침꾼','🦂',1,65,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
+  U('트롤','👹',2,150,400,25,28,22,1.5,40),
+  U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
  {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 50% 감소',passive:'유닛이 초당 최대 체력의 1%씩 자가 수리',units:[
   U('전투봇','🤖',1,70,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
@@ -495,27 +517,44 @@ function draw(){
 }
 const bar=$('bar'),btns=[],CMDS=[0,1,2,3,'skill','age'];
 function act(id){if(!running||S.over!==null)return;if(mode==='guest')send({t:'c',c:id});else command(me,id)}
-CMDS.forEach(id=>{const b=document.createElement('button');b.onclick=()=>act(id);bar.appendChild(b);btns.push(b)});
+const mk=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.appendChild(e);return e};
+CMDS.forEach((id,i)=>{
+ if(i===4)mk('div','sep',bar);
+ const b=mk('button',i<4?'':'act',bar);b.onclick=()=>act(id);
+ b.p={l1:mk('span','l1',b),l2:mk('span','l2',b),pg:mk('i','pg',b),ag:mk('span','ag',b)};btns.push(b);
+});
 const setT=(b,t)=>{if(b.textContent!==t)b.textContent=t};
 const augBar=$('augBar');
-augBar.innerHTML='<div class="t"></div><div class="r"></div>';
-const augCells=[0,1,2,3,4,5].map(()=>{const c=document.createElement('div');c.className='c';augBar.lastChild.appendChild(c);return c});
+const augTitle=mk('div','t',augBar),augRow=mk('div','grid6',augBar);
+const augCells=[0,1,2,3,4,5,6].map(i=>mk('div',i<4?'c':'',augRow));
 const augBtns=[0,1,2,3].map(i=>[0,1].map(()=>{const b=document.createElement('button');augCells[i].appendChild(b);return b}));
 function ui(){
- const a=S.p[me],b=S.p[1-me],f=F[a.f];
- const at=Math.max(0,Math.ceil(S.augT));
- $('me').textContent=`${f.name} ♥${Math.max(0,Math.ceil(a.base))} · ${a.age}시대 · ${Math.floor(a.gold)}골드 · 증강 ${Math.floor(at/60)}:${String(at%60).padStart(2,'0')}`;
- $('foe').textContent=`${mode==='ai'?'컴퓨터':'상대'}(${F[b.f].name}) ♥${Math.max(0,Math.ceil(b.base))} · ${b.age}시대`;
- f.units.forEach((d,i)=>{const lock=a.age<d.age;const ag=AUG[a.aug[i]],tag=ag?' '+ag.icon:'';setT(btns[i],lock?`🔒 ${d.name} (${d.age}시대)\n${kind(d)}${tag}`:`${d.icon} ${d.name} ${costOf(me,i)}\n${kind(d)}${tag}`);btns[i].disabled=lock||a.gold<costOf(me,i)});
+ const a=S.p[me],b=S.p[1-me],f=F[a.f],fb=F[b.f];
+ const hpTxt=v=>Math.max(0,Math.ceil(v)),pct=v=>Math.max(0,Math.min(100,v/10))+'%';
+ setT($('meN'),`${f.icon} ${f.name}`);$('meH').style.width=pct(a.base);setT($('meHT'),`♥ ${hpTxt(a.base)}`);
+ setT($('meA'),`${a.age}시대`);setT($('meG'),`💰 ${Math.floor(a.gold)}`);
+ setT($('foN'),`${mode==='ai'?'컴퓨터':'상대'} · ${fb.icon} ${fb.name}`);$('foH').style.width=pct(b.base);setT($('foHT'),`♥ ${hpTxt(b.base)}`);
+ setT($('foA'),`${b.age}시대`);
+ const at=Math.max(0,Math.ceil(S.augT)),done=Object.keys(a.aug).length>=4,choosing=a.pend>0&&!done;
+ setT($('augT'),done?'✨ 증강 완료':choosing?'✨ 증강 선택!':`✨ 다음 증강 ${Math.floor(at/60)}:${String(at%60).padStart(2,'0')}`);
+ $('augT').className=choosing?'on':'';
+ f.units.forEach((d,i)=>{const lock=a.age<d.age,ag=AUG[a.aug[i]],c=costOf(me,i),p=btns[i].p;
+  setT(p.l1,lock?`🔒 ${d.name}`:`${d.icon} ${d.name}`);
+  setT(p.l2,lock?`${d.age}시대에 열림`:`💰${c} · ${kind(d)}`);
+  setT(p.ag,ag?ag.icon:'');
+  p.pg.style.width=lock?'0':Math.min(100,a.gold/c*100)+'%';p.pg.style.background=a.gold>=c?'#22c55e':'#facc15';
+  btns[i].disabled=lock||a.gold<c});
  const ch=running&&S.over===null?augChoices(me):[];augBar.style.display=ch.length?'flex':'none';
  if(ch.length){
-  setT(augBar.firstChild,`✨ 증강을 하나 고르세요 (유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''})`);
+  setT(augTitle,`✨ 증강을 하나 고르세요 (유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''})`);
   augBtns.forEach((pair,i)=>{const opts=ch.filter(x=>x.u===i);
    pair.forEach((b,j)=>{const x=opts[j];b.style.visibility=x?'visible':'hidden';
     if(x){setT(b,`${x.icon} ${x.name}\n${x.desc}`);b.onclick=()=>act('aug:'+x.id)}})});
  }
- btns[4].textContent=a.skill>0?`${f.skill} ${Math.ceil(a.skill)}초`:`✨ ${f.skill}`;btns[4].disabled=a.skill>0;
- btns[5].textContent=a.age>=3?'최종 시대':`⬆ 시대 ${upCost(a.age)}`;btns[5].disabled=a.age>=3||a.gold<upCost(a.age);
+ {const p=btns[4].p;setT(p.l1,`✨ ${f.skill}`);setT(p.l2,a.skill>0?`${Math.ceil(a.skill)}초 남음`:'사용 가능');
+  p.pg.style.width=(a.skill>0?(1-a.skill/f.skillCd)*100:100)+'%';p.pg.style.background=a.skill>0?'#93c5fd':'#3b82f6';btns[4].disabled=a.skill>0}
+ {const p=btns[5].p,uc=upCost(a.age);setT(p.l1,a.age>=3?'🏆 최종 시대':`⬆ ${a.age+1}시대로`);setT(p.l2,a.age>=3?'모든 유닛 열림':`💰${uc}`);
+  p.pg.style.width=a.age>=3?'0':Math.min(100,a.gold/uc*100)+'%';p.pg.style.background=a.gold>=uc?'#22c55e':'#facc15';btns[5].disabled=a.age>=3||a.gold<uc}
 }
 addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(CMDS[i])});
 function loop(t){
