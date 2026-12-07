@@ -13,6 +13,9 @@ body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;displa
 canvas{width:100%;height:100%;display:block}
 #bar{display:flex;gap:6px;padding:6px}
 #bar button{white-space:pre-line;line-height:1.25}
+#augBar{display:none;gap:6px;padding:6px 6px 0;align-items:stretch}
+#augBar b{align-self:center;font-size:13px;white-space:nowrap}
+#augBar button{text-align:left;font-size:12px;line-height:1.35;border-color:#ca8a04;background:#fefce8;white-space:pre-line}
 button{flex:1;padding:8px 4px;border:1.5px solid #111;border-radius:8px;background:#fff;color:#111;font:600 13px system-ui,sans-serif}
 button:disabled{opacity:.35}
 select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-radius:8px;padding:7px;background:#fff;color:#111}
@@ -36,7 +39,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #info p{margin:6px 0}
 #info table{border-collapse:collapse;width:100%;margin:6px 0}
 #info th,#info td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:center;white-space:nowrap}
-#info td:last-child{white-space:normal;text-align:left;min-width:150px}
+#info td:nth-last-child(-n+2){white-space:normal;text-align:left;min-width:150px}
 #infoClose{flex:none;width:100%;margin-top:6px;padding:9px}
 </style>
 <div id="pick">
@@ -65,11 +68,12 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 </style>
 <div id="top"><span id="me"></span><span id="foe"></span></div>
 <div id="wrap"><canvas id="c"></canvas><div id="end"><span id="msg"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="augBar"></div>
 <div id="bar"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.7';
+const VERSION='0.8';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -78,42 +82,91 @@ const F=[
   U('궁수','🏹',1,80,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,330,30,30,30,1.3,36,{charge:true}),
   U('대포','💣',3,280,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
- {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:40,skillDesc:'7초 동안 내 유닛의 이동·공격 속도 1.4배',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸움 (해골은 피해를 받지 않고, 고블린과 같은 공격력)',units:[
+ {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도 1.4배',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸움 (해골은 피해를 받지 않고, 고블린과 같은 공격력)',units:[
   U('고블린','👺',1,30,70,14,22,42,.9,22),
   U('독침꾼','🦂',1,65,65,9,115,32,1.1,24,{poison:{dps:4,dur:4},fx:'dart'}),
   U('트롤','👹',2,150,460,28,28,22,1.5,40),
   U('드래곤','🐉',3,280,380,45,110,29,2,44,{splash:50,fx:'fire'})]},
- {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:40,skillDesc:'3초 동안 내 유닛이 받는 피해 50% 감소',passive:'유닛이 초당 최대 체력의 1%씩 자가 수리',units:[
+ {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 50% 감소',passive:'유닛이 초당 최대 체력의 1%씩 자가 수리',units:[
   U('전투봇','🤖',1,70,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
-  U('중장갑봇','🦾',2,190,390,30,28,20,1.4,38,{splash:55,fx:'shock'}),
+  U('중장갑봇','🦾',2,190,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile'})]}];
+// 증강: [진영, 유닛 번호, 이름, 아이콘, 설명, 효과]
+const AUG_LIST=[
+ [0,0,'방패벽','🛡️','받는 피해 30% 감소',{armor:.7}],
+ [0,0,'약탈','💰','적을 처치하면 8골드 추가',{killGold:8}],
+ [0,1,'관통 화살','🎯','3번째 공격마다 반경 30의 범위 공격',{nth:{n:3,splash:30}}],
+ [0,1,'불화살','🔥','맞은 적이 3초 동안 초당 4 화상 피해',{burn:{dps:4,dur:3}}],
+ [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 2배에서 3배로',{chargeMul:3}],
+ [0,2,'기사도','⚜️','체력 40% 증가',{hpMul:1.4}],
+ [0,3,'대구경 포탄','💥','폭발 범위 50% 증가',{splashMul:1.5}],
+ [0,3,'충격탄','❄️','맞은 적의 이동속도가 2초 동안 50% 감소',{slow:{mul:.5,dur:2}}],
+ [1,0,'약탈자','💰','적을 처치하면 10골드 추가',{killGold:10}],
+ [1,0,'쌍둥이','👯','뽑을 때 25% 확률로 한 마리 더 나옴',{twin:.25}],
+ [1,1,'맹독','☠️','중독 피해 2배',{poisonMul:2}],
+ [1,1,'마비독','🕸️','맞은 적의 이동속도가 4초 동안 40% 감소',{slow:{mul:.6,dur:4}}],
+ [1,2,'재생','💚','초당 최대 체력의 2% 회복',{regen:.02}],
+ [1,2,'거대화','⬆️','체력 30%, 공격력 20% 증가',{hpMul:1.3,dmgMul:1.2}],
+ [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해',{burn:{dps:6,dur:3}}],
+ [1,3,'긴 숨결','🌬️','사거리 40 증가',{rangeAdd:40}],
+ [2,0,'자폭 장치','💣','파괴되면 주변(반경 40)에 30 피해',{deathBlast:{dmg:30,r:40}}],
+ [2,0,'강화 장갑','🛡️','받는 피해 25% 감소',{armor:.75}],
+ [2,1,'과충전','⚡','3번째 공격마다 피해 2배',{nth:{n:3,mult:2}}],
+ [2,1,'냉각 레이저','❄️','맞은 적의 이동속도가 2초 동안 40% 감소',{slow:{mul:.6,dur:2}}],
+ [2,2,'중력장','🌀','충격파에 맞은 적의 이동속도가 1.5초 동안 40% 감소',{slow:{mul:.6,dur:1.5}}],
+ [2,2,'증강 장갑','⬆️','체력 35% 증가',{hpMul:1.35}],
+ [2,3,'다탄두','💥','폭발 범위 50% 증가',{splashMul:1.5}],
+ [2,3,'장거리 유도','🎯','사거리 50 증가',{rangeAdd:50}]];
+const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...fx}));
+const AUG_EVERY=120;  // 증강 주기(초)
+const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
 const SKELETON=U('해골','💀',1,0,3,F[1].units[0].dmg,22,30,.9,20);  // 체력 대신 남은 시간(3초)
 let S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
-const mult=age=>1+(age-1)*0.25, upCost=age=>1000;
+const mult=age=>1+(age-1)*0.25, upCost=age=>750;
 function reset(a,b){
- S={units:[],shots:[],over:null,n:0,ai:0,id:0,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0}))};
+ S={units:[],shots:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},offer:null,pend:0}))};
  $('end').style.display='none';
 }
 function spawn(side,d,x){
  const m=mult(S.p[side].age);
- const hp=d===SKELETON?3:d.hp*m;
- S.units.push({id:S.id++,side,d,ui:F[S.p[side].f].units.indexOf(d),x,hp,max:hp,dmg:d.dmg*m,wait:0,idle:0,lane:S.n++%4});
+ const ui=F[S.p[side].f].units.indexOf(d),a=ui<0?null:AUG[S.p[side].aug[ui]];
+ const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
+ S.units.push({id:S.id++,side,d,ui,x,hp,max:hp,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
 }
-function hurt(e,dmg){if(e.d===SKELETON)return;e.hp-=dmg*(S.p[e.side].shield>0?0.5:1)}
+function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);e.hp-=dmg*(S.p[e.side].shield>0?0.5:1)*(a&&a.armor||1);if(src)e.killer=src}
+const fxAt=(k,x,r,side)=>S.shots.push({k,a:x,b:x,r,t:FX[k],side});
+// 증강 후보 2개 만들기: 아직 증강이 없는 유닛의 증강 중에서 무작위
+function makeOffer(side){
+ const p=S.p[side],pool=AUG.filter(a=>a.f===p.f&&p.aug[a.u]===undefined);
+ if(!pool.length){p.offer=null;p.pend=0;return}
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ p.offer=pool.slice(0,2).map(a=>a.id);
+}
+function pickAug(side,i){
+ const p=S.p[side];if(!p.offer||p.offer[i]===undefined)return false;
+ const a=AUG[p.offer[i]];p.aug[a.u]=a.id;p.offer=null;p.pend--;
+ for(const u of S.units)if(u.side===side&&u.ui===a.u){   // 이미 나와 있는 유닛에도 바로 적용
+  if(a.hpMul){u.hp*=a.hpMul;u.max*=a.hpMul}if(a.dmgMul)u.dmg*=a.dmgMul;fxAt('aura',u.x,0,side)}
+ if(p.pend>0)makeOffer(side);
+ return true;
+}
 // 모든 조작은 command를 거친다. 온라인 버전에서는 상대 명령이 여기로 들어온다.
 function command(side,cmd){
  const p=S.p[side];if(S.over!==null)return false;
+ if(cmd==='aug0'||cmd==='aug1')return pickAug(side,+cmd[3]);
  if(cmd==='age'){if(p.age>=3||p.gold<upCost(p.age))return false;p.gold-=upCost(p.age);p.age++;return true}
  if(cmd==='skill'){
   if(p.skill>0)return false;p.skill=F[p.f].skillCd;
-  if(p.f===0)for(const e of S.units){if(e.side!==side){hurt(e,45*mult(p.age));S.shots.push({k:'rain',a:e.x,b:e.x,r:0,t:FX.rain,side})}}
+  if(p.f===0)for(const e of S.units){if(e.side!==side){hurt(e,45*mult(p.age),{side,ui:-1});S.shots.push({k:'rain',a:e.x,b:e.x,r:0,t:FX.rain,side})}}
   else if(p.f===1)p.rage=7;
   else p.shield=3;
   sweep();return true;
  }
  const d=F[p.f].units[cmd];if(p.age<d.age||p.gold<d.cost)return false;
- p.gold-=d.cost;spawn(side,d,side?W-70:70);return true;
+ p.gold-=d.cost;spawn(side,d,side?W-70:70);
+ const a=AUG[p.aug[cmd]];if(a&&a.twin&&Math.random()<a.twin)spawn(side,d,side?W-45:45);
+ return true;
 }
 // 쓰러진 유닛 정리: 처치 보상과 몬스터 부활
 function sweep(){
@@ -122,12 +175,18 @@ function sweep(){
  for(const u of dead){
   if(u.d===SKELETON)continue;
   S.p[1-u.side].gold+=u.d.cost*0.35;
+  const k=u.killer,ka=k&&k.ui>=0?AUG[S.p[k.side].aug[k.ui]]:null;
+  if(ka&&ka.killGold){S.p[k.side].gold+=ka.killGold;fxAt('gold',u.x,ka.killGold,k.side)}
+  const da=augOf(u);
+  if(da&&da.deathBlast){fxAt('boom',u.x,da.deathBlast.r,u.side);
+   for(const e of S.units)if(e.side!==u.side&&Math.abs(e.x-u.x)<=da.deathBlast.r)hurt(e,da.deathBlast.dmg*mult(S.p[u.side].age),{side:u.side,ui:u.ui})}
   if(S.p[u.side].f===1&&u.d!==SKELETON&&Math.random()<0.25)spawn(u.side,SKELETON,u.x);
  }
 }
 // 컴퓨터: 밀리면 막고, 여유가 있으면 저축해 시대를 올리고, 특수기는 적이 몰리면 쓴다
 function think(side){
  const p=S.p[side],own=S.units.filter(u=>u.side===side),foe=S.units.filter(u=>u.side!==side);
+ if(p.offer)command(side,Math.random()<.5?'aug0':'aug1');
  const power=l=>l.reduce((t,u)=>t+u.d.cost*u.hp/u.max,0);
  const near=u=>side?u.x>W*0.6:u.x<W*0.4;
  if(foe.length>=4&&(p.f===0||own.length>=3))command(side,'skill');
@@ -144,27 +203,41 @@ function step(dt){
  if(S.over!==null)return;
  const lv=mode==='ai'?+$('lv').value:1;
  S.p.forEach((p,i)=>{p.gold+=11*(i?lv:1)*(1+(p.age-1)*0.4)*dt;p.skill-=dt;p.rage-=dt;p.shield-=dt});
+ S.augT-=dt;if(S.augT<=0){S.augT+=AUG_EVERY;S.p.forEach((p,i)=>{p.pend++;if(!p.offer)makeOffer(i)})}
  if(mode==='ai'){S.ai+=dt;if(S.ai>0.6){S.ai=0;think(1)}}
  for(const u of S.units){
   if(u.hp<=0)continue;
   if(u.d===SKELETON){u.hp-=dt;if(u.hp<=0)continue}
-  if(u.poison>0){u.poison-=dt;hurt(u,u.pdps*dt);if(u.hp<=0)continue}
+  if(u.poison>0){u.poison-=dt;hurt(u,u.pdps*dt,u.psrc);if(u.hp<=0)continue}
+  if(u.burn>0){u.burn-=dt;hurt(u,u.bdps*dt,u.bsrc);if(u.hp<=0)continue}
+  if(u.slowT>0)u.slowT-=dt;
+  const A=augOf(u);
+  if(A&&A.regen)u.hp=Math.min(u.max,u.hp+u.max*A.regen*dt);
   if(S.p[u.side].f===2)u.hp=Math.min(u.max,u.hp+u.max*0.01*dt);
-  const d=u.d,dir=u.side?-1:1,boost=S.p[u.side].rage>0?1.4:1;u.wait-=dt*boost;
+  const d=u.d,dir=u.side?-1:1,boost=S.p[u.side].rage>0?1.4:1,slow=u.slowT>0?u.slowM:1;u.wait-=dt*boost;
+  const range=d.range+(A&&A.rangeAdd||0);
   let target=null,best=1e9;
   for(const e of S.units)if(e.side!==u.side&&e.hp>0){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<best){best=g;target=e}}
   const baseGap=(u.side?u.x-60:W-60-u.x)-d.size/2;
   const hitBase=baseGap<best;
-  if(Math.min(best,baseGap)<=d.range){
+  if(Math.min(best,baseGap)<=range){
    if(u.wait<=0){u.wait=d.cd;
-    const dmg=u.dmg*(d.charge&&u.idle>=2?2:1);u.idle=0;
-    const tx=hitBase?(u.side?60:W-60):target.x;
-    if(d.fx)S.shots.push({k:d.fx,a:u.x,b:tx,r:d.splash||0,t:FX[d.fx],side:u.side});
+    u.hits++;
+    const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
+    let dmg=u.dmg*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1);u.idle=0;
+    const splash=(d.splash||0)*(A&&A.splashMul||1)||(sp&&A.nth.splash)||0;
+    const tx=hitBase?(u.side?60:W-60):target.x,src={side:u.side,ui:u.ui};
+    if(d.fx)S.shots.push({k:d.fx,a:u.x,b:tx,r:splash,t:FX[d.fx],side:u.side});
+    if(sp)fxAt('burst',tx,A.nth.splash||14,u.side);
+    const onHit=e=>{hurt(e,dmg,src);
+     if(d.poison){e.poison=d.poison.dur;e.pdps=d.poison.dps*u.dmg/d.dmg*(A&&A.poisonMul||1);e.psrc=src}
+     if(A&&A.burn){e.burn=A.burn.dur;e.bdps=A.burn.dps*mult(S.p[u.side].age);e.bsrc=src}
+     if(A&&A.slow){e.slowT=A.slow.dur;e.slowM=A.slow.mul}};
     if(hitBase)S.p[1-u.side].base-=dmg;
-    else if(d.splash){for(const e of S.units)if(e.side!==u.side&&Math.abs(e.x-tx)<=d.splash)hurt(e,dmg)}
-    else{hurt(target,dmg);if(d.poison){target.poison=d.poison.dur;target.pdps=d.poison.dps*u.dmg/d.dmg}}
+    else if(splash){for(const e of S.units)if(e.side!==u.side&&Math.abs(e.x-tx)<=splash)onHit(e)}
+    else onHit(target);
    }
-  }else{u.idle=(u.idle||0)+dt;u.x+=dir*d.speed*boost*(d.charge&&u.idle>=2?2:1)*dt}
+  }else{u.idle=(u.idle||0)+dt;u.x+=dir*d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*dt}
  }
  sweep();
  S.shots=S.shots.filter(s=>(s.t-=dt)>0);
@@ -181,8 +254,8 @@ function finish(){
 // ---- 온라인: 방장 기기가 전투를 계산하고, 참가자는 명령만 보내고 결과 화면을 받는다 ----
 const send=m=>{if(conn&&conn.open)conn.send(m)};
 function snap(){return{t:'s',o:S.over,
- p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1)]),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)]),
+ p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.offer]),a:Math.ceil(S.augT),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r])}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -190,8 +263,8 @@ function load(m){
  const now=performance.now(),old={},was=S.over;
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;
- S.p=m.p.map(([f,gold,base,age,skill,rage,shield])=>({f,gold,base,age,skill,rage,shield}));
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx])=>({psn:!!(fx&1),chg:!!(fx&2),id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,offer])=>({f,gold,base,age,skill,rage,shield,aug,offer}));S.augT=m.a;
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx])=>({psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r])=>({a,b,k,side,t,r}));
  if(was===null&&S.over!==null)finish();
 }
@@ -277,11 +350,11 @@ function ability(d){
 }
 function showInfo(i){
  const f=F[i];
- const rows=f.units.map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${kind(d)}</td><td>${d.age}</td><td>${d.cost}</td><td>${d.hp}</td><td>${d.dmg}</td><td>${d.cd}초</td><td>${d.range}</td><td>${d.speed}</td><td>${ability(d)}</td></tr>`).join('');
+ const rows=f.units.map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${kind(d)}</td><td>${d.age}</td><td>${d.cost}</td><td>${d.hp}</td><td>${d.dmg}</td><td>${d.cd}초</td><td>${d.range}</td><td>${d.speed}</td><td>${ability(d)}</td><td>${AUG.filter(a=>a.f===i&&a.u===f.units.indexOf(d)).map(a=>`${a.icon} <b>${a.name}</b>: ${a.desc}`).join('<br>')}</td></tr>`).join('');
  $('infoBody').innerHTML=`<b style="font-size:16px">${f.icon} ${f.name}</b> · ${f.style}
 <p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
-<div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th></tr>${rows}</table></div>
-<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 1000골드야.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 25%씩 늘어나.<br>· 전장 길이는 1000이야. 이동속도 30이면 끝에서 끝까지 약 30초 걸려.</p>`;
+<div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
+<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드야.<br>· 게임 중 2분마다 증강을 하나 고를 수 있어. 유닛마다 증강은 하나만 붙어.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 25%씩 늘어나.<br>· 전장 길이는 1000이야. 이동속도 30이면 끝에서 끝까지 약 30초 걸려.</p>`;
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
@@ -291,7 +364,7 @@ $('info').onclick=e=>{if(e.target.id==='info')$('info').style.display='none'};
 // ---- 화면 ----
 const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
-const FX={arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
+const FX={gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
  g.fillStyle=fill;g.beginPath();g.ellipse(x,ground,Math.max(2,R),Math.max(1,R*.3),0,0,7);g.fill();
@@ -331,6 +404,17 @@ function fx(t,X,ground,s,k){
  }else if(t.k==='shock'){  // 근접 범위: 땅을 울리는 충격파
   g.strokeStyle='#64748b';g.lineWidth=(3*(1-p)+1)*s;g.globalAlpha=1-p;
   g.beginPath();g.ellipse(bx,ground,Math.max(2,R*(.3+.7*p)),Math.max(1,R*(.3+.7*p)*.3),0,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='gold'){   // 처치 골드
+  g.globalAlpha=1-p*.7;g.font=`bold ${13*s}px system-ui`;g.fillStyle='#ca8a04';g.fillText(`+${t.r}💰`,bx,ground-40*s-p*25*s);g.globalAlpha=1;
+ }else if(t.k==='burst'){  // 증강 특수 공격
+  g.strokeStyle='#facc15';g.lineWidth=3*s*(1-p)+1;g.globalAlpha=1-p;const rr=Math.max(8*s,R)*(0.5+p);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(bx+Math.cos(a)*rr*.4,y0+Math.sin(a)*rr*.4);g.lineTo(bx+Math.cos(a)*rr,y0+Math.sin(a)*rr);g.stroke()}
+  g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='boom'){   // 자폭
+  blast(bx,ground,R,p,s,'rgba(239,68,68,.3)','#b91c1c','💥');
+ }else if(t.k==='aura'){   // 증강 적용
+  g.globalAlpha=1-p;g.strokeStyle='#eab308';g.lineWidth=2;g.beginPath();g.ellipse(bx,ground,(10+20*p)*s,(4+6*p)*s,0,0,7);g.stroke();
+  g.font=`${14*s}px system-ui`;g.fillText('✨',bx,ground-20*s-p*30*s);g.globalAlpha=1;g.lineWidth=1;
  }else if(t.k==='rain'){   // 하늘에서 떨어지는 화살비
   g.strokeStyle='#7c4a1e';g.lineWidth=2;
   for(let i=-1;i<=1;i++){const y=ground-130*s+(120*s)*Math.min(1,p*1.3+i*.08),x=bx+i*8*s;g.beginPath();g.moveTo(x,y-10*s);g.lineTo(x,y);g.stroke()}
@@ -357,6 +441,10 @@ function draw(){
   const psn=u.psn??u.poison>0,chg=u.chg??(u.d.charge&&u.idle>=2);
   g.fillStyle=psn?'#16a34a':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),3);
   if(psn){g.font='12px system-ui';g.fillText('☠️',x-z/2-4,y-z-4)}
+  const slw=u.slw??u.slowT>0,brn=u.brn??u.burn>0,ag=augOf(u);
+  if(brn){g.font='12px system-ui';g.fillText('🔥',x-z/2-4,y-z+8)}
+  if(slw){g.font='11px system-ui';g.fillText('❄️',x+z/2+4,y-z+8)}
+  if(ag){g.font='11px system-ui';g.fillText(ag.icon,x+z/2+4,y-z-4)}
   if(chg){g.font=`${z*.6}px system-ui`;g.fillText('💨',x+(u.side===me?-1:1)*z*.75,y)}
   if(S.p[u.side].rage>0){g.font='11px system-ui';g.fillText('🔥',x+z/2,y-z)}
   if(S.p[u.side].shield>0){g.strokeStyle='#0ea5e9';g.lineWidth=2;g.beginPath();g.arc(x,y-z/2,z*.65,0,7);g.stroke();g.lineWidth=1}
@@ -367,15 +455,20 @@ const bar=$('bar'),btns=[],CMDS=[0,1,2,3,'skill','age'];
 function act(id){if(!running||S.over!==null)return;if(mode==='guest')send({t:'c',c:id});else command(me,id)}
 CMDS.forEach(id=>{const b=document.createElement('button');b.onclick=()=>act(id);bar.appendChild(b);btns.push(b)});
 const setT=(b,t)=>{if(b.textContent!==t)b.textContent=t};
+const augBar=$('augBar'),augBtns=[0,1].map(i=>{const b=document.createElement('button');b.onclick=()=>act('aug'+i);return b});
+augBar.innerHTML='<b>✨ 증강<br>선택</b>';augBtns.forEach(b=>augBar.appendChild(b));
 function ui(){
  const a=S.p[me],b=S.p[1-me],f=F[a.f];
- $('me').textContent=`${f.name} ♥${Math.max(0,Math.ceil(a.base))} · ${a.age}시대 · ${Math.floor(a.gold)}골드`;
+ const at=Math.max(0,Math.ceil(S.augT));
+ $('me').textContent=`${f.name} ♥${Math.max(0,Math.ceil(a.base))} · ${a.age}시대 · ${Math.floor(a.gold)}골드 · 증강 ${Math.floor(at/60)}:${String(at%60).padStart(2,'0')}`;
  $('foe').textContent=`${mode==='ai'?'컴퓨터':'상대'}(${F[b.f].name}) ♥${Math.max(0,Math.ceil(b.base))} · ${b.age}시대`;
- f.units.forEach((d,i)=>{const lock=a.age<d.age;setT(btns[i],lock?`🔒 ${d.name} (${d.age}시대)\n${kind(d)}`:`${d.icon} ${d.name} ${d.cost}\n${kind(d)}`);btns[i].disabled=lock||a.gold<d.cost});
+ f.units.forEach((d,i)=>{const lock=a.age<d.age;const ag=AUG[a.aug[i]],tag=ag?' '+ag.icon:'';setT(btns[i],lock?`🔒 ${d.name} (${d.age}시대)\n${kind(d)}${tag}`:`${d.icon} ${d.name} ${d.cost}\n${kind(d)}${tag}`);btns[i].disabled=lock||a.gold<d.cost});
+ const off=running&&S.over===null&&a.offer;augBar.style.display=off?'flex':'none';
+ if(off)augBtns.forEach((b,i)=>{const x=AUG[a.offer[i]];b.style.display=x?'':'none';if(x)setT(b,`[${i+7}] ${x.icon} ${F[a.f].units[x.u].icon} ${F[a.f].units[x.u].name} · ${x.name}\n${x.desc}`)});
  btns[4].textContent=a.skill>0?`${f.skill} ${Math.ceil(a.skill)}초`:`✨ ${f.skill}`;btns[4].disabled=a.skill>0;
  btns[5].textContent=a.age>=3?'최종 시대':`⬆ 시대 ${upCost(a.age)}`;btns[5].disabled=a.age>=3||a.gold<upCost(a.age);
 }
-addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(CMDS[i])});
+addEventListener('keydown',e=>{const i='12345678'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(i<6?CMDS[i]:'aug'+(i-6))});
 function loop(t){
  const dt=Math.min((t-(last||t))/1000,0.05);last=t;
  if(mode==='guest')for(const t of S.shots)t.t-=dt;
