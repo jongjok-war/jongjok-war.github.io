@@ -75,7 +75,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.10';
+const VERSION='0.11';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -104,7 +104,7 @@ const AUG_LIST=[
  [0,2,'기사도','⚜️','체력 40% 증가',{hpMul:1.4,glow:'#eab308'}],
  [0,3,'대구경 포탄','💥','폭발 범위 50% 증가',{splashMul:1.5,ring:'#f59e0b'}],
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
- [1,0,'약탈자','💰','공격할 때마다 8골드 추가',{hitGold:8}],
+ [1,0,'약탈자','💰','공격할 때마다 4골드 추가',{hitGold:4}],
  [1,0,'쌍둥이','👯','뽑을 때 25% 확률로 한 마리 더 나옴',{twin:.25}],
  [1,1,'맹독','☠️','중독 피해 2배',{poisonMul:2,popHit:1}],
  [1,1,'마비독','🕸️','맞은 적의 이동속도가 4초 동안 80% 감소',{slow:{mul:.2,dur:4},popHit:1}],
