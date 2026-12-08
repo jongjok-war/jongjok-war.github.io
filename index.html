@@ -111,7 +111,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="info"><div class="box"><div id="infoBody"></div><button id="infoClose">닫기</button></div></div>
 <div id="ver"></div>
 <div id="tapHint" style="display:none">🔊 화면을 아무 곳이나 한 번 누르면 음악이 나옵니다</div>
-<div id="volRow"><button class="snd" id="sndL">🔊 소리 켜짐</button><span class="vc">🎵 브금 <button data-v="b-" aria-label="브금 줄이기">−</button><b id="vbL"></b><button data-v="b+" aria-label="브금 키우기">＋</button></span><span class="vc">🔔 효과음 <button data-v="s-" aria-label="효과음 줄이기">−</button><b id="vsL"></b><button data-v="s+" aria-label="효과음 키우기">＋</button></span></div>
+<div id="volRow"><button class="snd" id="sndL">🔊 소리 켜짐</button><span class="vcs"><label class="vc"><span class="vi">🎵 브금</span><input type="range" min="0" max="100" step="5" id="vbLR" data-v="b" aria-label="브금 음량"><b id="vbL"></b></label><label class="vc"><span class="vi">🔔 효과음</span><input type="range" min="0" max="100" step="5" id="vsLR" data-v="s" aria-label="효과음 음량"><b id="vsL"></b></label></span></div>
 </div>
 <style>
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:1}
@@ -131,12 +131,12 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #sndG{flex:none;padding:5px 9px;font-size:13px;border-color:#cbd5e1;background:#fffc}
 #volG{position:absolute;left:8px;top:8px;z-index:1;display:flex;align-items:center;gap:6px}
 #tapHint{font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:14px;padding:5px 12px;animation:bob 1.2s ease-in-out infinite}
-#volRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#475569;font-weight:600}
-.vc{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#334155}
-.vc button{flex:none;width:26px;height:26px;padding:0;font-size:15px;line-height:1;border-color:#cbd5e1;background:#fff}
-.vc b{min-width:34px;text-align:center;font-size:12px}
-#volG .vc{background:#fffc;border:1px solid #cbd5e1;border-radius:8px;padding:2px 4px}
-#volG .vc button{width:22px;height:22px;font-size:13px}#volG .vc b{min-width:30px}
+#volRow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#475569;font-weight:600}
+.vc{display:grid;grid-template-columns:4.6em 1fr 3em;align-items:center;gap:6px;width:230px;font-size:12px;font-weight:700;color:#334155;white-space:nowrap}
+.vc input{width:100%;min-width:0;margin:0;padding:0;border:0;height:22px;accent-color:#2563eb;background:transparent}
+.vcs{display:flex;flex-direction:column;gap:4px}
+.vc b{text-align:right;font-variant-numeric:tabular-nums}
+#volG .vc{grid-template-columns:1.4em 1fr 2.8em;width:150px;gap:4px;background:#fffd;border:1px solid #cbd5e1;border-radius:8px;padding:2px 6px}
 #gg.ask{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
 </style>
 <div id="top">
@@ -144,14 +144,14 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="augT"></div>
 <div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span><span class="chip gold" id="foG" style="display:none"></span></div>
 </div>
-<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><div id="volG"><button class="snd" id="sndG">🔊</button><span class="vc">🎵<button data-v="b-" aria-label="브금 줄이기">−</button><b id="vbG"></b><button data-v="b+" aria-label="브금 키우기">＋</button></span><span class="vc">🔔<button data-v="s-" aria-label="효과음 줄이기">−</button><b id="vsG"></b><button data-v="s+" aria-label="효과음 키우기">＋</button></span></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><div id="volG"><button class="snd" id="sndG">🔊</button><label class="vc"><span class="vi">🎵</span><input type="range" min="0" max="100" step="5" id="vbGR" data-v="b" aria-label="브금 음량"><b id="vbG"></b></label><label class="vc"><span class="vi">🔔</span><input type="range" min="0" max="100" step="5" id="vsGR" data-v="s" aria-label="효과음 음량"><b id="vsG"></b></label></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.42';
+const VERSION='0.43';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -933,12 +933,13 @@ $('sndL').onclick=$('sndG').onclick=()=>{muted=!muted;try{localStorage.setItem('
 sndUI();
 // 음량 슬라이더 (메뉴·전투 화면 둘 다, 이 기기에 저장)
 // 브금·효과음 음량: −/＋ 버튼으로 10%씩 (메뉴·전투 화면 둘 다, 이 기기에 저장)
-function volUI(){for(const id of ['vbL','vbG'])$(id).textContent=vol+'%';for(const id of ['vsL','vsG'])$(id).textContent=sfxVol+'%'}
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v,d=k[1]==='+'?10:-10;
- if(k[0]==='b'){vol=Math.max(0,Math.min(100,vol+d));bgm.volume=vol/100;try{localStorage.setItem('fwarVol',vol)}catch(_){}}
- else{sfxVol=Math.max(0,Math.min(100,sfxVol+d));try{localStorage.setItem('fwarSfx',sfxVol)}catch(_){}}
- if(muted&&d>0){muted=false;try{localStorage.setItem('fwarMute','0')}catch(_){}sndUI();bgmTry()}
- volUI();if(k[0]==='s')setTimeout(()=>sfx('attack1',.6),30)});  // 효과음 크기를 바로 들려줌
+function volUI(){for(const id of ['vbL','vbG']){$(id).textContent=vol+'%';$(id+'R').value=vol}for(const id of ['vsL','vsG']){$(id).textContent=sfxVol+'%';$(id+'R').value=sfxVol}}
+let sfxT=0;
+document.querySelectorAll('input[data-v]').forEach(r=>r.oninput=()=>{const x=Math.max(0,Math.min(100,Math.round(+r.value/5)*5));
+ if(r.dataset.v==='b'){vol=x;bgm.volume=vol/100;try{localStorage.setItem('fwarVol',vol)}catch(_){}}
+ else{sfxVol=x;try{localStorage.setItem('fwarSfx',sfxVol)}catch(_){}clearTimeout(sfxT);sfxT=setTimeout(()=>sfx('attack1',.6),120)}  // 효과음 크기를 바로 들려줌
+ if(muted&&x>0){muted=false;try{localStorage.setItem('fwarMute','0')}catch(_){}sndUI();bgmTry()}
+ volUI()});
 volUI();
 // 브라우저는 화면을 한 번 누르기 전엔 소리를 막으므로, 첫 터치·클릭·키 입력 때 재생을 다시 시도
 for(const ev of ['pointerdown','keydown','touchstart','touchend','click'])addEventListener(ev,()=>{bgmTry();sfxInit()},{passive:true,capture:true});
