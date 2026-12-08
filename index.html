@@ -149,7 +149,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.35';
+const VERSION='0.36';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -698,13 +698,18 @@ function fx(t,X,ground,s,k){
   g.lineWidth=1;
  }
 }
+const BG=typeof Image!=='undefined'?new Image():{};BG.src='bg-battle.webp';const BG_PATH=0.746;  // 배경 그림에서 흙길 가운데 높이(위에서 74.6%)
 function draw(){
  const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,now=performance.now();
  if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
  const k=r.width/W,ground=r.height*0.78,s=Math.min(Math.max(k,0.8),1.4);
  const X=x=>(me?W-x:x)*k,col=side=>COLOR[side===me?0:1];  // 내 기지는 항상 왼쪽, 파란색
- g.fillStyle='#ddd';g.fillRect(0,ground,r.width,3);
+ if(BG.complete&&BG.naturalWidth){  // 전투 배경: 그림 속 흙길이 유닛이 걷는 줄에 오도록 맞춰서 화면을 꽉 채움
+  const iw=BG.naturalWidth,ih=BG.naturalHeight,pc=BG_PATH,gy=ground+9*s;
+  const H=Math.max(r.width*ih/iw,gy/pc,(r.height-gy)/(1-pc)),Wd=H*iw/ih;
+  g.imageSmoothingEnabled=false;g.drawImage(BG,(r.width-Wd)/2,gy-pc*H,Wd,H);g.imageSmoothingEnabled=true;
+ }else{g.fillStyle='#ddd';g.fillRect(0,ground,r.width,3)}
  g.textAlign='center';g.textBaseline='bottom';
  S.p.forEach((p,i)=>{
   const x=X(i?W-30:30);
