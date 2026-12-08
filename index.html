@@ -93,7 +93,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
 <div class="card show"><button data-f="0"><span class="big">🧑 <b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
 <div class="card"><button data-f="1"><span class="big">👹 <b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
-<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 60% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
+<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i></div>
@@ -112,6 +112,10 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="ver"></div>
 </div>
 <style>
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:1}
+#toast div{padding:7px 16px;border-radius:20px;font-size:15px;font-weight:800;color:#fff;box-shadow:0 2px 8px #0003;white-space:nowrap;animation:tin .35s ease-out}
+#toast .me{background:#2563eb}#toast .fo{background:#dc2626}
+@keyframes tin{from{transform:translateY(-12px) scale(.9);opacity:0}}
 #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fffd;font-size:24px;font-weight:700}
 #end div{display:flex;gap:10px}
 #end button{flex:none;white-space:nowrap;padding:10px 24px}
@@ -125,14 +129,14 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="augT"></div>
 <div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span></div>
 </div>
-<div id="wrap"><canvas id="c"></canvas><div id="end"><span id="msg"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><div id="end"><span id="msg"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.21';
+const VERSION='0.22';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -146,10 +150,10 @@ const F=[
   U('독침꾼','🦂',1,65,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
- {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 60% 감소',passive:'유닛이 초당 최대 체력의 2%씩 자가 수리',units:[
-  U('전투봇','🤖',1,70,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
+ {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 55% 감소',passive:'유닛이 초당 최대 체력의 2%씩 자가 수리',units:[
+  U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
-  U('중장갑봇','🦾',2,190,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
+  U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile'})]}];
 // 증강: [진영, 유닛 번호, 이름, 아이콘, 설명, 효과]
 const AUG_LIST=[
@@ -194,7 +198,7 @@ function spawn(side,d,x){
  const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
  S.units.push({id:S.id++,side,d,ui,x,hp,max:hp,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
 }
-function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);e.hp-=dmg*(S.p[e.side].shield>0?0.4:1)*(a&&a.armor||1);if(src)e.killer=src}
+function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);e.hp-=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);if(src)e.killer=src}
 const fxAt=(k,x,r,side)=>S.shots.push({k,a:x,b:x,r,t:FX[k],side});
 // 증강 후보: 지금 뽑을 수 있는(시대가 열린) 유닛 중 아직 증강이 없는 유닛의 증강 전부
 const augChoices=side=>{const p=S.p[side];if(p.pend<=0)return[];
@@ -401,7 +405,15 @@ function lockLobby(on){
  for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
-function start(a,b,side){reset(a,b);me=side;running=true;last=0;$('pick').style.display='none'}
+function start(a,b,side){reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];$('toast').innerHTML=''}
+// 시대 알림: 나나 상대가 시대를 올리면 화면 위에 잠깐 띄움 (방장·손님 모두 받은 상태로 판단)
+let seenAge=[1,1];
+function toast(txt,cls){const d=document.createElement('div');d.className=cls;d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
+function ageWatch(){
+ if(!running)return;
+ [me,1-me].forEach(i=>{const a=S.p[i].age;if(a>seenAge[i]){seenAge[i]=a;const f=F[S.p[i].f];
+  toast(i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸어`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${f.icon} ${f.name})가 ${a}시대로 올렸어!`,i===me?'me':'fo')}});
+}
 function onData(m){
  if(m.t==='hello'&&mode==='host'){
   if(m.v!==VERSION){send({t:'bad',v:VERSION});status(`친구 게임 버전(${m.v})이 내 버전(${VERSION})과 달라. 둘 다 새로고침해줘`);return}
@@ -711,7 +723,7 @@ function loop(t){
  const dt=Math.min((t-(last||t))/1000,0.05);last=t;
  if(mode==='guest')for(const t of S.shots)t.t-=dt;
  if(running&&mode!=='guest'){step(dt);if(mode==='host'){sendT+=dt;if(sendT>=0.1){sendT=0;send(snap())}}}
- ui();draw();requestAnimationFrame(loop);
+ ageWatch();ui();draw();requestAnimationFrame(loop);
 }
 reset(0,1);requestAnimationFrame(loop);
 </script>
