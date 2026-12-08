@@ -110,12 +110,27 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #ver{font-size:11px;color:#cbd5e1}
 #pick #volRow,#pick .vc{color:#e2e8f0}
 #info{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:3;padding:10px}
-#info .box{background:#fff;color:#111;border-radius:12px;padding:14px;max-width:780px;width:100%;max-height:100%;overflow:auto;font-size:13px;line-height:1.5}
+#info .box{background:#fff;color:#111;border-radius:12px;padding:10px 12px;max-width:860px;width:100%;height:min(100%,600px);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.45}
+#infoBody{flex:1;min-height:0;display:flex;flex-direction:column}
+#info .ih{display:flex;align-items:center;gap:6px;font-size:13px;color:#475569}#info .ih b{font-size:17px;color:#111}#info .ih img.pxi{width:26px;height:26px}
+#info .isk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#info .isk div{background:#f1f5f9;border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.4}
+#info .itabs{display:flex;gap:4px;margin:2px 0 6px}#info .itabs button{flex:1;min-width:0;padding:5px 3px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;border-radius:8px;color:#1e293b;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden}
+#info .itabs button.on{background:#1e293b;color:#fde68a;border-color:#1e293b}
+#info .iu{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:start}#info .iu.one{grid-template-columns:1fr}
+#info .pic{background:linear-gradient(#bfdbfe,#bbf7d0);border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px}
+#info .pic img{width:76px;height:64px;object-fit:contain;image-rendering:pixelated}
+#info .st{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:6px}#info .st span{background:#f1f5f9;border-radius:7px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;font-size:12.5px;font-weight:700;white-space:nowrap}#info .st i{font-style:normal;font-weight:400;color:#64748b;font-size:10.5px}
+@media (max-width:700px){#info .st{grid-template-columns:repeat(4,1fr)}}
+#info .ab{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:12.5px}#info .ab h4{margin:0 0 3px;font-size:13px}#info .ab p{margin:3px 0}
+#info .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}#info .two .ab{margin:0}
+@media (max-width:700px){#info .two{grid-template-columns:1fr}}
+#info ul.rules{margin:0;padding-left:2px;list-style:none;font-size:12.5px}#info ul.rules li{margin:3px 0}
+@media (max-width:560px){#info .iu{grid-template-columns:1fr}#info .isk{grid-template-columns:1fr}}
 #info p{margin:6px 0}
 #info table{border-collapse:collapse;width:100%;margin:6px 0}
 #info th,#info td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:center;white-space:nowrap}
 #info td:nth-last-child(-n+2){white-space:normal;text-align:left;min-width:150px}
-#infoClose{flex:none;width:100%;margin-top:6px;padding:9px}
+#infoClose{flex:none;width:100%;margin-top:6px;padding:6px}
 </style>
 <div id="pick">
 <canvas id="pickBg" aria-hidden="true"></canvas><div id="pickVeil"></div>
@@ -203,7 +218,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.53';
+const VERSION='0.54';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -227,7 +242,7 @@ const F=[
   U('장궁수','🏹',1,70,55,22,210,24,2.2,24,{kind:'longbow',fx:'arrow'}),
   U('엘프 마법사','🔮',2,170,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('정령술사','🌿',3,300,150,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
- {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다',units:[
+ {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
   U('광부','⛏️',2,130,120,30,24,15,1.2,26,{kind:'miner'}),
@@ -307,6 +322,7 @@ function spawn(side,d,x){
 }
 // 공격을 받을 수 있는 유닛 (땅속 광부는 안 맞음)
 const hit=e=>e.hp>0&&!e.under;
+const bld=e=>!!(e.d.wall||e.tm===2||e.tOn);  // 건물: 바위 방벽, 터렛으로 변신한 미사일봇 (기지도 건물)
 const air=e=>e.flyT>0;   // 하늘을 나는 드래곤: 근접 공격은 닿지 않음
 function takeOff(u){if(u.flyT>0||u.flyCd>0)return;u.flyT=5;fxAt('burst',u.x,22,u.side);ev('d')}  // 드래곤: 전투가 시작되면 5초 동안 날아오름 (내려온 뒤 5초 쿨타임)
 // 엘프 고유: 공격을 15% 확률로 회피
@@ -320,7 +336,8 @@ function cryOf(u){if(u.d.kind==='hammer'||u.d.wall)return 1;for(const h of S.uni
 const guardOf=e=>{let b=null,bd=51;for(const g2 of S.units)if(g2.side===e.side&&g2!==e&&g2.d.kind==='guard'&&g2.hp>0){const q=Math.abs(g2.x-e.x);if(q<bd){bd=q;b=g2}}return b};
 function hurt(e,dmg,src,nog){if(e.d===SKELETON||e.under)return;
  if(!nog&&e.d.kind!=='guard'&&!e.d.wall&&e.hp>0){const gd=guardOf(e);if(gd){if(!(gd.gfxT>0)){gd.gfxT=.3;S.shots.push({k:'guard',a:e.x,b:gd.x,r:0,t:.4,side:e.side})}hurt(gd,dmg,src,1);return}}
-if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
+if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&S.p[src.side].f===4&&bld(e))dmg*=1.5;  // 드워프 유닛: 건물에 1.5배
+ let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
  if(e.sh>0){const t=Math.min(e.sh,d);e.sh-=t;d-=t}  // 보호막 체력이 먼저 깎임
  e.hp-=d;if(src)e.killer=src;
  if(e.d.kind==='ranger'&&!e.shUsed&&e.hp>0&&e.hp<e.max*.5&&a&&a.shadow){  // 그림자 걸음: 레인저마다 한 번, 체력 50% 아래면 뒤로 대쉬 + 단검 재사용 초기화
@@ -634,13 +651,15 @@ function step(dt){
    if(u.whT<=0&&target&&!hitBase&&best<=range){u.whT=A.whirl.cd;u.spinT=.5;const dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui};
     S.shots.push({k:'whirl',a:u.x,b:u.x,r:A.whirl.r,t:.5,side:uside});ev('h');
     for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&Math.abs(e.x-u.x)-e.d.size/2<=A.whirl.r&&!dodge(e))hurt(e,dm*(e===target?1:.5),src)}}
-  // 레인저: 목표가 중거리(40~150)에 있을 때만 단검 던지기
-  if(d.kind==='ranger'&&u.abT<=0&&u.dash===undefined&&target&&!hitBase&&!target.d.wall&&best>=40&&best<=150){
-   u.abT=5;const tx=target.x,tt=Math.max(.06,Math.abs(tx-u.x)/620),dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui},rg=u;
+  // 레인저: 목표(유닛·소환물·건물·기지)가 중거리(40~150)에 있을 때 단검 던지기. 건물·기지에는 2배 피해
+  const rGap=hitBase?baseGap:best;
+  if(d.kind==='ranger'&&u.abT<=0&&u.dash===undefined&&(target||hitBase)&&rGap>=40&&rGap<=150){
+   u.abT=5;const toBase=hitBase,tx=toBase?(uside?60:W-60):target.x,tt=Math.max(.06,Math.abs(tx-u.x)/620),dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui},rg=u;
    S.shots.push({k:'dagger',a:u.x,b:tx,r:0,t:tt,d:tt,side:uside});ev('a');
-   S.proj.push({t:tt,f:()=>{let b=null,bd=1e9;for(const e of S.units)if(e.side!==uside&&hit(e)){const q=Math.abs(e.x-tx);if(q<bd){bd=q;b=e}}
+   S.proj.push({t:tt,f:()=>{if(toBase){S.p[1-uside].base-=dm*2;S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:uside});return}
+    let b=null,bd=1e9;for(const e of S.units)if(e.side!==uside&&hit(e)){const q=Math.abs(e.x-tx);if(q<bd){bd=q;b=e}}
     if(!b||bd>b.d.size/2+8){fxAt('miss',tx,0,uside);return}
-    S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:uside});if(dodge(b))return;hurt(b,dm,src);
+    S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:uside});if(dodge(b))return;hurt(b,dm*(bld(b)?2:1),src);
     if(rg.hp>0&&!(rg.stunT>0)&&!(rg.rootT>0)){rg.dash=b.id;S.shots.push({k:'dash',a:rg.x,b:b.x,r:0,t:FX.dash,side:uside});ev('d')}}});
   }
   // 장궁수: 적이 바짝 다가오면 다음 화살을 기다리는 동안 뒤로 물러남
@@ -678,7 +697,7 @@ function step(dt){
       if(d.poison){const pd=d.poison.dps*uDmg/d.dmg*(A&&A.poisonMul||1);e.poison=d.poison.dur;e.pdps=pd;e.psrc=src;e.pspread=A&&A.spread||0}
       if(A&&A.burn){e.burn=A.burn.dur;e.bdps=A.burn.dps*mult(S.p[side].age);e.bsrc=src}
       if(A&&A.slow){e.slowT=A.slow.dur;e.slowM=A.slow.mul}};
-     if(hitBase){S.p[1-side].base-=dmg;return}
+     if(hitBase){S.p[1-side].base-=dmg*(S.p[side].f===4?1.5:1);return}  // 드워프: 기지에 1.5배
      if(splash){const side70=0.5;  // 범위: 메인 타겟 100%, 주변 적 50% (모든 범위 공격)
       const inR=S.units.filter(e=>e.side!==side&&hit(e)&&!(d.range<60&&air(e))&&Math.abs(e.x-tx)<=splash);
       const main=gt?inR.reduce((m,e)=>!m||Math.abs(e.x-tx)<Math.abs(m.x-tx)?e:m,null):tgt;
@@ -943,7 +962,7 @@ function ability(d){
  if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적은 100%, 주변 적은 50% 피해를 받습니다`);
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
- if(d.kind==='ranger')a.push('단검 던지기 (5초마다): 목표가 중거리(40~150)에 있을 때만 단검을 던져 피해를 주고, 맞힌 적 앞으로 빠르게 돌진해 공격력 1.5배로 벱니다');
+ if(d.kind==='ranger')a.push('단검 던지기 (5초마다): 목표가 중거리(40~150)에 있을 때 단검을 던져 피해를 주고, 맞힌 적 앞으로 빠르게 돌진해 공격력 1.5배로 벱니다. 유닛·소환물뿐 아니라 건물과 기지에도 던지며, 건물·기지에는 2배 피해를 줍니다');
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.cast)a.push(`범위 마법: 바닥에 범위 표시가 먼저 뜨고 ${d.cast}초 뒤 마법이 터집니다 (그 사이 피하면 안 맞습니다)`);
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 2마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg})를 부릅니다. 2마리가 모두 쓰러져야 7초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
@@ -957,13 +976,25 @@ function ability(d){
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
-function showInfo(i){
+function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 한 유닛) + 공통 규칙 탭. 옆으로 밀 필요 없음
  const f=F[i];
- const rows=f.units.map(d=>`<tr><td style="text-align:left">${pxH(uPx(d))} ${d.name}</td><td>${kind(d)}</td><td>${d.age}</td><td>${d.cost}</td><td>${d.hp}</td><td>${d.dmg}</td><td>${d.cd}초</td><td>${d.range}</td><td>${d.speed}</td><td>${ability(d)}</td><td>${AUG.filter(a=>a.f===i&&a.u===f.units.indexOf(d)).map(a=>`${a.icon} <b>${a.name}</b>: ${a.desc}`).join('<br>')}</td></tr>`).join('');
- $('infoBody').innerHTML=`<b style="font-size:16px">${pxH(f.px)} ${f.name}</b> · ${f.style}
-<p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초가 걸립니다)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
-<div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
-<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 한 사람당 전장에 2시대 유닛은 최대 10마리, 3시대 유닛은 최대 5마리까지만 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.<br>· 📈 수입 증가: 300골드를 내면 그 판 동안 초당 들어오는 돈이 1.1배가 됩니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
+ const tabs=f.units.map((d,j)=>`<button data-t="${j}" class="${t===j?'on':''}">${pxH(uPx(d))}${d.name}</button>`).join('')+`<button data-t="4" class="${t===4?'on':''}">📜 규칙</button>`;
+ let body;
+ if(t<4){const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
+  const st=[['형태',kind(d)],['시대',d.age+'시대'],['비용',d.cost+'골드'],['체력',d.hp],['공격력',d.dmg],['공격 간격',d.cd+'초'],['사거리',d.range],['이동속도',d.speed]];
+  body=`<div class="iu"><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>
+<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#64748b">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;
+ }else body=`<div class="iu one"><ul class="rules">
+<li>⬆️ 시대 발전은 2시대, 3시대 모두 750골드입니다. 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).</li>
+<li>✨ 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.</li>
+<li>👥 한 사람당 전장에 2시대 유닛은 최대 10마리, 3시대 유닛은 최대 5마리까지 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.</li>
+<li>📈 수입 증가: 200골드부터 단계마다 50골드씩 비싸지고, 최대 5단계까지 초당 수입이 1.1배 → 1.5배가 됩니다.</li>
+<li>🏰 건물: 기지, 드워프 바위 방벽, 터렛으로 변신한 미사일봇(변신이 풀리면 다시 유닛)입니다. 레인저 단검은 건물·기지에 2배, 드워프 유닛은 건물·기지에 1.5배 피해를 줍니다.</li>
+<li>💥 범위 공격은 맞은 적에게 100%, 주변 적에게 50% 피해를 줍니다.</li>
+<li>📏 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</li></ul></div>`;
+ $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
+<div class="isk"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div><div class="itabs">${tabs}</div>${body}`;
+ $('infoBody').querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>showInfo(i,+b.dataset.t));
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
@@ -1142,7 +1173,9 @@ fic_r:["................", "....kkkkkkkk....", "...kwwwwwwwwk...", "..kwwwwwwwww
 
 militia:["................","......AAAA......",".....AaaamA.....",".....AaaaaA.....",".....kssssk.....",".....sksskS.....",".....ssssss.....","......SssS...m..","....nbbbbbb..m..","...nnbbbbbbs.m..","..nnnbbBBbbsmm..","..nnnbbbbbb.N...","...nnbbbbbb.....",".....BB..BB.....",".....NN..NN.....","....NNN..NNN...."],
 archer:["................","......GGG.......",".....GGgGG...n..","....GGgggGG..nn.",".....kssskS..n.n",".....sksssS..n.w",".....sssssS.n..w","......SssS..n..w","....GGgggg.sn..w","...GgGgggggsn..w","...GggggggG.n..w","....gggNggG..n.w","....ggggggG..nn.",".....nn..nn..n..",".....NN..NN.....","....NNN..NNN...."],
-knight:["..........mm....",".........amma...",".........aAAa...",".........akka.y.","........aaaaa.y.","..y....rraarr.y.","..y...rrrrrrr.y.","..ny.nnrrrrrnNn.","..nnnnnnnnnnnnk.",".nnnnnnnnnnnnnnk","nnNnnnnnnnnnnnn.","n.nnnnnnnnnnnn..","..nn.nn...nn.nn.","..nn.nn...nn.nn.","..NN.NN...NN.NN.","..kk.kk...kk.kk."],
+knight:["........kraaaak....kkmwwk.", ".......krraaamk...kDXXkk..", "........kkahhhk..kDXkk....", ".........kaaaakkkDXkNk....", ".......kkaaaaakDXXknkkk...", "......krrrmmmarrkkknnnnk..", "......kryraaDXXrk.kNnknk..", "......kryraDXAAk.kNnnnnnk.", "......krRrDXaak.kNnnnnnnk.", "......krDXXAAAkkNnnnnnnNk.", "....kkkDXbbAAbbNnnnnnnnk..", "...knuuuBbbAAbbunnnnnnk...", "..kNnnnnBbbAAbbnnnnnkk....", ".kNNnnnnByyAAyynnnnk......", ".kNNnnnnnnnAAnnnnnnk......", ".kNknnnnnnnnhhnnnnnk......", "kNkknNNNNNNNNNNNNNnk......", ".k..knkNkkkkkkknkNk.......", "....knkNk.....knkNk.......", "....knkNk.....knkNk.......", ".....k.k.......k.k........", ".........................."],
+knight_r1:["........kraaaak......kkk..", ".......krraaamk....kkmwwk.", "........kkahhhk...kDXXkk..", ".........kaaaak.kkDXNk....", ".......kkaaaaakkDXXnkkk...", "......krrrmmmarrXkknnnnk..", "......kryraaaDXrk.kNnknk..", "......kryraDXXAk.kNnnnnnk.", "......krRrDXaak.kNnnnnnnk.", "......krDXXAAAkkNnnnnnnNk.", "....kkkDXbbAAbbNnnnnnnnk..", "...knuuuBbbAAbbunnnnnnk...", "..kNnnnnBbbAAbbnnnnnkk....", ".kNNnnnnByyAAyynnnnk......", ".kNNnnnnnnnAAnnnnnnk......", ".kNknnnnnnnnhhnnnnnk......", "kNknnNNNNNNNNNNNNNnNk.....", ".kknkkNkkkkkkkkknkkNk.....", ".knk..kNk.......knNk......", ".knk..kNk.......knNk......", "..k....k.........kk.......", ".........................."],
+knight_r2:["........kraaaak......kkk..", ".......krraaamk....kkmwwk.", "........kkahhhk...kDXXkk..", ".........kaaaak.kkDXNk....", ".......kkaaaaakkDXXnkkk...", "......krrrmmmarrXkknnnnk..", "......kryraaaDXrk.kNnknk..", "......kryraDXXAk.kNnnnnnk.", "......krRrDXaak.kNnnnnnnk.", "......krDXXAAAkkNnnnnnnNk.", "....kkkDXbbAAbbNnnnnnnnk..", "...knuuuBbbAAbbunnnnnnk...", "..kNnnnnBbbAAbbnnnnnkk....", ".kNNnnnnByyAAyynnnnk......", ".kNNnnnnnnnAAnnnnnnk......", ".kNknnnnnnnnhhnnnnnk......", "kNkknNNNNNNNNNNNNNnk......", ".k..knkkNkkkkknkkNk.......", ".....knNk...knk..kNk......", ".....knNk...knk..kNk......", "......kk.....k....k.......", ".........................."],
 cannon:["................","................","................","................","..........hhhh..",".....hhhhhAAAAh.","...hhAAAAAAAAAAh","..hAAAAAAAAAAAAh","..hAAAAAAAAAAhh.","...hhAAAAAhhh...","....nnnnnnnn....","...nNNNNNNNNn...","..nN.nNNn.Nnn...",".nNnnnNNnnnNn...",".nN.nNnnNn.Nn...","..nnnn..nnnn...."],
 goblin:["................","................","....g......g....","....gg.gg.gg....",".....gggggg.....",".....gekgekg....",".....gggggg..n..","......gwwg...nn.",".....vvvvvv.nnn.","....gvvvvvvgnn..","....g.vvvv.gn...","......vvvv......",".....GG..GG.....",".....GG..GG.....","....kGG..GGk....","................"],
 dart:["................","...ttt..........","..tt............",".Tt.............",".t..............",".tt.............","..tt....ttttt...","...tt..ttTtTtt..","....tttttttttTt.",".....tTtttttTett",".....tttttttttt.",".....t.t.t.t.t..","....t.t.t.t.t.t.","................","................","................"],
@@ -1253,7 +1286,7 @@ function draw(){
   if(u.d===SPIRIT){g.globalAlpha=.35+.15*Math.sin(now/200+u.id);g.fillStyle='#5eead4';g.beginPath();g.ellipse(x,y-z*.6,z*.55,z*.55,0,0,7);g.fill();g.globalAlpha=1}
   {const fly=u.d.name==='드론'?z*.45+Math.sin(now/300+u.id)*2*s:u.d===SPIRIT?z*.25+Math.sin(now/250+u.id)*2*s:0;  // 드론·정령은 떠 있음
    let tp=0;if(tIn||tOut){const ag2=augOf(u),dur=ag2&&ag2.turFast?1:2.5;tp=u.tmD?1-u.turT/u.tmD:Math.min(1,(now-(u.tS||now))/(dur*1000));if(tOut)tp=1-tp}  // 변신 진행도 (해제는 거꾸로)
-   const pose=u.d.kind==='msl'?(tOn?'msl_tur':(tIn||tOut)?['missilebot','msl_t1','msl_t2','msl_tur'][Math.min(3,Math.floor(tp*4))]:'missilebot'):u.d.kind==='dragon'?((u.atk??u.atkT>0)?'dragon_fire':fl?(Math.floor(now/120+u.id)%2?'dragon_up':'dragon_dn'):'dragon'):u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
+   const pose=u.d.kind==='msl'?(tOn?'msl_tur':(tIn||tOut)?['missilebot','msl_t1','msl_t2','msl_tur'][Math.min(3,Math.floor(tp*4))]:'missilebot'):u.d.kind==='dragon'?((u.atk??u.atkT>0)?'dragon_fire':fl?(Math.floor(now/120+u.id)%2?'dragon_up':'dragon_dn'):'dragon'):(u.d.charge&&(u.chg??(u.idle>=2)))?(Math.floor(now/90+u.id)%2?'knight_r1':'knight_r2'):u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
    if(u.hst??u.hasteT>0){g.globalAlpha=.55;g.fillStyle='#fff';for(let i=0;i<3;i++){const q=((now/260+i/3+u.id*.2)%1);g.fillRect(x-face*(z*.55+q*z*.5)-4*s,y-z*(.25+i*.25),8*s*(1-q)+2*s,2*s)}g.globalAlpha=1}  // 드워프 가속: 바람 줄
    if(u.eat??u.eatT>0){g.save();g.translate(x,y);g.scale(1.12,.92);g.translate(-x,-y)}
    const spin=u.spin??u.spinT>0;if(spin){g.save();g.translate(x,y);g.scale(Math.cos(now/35)||.1,1);g.translate(-x,-y)}  // 휠윈드: 빙글빙글 회전
@@ -1281,7 +1314,11 @@ function draw(){
   if(brn){g.font='12px system-ui';g.fillText('🔥',x-z/2-4,y-z+8)}
   if(slw){g.font='11px system-ui';g.fillText('❄️',x+z/2+4,y-z+8)}
   if(ag){g.font='11px system-ui';g.fillText(ag.icon,x+z/2+4,y-z-4)}
-  if(chg){g.font=`${z*.6}px system-ui`;g.fillText('💨',x+(u.side===me?-1:1)*z*.75,y)}
+  if(chg){  // 돌격: 말발굽 뒤로 흙먼지 구름이 피어오름 + 속도선
+   for(let i=0;i<9;i++){const q=((now/520)+i/9+u.id*.13)%1,px=x-face*(z*.3+q*z*1.5),py=y-3*s-q*z*.45-Math.sin(i*2.3)*2*s,r=(3.5+q*9)*s;
+    g.globalAlpha=.85*(1-q);g.fillStyle=i%3?'#c9b183':'#9c8158';g.beginPath();g.arc(px,py,r,0,7);g.fill();
+    g.globalAlpha=.45*(1-q);g.fillStyle='#f1e6c8';g.beginPath();g.arc(px-face*r*.3,py-r*.35,r*.45,0,7);g.fill()}
+   g.globalAlpha=.55;g.fillStyle='#fff';for(let i=0;i<3;i++){const q=((now/200)+i/3)%1;g.fillRect(x-face*(z*.6+q*z*.6)-5*s,y-z*(.35+i*.18),10*s*(1-q)+2*s,1.5*s)}g.globalAlpha=1}
   if(S.p[u.side].rage>0){g.font='11px system-ui';g.fillText('🔥',x+z/2,y-z)}
   if(S.p[u.side].shield>0){g.strokeStyle='#0ea5e9';g.lineWidth=2;g.beginPath();g.arc(x,y-z/2,z*.65,0,7);g.stroke();g.lineWidth=1}
  }
