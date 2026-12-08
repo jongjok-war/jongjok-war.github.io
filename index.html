@@ -81,11 +81,12 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #modes button{flex:none;min-width:9.5em;padding:11px 16px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px;background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
 #modes button:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
 #modes button.on{background:#fde68a}
+#roomEdit{display:none;flex:none;padding:3px 10px;font-size:12px;background:#0f0a1ecc;color:#fde68a;border:1px solid #a16207;border-radius:4px}
 #modes #cancel{background:#fff;box-shadow:0 4px 0 #64748b}
-#joinP{display:none;flex-direction:column;gap:8px;align-items:center;background:#0f0a1ee6;border:2px solid #facc15;border-radius:4px;padding:10px 12px;box-shadow:4px 4px 0 #0008}
-#joinP .jr{display:flex;gap:8px;align-items:center;justify-content:center}
-#joinP .jr button{flex:none;padding:8px 16px;background:#facc15;color:#1c0a00;border:2px solid #111;border-radius:4px}
-#joinP .lb{font-size:12px;color:#fde68a;font-weight:700;width:5.5em;text-align:right}
+#joinP,#roomP{display:none;flex-direction:column;gap:8px;align-items:center;background:#0f0a1ee6;border:2px solid #facc15;border-radius:4px;padding:10px 12px;box-shadow:4px 4px 0 #0008}
+#joinP .jr,#roomP .jr{display:flex;gap:8px;align-items:center;justify-content:center}
+#joinP .jr button,#roomP .jr button{flex:none;padding:8px 16px;background:#facc15;color:#1c0a00;border:2px solid #111;border-radius:4px}
+#joinP .lb,#roomP .lb{font-size:12px;color:#fde68a;font-weight:700;width:5.5em;text-align:right}
 #room{width:10em;text-align:center}
 #roomHelp{font-size:11px;color:#cbd5e1;text-align:center;max-width:430px}
 #code{width:5.5em;text-transform:uppercase;text-align:center;letter-spacing:2px}
@@ -129,13 +130,18 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div id="modes">
 <button id="host">방 만들기</button>
 <button id="joinT">참가</button>
+<button id="roomT">고정방</button>
 <button id="ai">컴퓨터와 플레이</button>
 <button id="cancel" style="display:none">취소</button>
 </div>
 <div id="joinP">
 <div class="jr"><span class="lb">방 코드</span><input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">입장</button></div>
-<div class="jr"><span class="lb">우리 방</span><input id="room" maxlength="20" placeholder="우리 방 이름" autocomplete="off" aria-label="우리 방 이름"><button id="roomBtn">입장</button></div>
-<div id="roomHelp">친구가 알려 준 4글자 코드를 넣거나, 친구와 똑같은 방 이름을 정해 두고 둘 다 '우리 방'으로 들어가면 바로 연결됩니다. 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
+<div id="roomHelp">친구가 알려 준 4글자 방 코드를 넣고 입장을 누르세요</div>
+</div>
+<button id="roomEdit">고정방 이름 바꾸기</button>
+<div id="roomP">
+<div class="jr"><span class="lb">고정방 이름</span><input id="room" maxlength="20" placeholder="예: 우리집" autocomplete="off" aria-label="고정방 이름"><button id="roomBtn">입장</button></div>
+<div id="roomHelp2" style="font-size:11px;color:#cbd5e1;text-align:center;max-width:430px">친구와 똑같은 이름을 한 번만 정해 두면, 다음부터는 '고정방' 버튼만 누르면 바로 연결됩니다 (이름은 이 기기에 저장됩니다). 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
 </div>
 <div id="aiM"><div class="box">
 <div class="hd">컴퓨터와 플레이</div>
@@ -191,7 +197,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.49';
+const VERSION='0.50';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -684,7 +690,7 @@ function load(m){
 }
 function status(t){$('status').textContent=t}
 function lockLobby(on){
- for(const id of ['host','join','joinT','ai','code','room','roomBtn'])$(id).disabled=on;
+ for(const id of ['host','join','joinT','roomT','roomEdit','ai','code','room','roomBtn'])$(id).disabled=on;
  for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
@@ -747,6 +753,7 @@ function room(){
  const n=$('room').value.trim();
  if(!n){status('우리 방 이름을 정해 주세요. 친구도 똑같은 이름을 써야 합니다');return}
  try{localStorage.setItem('fwarRoom',n)}catch(_){}
+ roomLabel();$('roomP').style.display='none';
  if(!hasPeer())return;roomName=n;lockLobby(true);roomHost(0);
 }
 function roomHost(tries){
@@ -801,8 +808,17 @@ $('host').onclick=()=>getIce().then(host);$('join').onclick=()=>getIce().then(jo
 $('room').onkeydown=e=>{if(e.key==='Enter')room()};
 try{$('room').value=localStorage.getItem('fwarRoom')||''}catch(_){}
 $('code').onkeydown=e=>{if(e.key==='Enter')join()};
+// 고정방: 이름을 한 번 정해 두면 버튼 한 번으로 바로 연결
+function roomLabel(){let n='';try{n=localStorage.getItem('fwarRoom')||''}catch(_){}
+ $('roomT').textContent=n?`고정방 · ${n.length>8?n.slice(0,8)+'…':n}`:'고정방';$('roomEdit').style.display=n?'':'none'}
+function openPanel(id){for(const k of ['joinP','roomP'])$(k).style.display=k===id&&$(k).style.display!=='flex'?'flex':'none';
+ $('joinT').classList.toggle('on',$('joinP').style.display==='flex');const p=$(id);if(p.style.display==='flex'){p.querySelector('input').focus();p.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+$('roomT').onclick=()=>{let n='';try{n=localStorage.getItem('fwarRoom')||''}catch(_){}
+ if(n){$('room').value=n;$('joinP').style.display=$('roomP').style.display='none';getIce().then(room)}else openPanel('roomP')};
+$('roomEdit').onclick=()=>openPanel('roomP');
+roomLabel();
 // 참가: 누르면 코드 입력칸이 열림
-$('joinT').onclick=()=>{const p=$('joinP'),on=p.style.display!=='flex';p.style.display=on?'flex':'none';$('joinT').classList.toggle('on',on);if(on){$('code').focus();p.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+$('joinT').onclick=()=>openPanel('joinP');
 // 컴퓨터와 플레이: 창에서 내 종족·상대 종족·난이도를 고르고 시작
 function aiPaint(){
  $('aiMe').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===mine));
