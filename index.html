@@ -218,13 +218,13 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.56';
+const VERSION='0.57';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
  {name:'인간',px:'fic0',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'모든 적 유닛에게 55 피해를 줍니다 (시대가 오를수록 강해집니다)',passive:'2분마다 세금으로 150골드를 얻습니다',units:[
   U('민병','🗡️',1,50,110,20,24,28,1,24),
-  U('궁수','🏹',1,80,60,15,150,25,1.2,24,{fx:'arrow'}),
+  U('궁수','🏹',1,75,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
   U('대포','💣',3,230,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
  {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
@@ -239,7 +239,7 @@ const F=[
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('레인저','🗡️',1,60,90,18,24,32,1,24,{kind:'ranger'}),
-  U('장궁수','🏹',1,70,55,24,210,24,1.5,24,{kind:'longbow',fx:'swift'}),
+  U('장궁수','🏹',1,80,55,24,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
   U('엘프 마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('정령술사','🌿',3,250,150,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
@@ -279,7 +279,7 @@ const AUG_LIST=[
  [2,3,'장거리 유도','🎯','터렛 변신과 변신 해제에 걸리는 시간이 1초로 줄어듭니다 (기본 2.5초)',{turFast:1}],
  [3,0,'그림자 걸음','👤','레인저마다 한 번, 체력이 50% 아래로 떨어지면 뒤로 빠르게 대쉬한 뒤 단검 던지기 재사용 시간이 초기화됩니다',{shadow:1}],
  [3,0,'필살','⚔️','단검을 던진 뒤 돌진해서 주는 피해가 2배가 됩니다 (공격력의 1.5배 → 3배)',{dashMul:2}],
- [3,1,'저격','🎯','멀리 있는 적일수록 화살 피해가 커집니다. 거리 210에서 최대 1.5배',{snipe:1}],
+ [3,1,'저격','🎯','멀리 있는 적일수록 화살 피해가 커집니다. 거리 200에서 최대 1.5배',{snipe:1}],
  [3,1,'빠른 발놀림','👣','뒤로 대쉬의 재사용 시간이 2.5초가 됩니다 (기본 5초)',{stepCd:2.5}],
  [3,2,'폭렬 마법','🔥','마법 피해가 공격력의 2.5배가 되고 크게 폭발합니다. 대신 공격 간격이 8초가 됩니다',{blast:1,dmgMul:2.5}],
  [3,2,'마력 폭주','💥','마법 범위가 75% 넓어집니다',{splashMul:1.75,ring:'#a855f7'}],
@@ -672,7 +672,7 @@ function step(dt){
     if(d.kind==='hammer'&&!hitBase){u.slamT=.55;ev('h');continue}  // 망치 군주: 모든 평타가 망치를 들어 올렸다가 내려찍음
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;
-    let dmg=u.dmg*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/210):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
+    let dmg=u.dmg*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/200):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
     const splash=(d.splash||0)*(A&&A.splashMul||1)||(sp&&A.nth.splash)||0;
     const tx=hitBase?(u.side?60:W-60):target.x,src={side:u.side,ui:u.ui};
     const fly=PROJ[d.fx],gt=fly||d.cast,side=u.side,uDmg=u.dmg,from=u.x,tgt=target;if(d.kind==='hammer')ev('h');else if(!d.cast)ev('a');
@@ -1176,7 +1176,7 @@ fic4:["................", ".x............x.", ".xX..aaaaaa..Xx.", "..XXaammmmaaX
 fic_r:["................", "....kkkkkkkk....", "...kwwwwwwwwk...", "..kwwwwwwwwwwk..", "..kwwkkkkkkwwk..", "..kwkk....kkwk..", "..kkk.....kkwk..", "..........kwwk..", "........kkwwk...", ".......kwwwk....", "......kwwk......", "......kwwk......", "......kkkk......", "......kwwk......", "......kwwk......", "......kkkk......"],
 
 militia:["................","......AAAA......",".....AaaamA.....",".....AaaaaA.....",".....kssssk.....",".....sksskS.....",".....ssssss.....","......SssS...m..","....nbbbbbb..m..","...nnbbbbbbs.m..","..nnnbbBBbbsmm..","..nnnbbbbbb.N...","...nnbbbbbb.....",".....BB..BB.....",".....NN..NN.....","....NNN..NNN...."],
-archer:["................","......GGG.......",".....GGgGG...n..","....GGgggGG..nn.",".....kssskS..n.n",".....sksssS..n.w",".....sssssS.n..w","......SssS..n..w","....GGgggg.sn..w","...GgGgggggsn..w","...GggggggG.n..w","....gggNggG..n.w","....ggggggG..nn.",".....nn..nn..n..",".....NN..NN.....","....NNN..NNN...."],
+archer:["................","......GGG.......",".....GGgGG..n...","....GGgggGG.wn..",".....kssskS.w.n.",".....sksssS.w.n.",".....sssssS.w.n.","......SssS..w.n.","....GGgggg.sw.n.","...GgGgggggsw.n.","...GggggggG.w.n.","....gggNggG.w.n.","....ggggggG.wn..",".....nn..nn.n...",".....NN..NN.....","....NNN..NNN...."],
 knight:["........kraaaak....kkmwwk.", ".......krraaamk...kDXXkk..", "........kkahhhk..kDXkk....", ".........kaaaakkkDXkNk....", ".......kkaaaaakDXXknkkk...", "......krrrmmmarrkkknnnnk..", "......kryraaDXXrk.kNnknk..", "......kryraDXAAk.kNnnnnnk.", "......krRrDXaak.kNnnnnnnk.", "......krDXXAAAkkNnnnnnnNk.", "....kkkDXbbAAbbNnnnnnnnk..", "...knuuuBbbAAbbunnnnnnk...", "..kNnnnnBbbAAbbnnnnnkk....", ".kNNnnnnByyAAyynnnnk......", ".kNNnnnnnnnAAnnnnnnk......", ".kNknnnnnnnnhhnnnnnk......", "kNkknNNNNNNNNNNNNNnk......", ".k..knkNkkkkkkknkNk.......", "....knkNk.....knkNk.......", "....knkNk.....knkNk.......", ".....k.k.......k.k........", ".........................."],
 knight_r1:["........kraaaak......kkk..", ".......krraaamk....kkmwwk.", "........kkahhhk...kDXXkk..", ".........kaaaak.kkDXNk....", ".......kkaaaaakkDXXnkkk...", "......krrrmmmarrXkknnnnk..", "......kryraaaDXrk.kNnknk..", "......kryraDXXAk.kNnnnnnk.", "......krRrDXaak.kNnnnnnnk.", "......krDXXAAAkkNnnnnnnNk.", "....kkkDXbbAAbbNnnnnnnnk..", "...knuuuBbbAAbbunnnnnnk...", "..kNnnnnBbbAAbbnnnnnkk....", ".kNNnnnnByyAAyynnnnk......", ".kNNnnnnnnnAAnnnnnnk......", ".kNknnnnnnnnhhnnnnnk......", "kNknnNNNNNNNNNNNNNnNk.....", ".kknkkNkkkkkkkkknkkNk.....", ".knk..kNk.......knNk......", ".knk..kNk.......knNk......", "..k....k.........kk.......", ".........................."],
 knight_r2:["........kraaaak......kkk..", ".......krraaamk....kkmwwk.", "........kkahhhk...kDXXkk..", ".........kaaaak.kkDXNk....", ".......kkaaaaakkDXXnkkk...", "......krrrmmmarrXkknnnnk..", "......kryraaaDXrk.kNnknk..", "......kryraDXXAk.kNnnnnnk.", "......krRrDXaak.kNnnnnnnk.", "......krDXXAAAkkNnnnnnnNk.", "....kkkDXbbAAbbNnnnnnnnk..", "...knuuuBbbAAbbunnnnnnk...", "..kNnnnnBbbAAbbnnnnnkk....", ".kNNnnnnByyAAyynnnnk......", ".kNNnnnnnnnAAnnnnnnk......", ".kNknnnnnnnnhhnnnnnk......", "kNkknNNNNNNNNNNNNNnk......", ".k..knkkNkkkkknkkNk.......", ".....knNk...knk..kNk......", ".....knNk...knk..kNk......", "......kk.....k....k.......", ".........................."],
