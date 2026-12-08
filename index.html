@@ -115,20 +115,24 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fffd;font-size:24px;font-weight:700}
 #end div{display:flex;gap:10px}
 #end button{flex:none;white-space:nowrap;padding:10px 24px}
+#end .fl{font-size:13px;font-weight:600;color:#555;margin-bottom:-6px}
+#endF button{padding:8px 14px;font-size:14px;border-color:#cbd5e1}
+#endF button.sel{background:#111;color:#fff;border-color:#111}
+#endInfo{font-size:13px;font-weight:600;color:#16a34a;min-height:1.2em}
 </style>
 <div id="top">
 <div class="side"><span class="who" id="meN"></span><div class="hp"><i id="meH"></i><span id="meHT"></span></div><span class="chip" id="meA"></span><span class="chip gold" id="meG"></span></div>
 <div id="augT"></div>
 <div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span></div>
 </div>
-<div id="wrap"><canvas id="c"></canvas><div id="end"><span id="msg"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="end"><span id="msg"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.19';
+const VERSION='0.20';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -178,7 +182,7 @@ const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
 const SKELETON=U('해골','💀',1,0,3,F[1].units[0].dmg,22,30,.9,20);  // 체력 대신 남은 시간(3초)
-let S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
+let nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
 const mult=age=>1+(age-1)*0.25, upCost=age=>750;
 function reset(a,b){
  S={units:[],shots:[],zones:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120}))};
@@ -317,7 +321,8 @@ function step(dt){
 }
 function finish(){
  $('msg').textContent=S.over===me?'승리':'패배';
- ready=[false,false];$('again').disabled=false;$('again').textContent='다시 하기';$('again').style.display='';
+ ready=[false,false];picks=[null,null];$('again').disabled=false;$('again').textContent='다시 하기';$('again').style.display='';
+ setNext(S.p[me].f);endFBtns.forEach(b=>b.disabled=false);$('endF').style.display=$('endL').style.display='';$('endInfo').textContent='';
  $('end').style.display='flex';
 }
 
@@ -355,17 +360,17 @@ function onData(m){
  else if(m.t==='start')start(m.f[0],m.f[1],1);
  else if(m.t==='s'&&mode==='guest')load(m);
  else if(m.t==='c'&&mode==='host'&&running)command(1,m.c);
- else if(m.t==='again'){ready[1-me]=true;rematch()}
+ else if(m.t==='again'){ready[1-me]=true;picks[1-me]=m.f;if(!ready[me])$('endInfo').textContent='상대가 다시 하기를 눌렀어';rematch()}
 }
 function rematch(){
  if(mode!=='host'||!ready[0]||!ready[1])return;
- const f=[S.p[0].f,S.p[1].f];start(f[0],f[1],0);send({t:'start',f});
+ const f=[0,1].map(i=>picks[i]??S.p[i].f);start(f[0],f[1],0);send({t:'start',f});
 }
 function lost(){
  if(!conn)return;conn=null;
  if(!running){status('연결이 끊겼어. 다시 시도해줘');return}
  running=false;S.over=-1;
- $('msg').textContent='상대와 연결이 끊겼어';$('again').style.display='none';$('end').style.display='flex';
+ $('msg').textContent='상대와 연결이 끊겼어';$('again').style.display='none';$('endF').style.display=$('endL').style.display='none';$('endInfo').textContent='';$('end').style.display='flex';
 }
 function bind(c){conn=c;c.on('data',onData);c.on('close',lost);c.on('error',lost)}
 function peerErr(e){
@@ -436,9 +441,16 @@ $('ai').onclick=()=>{
  mode='ai';start(mine,v==='r'?others[Math.floor(Math.random()*2)]:+v,0);
 };
 $('cancel').onclick=$('exit').onclick=()=>location.reload();
+// 결과 화면: 다음 판 진영을 바로 고름
+const endFBtns=[...document.querySelectorAll('#endF button')];
+function setNext(f){nextF=f;endFBtns.forEach((b,i)=>b.classList.toggle('sel',i===f))}
+endFBtns.forEach((b,i)=>b.onclick=()=>setNext(i));
 $('again').onclick=()=>{
- if(mode==='ai'){running=false;mode=null;$('end').style.display='none';$('pick').style.display='flex';return}
- ready[me]=true;send({t:'again'});$('again').disabled=true;$('again').textContent='상대를 기다리는 중';rematch();
+ showF(nextF);$('end').style.display='none';
+ if(mode==='ai'){const v=$('foeSel').value,others=[0,1,2].filter(i=>i!==nextF);start(nextF,v==='r'?others[Math.floor(Math.random()*2)]:+v,0);return}
+ $('end').style.display='flex';
+ ready[me]=true;picks[me]=nextF;send({t:'again',f:nextF});endFBtns.forEach(b=>b.disabled=true);$('endInfo').textContent='';
+ $('again').disabled=true;$('again').textContent='상대를 기다리는 중';rematch();
 };
 function showF(i){  // 시작 화면: 진영을 하나씩 넘겨 보기. 보이는 진영이 내 진영
  mine=(i+3)%3;
