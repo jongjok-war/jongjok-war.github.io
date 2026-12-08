@@ -93,12 +93,12 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
 <div class="card show"><button data-f="0"><span class="big">🧑 <b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
 <div class="card"><button data-f="1"><span class="big">👹 <b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
-<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
+<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 30%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i></div>
 <div id="roomRow"><input id="room" maxlength="20" placeholder="우리 방 이름" autocomplete="off" aria-label="우리 방 이름"><button id="roomBtn">🏠 우리 방</button></div>
-<div id="roomHelp">친구와 똑같은 방 이름을 정해두고 둘 다 '우리 방'을 누르면 바로 연결돼 (이름은 이 기기에 저장돼)</div>
+<div id="roomHelp">친구와 똑같은 방 이름을 정해 두고 둘 다 '우리 방'을 누르면 바로 연결됩니다 (이름은 이 기기에 저장됩니다)</div>
 <div id="modes">
 <button id="host">방 만들기</button>
 <input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">참가</button>
@@ -136,51 +136,51 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.24';
+const VERSION='0.25';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
- {name:'인간',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'적 유닛 전체에 55 피해 (시대가 오를수록 강해짐)',passive:'2분마다 세금으로 150골드를 얻음',units:[
+ {name:'인간',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'모든 적 유닛에게 55 피해를 줍니다 (시대가 오를수록 강해집니다)',passive:'2분마다 세금으로 150골드를 얻습니다',units:[
   U('민병','🗡️',1,50,110,20,24,28,1,24),
   U('궁수','🏹',1,80,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
   U('대포','💣',3,230,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
- {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도 1.4배',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸움 (해골은 피해를 받지 않고, 고블린과 같은 공격력)',units:[
+ {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,55,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
- {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 55% 감소',passive:'유닛이 초당 최대 체력의 2%씩 자가 수리',units:[
+ {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 30%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
   U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
   U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile'})]}];
 // 증강: [진영, 유닛 번호, 이름, 아이콘, 설명, 효과]
 const AUG_LIST=[
- [0,0,'방패벽','🛡️','받는 피해 30% 감소',{armor:.7}],
- [0,0,'징집','📯','민병 비용 15 감소 (50 → 35)',{costSub:15}],
- [0,1,'폭발 화살','💥','3번째 공격마다 반경 30의 폭발',{nth:{n:3,splash:30,boom:1}}],
- [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살 (경로의 모든 적에게 피해)',{pierce:{n:5,len:300}}],
- [0,2,'기병 돌격','🐎','돌격 첫 공격 피해 3배 (기본 2배)',{chargeMul:3}],
- [0,2,'기사도','⚜️','체력 40% 증가',{hpMul:1.4,glow:'#eab308'}],
- [0,3,'대구경 포탄','💥','폭발 범위 50% 증가',{splashMul:1.5,ring:'#f59e0b'}],
- [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
- [1,0,'약탈자','💰','공격할 때마다 2골드 추가',{hitGold:2}],
- [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리 더 나옴',{twin:1}],
- [1,1,'맹독','🧪','중독 피해 2배 + 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받음',{poisonMul:2,spread:35,popHit:1}],
- [1,1,'꼬리 강화','🦯','사거리 20 증가 (115 → 135)',{rangeAdd:20,popShoot:1}],
- [1,2,'재생','💚','초당 최대 체력의 5% 회복',{regen:.05}],
- [1,2,'거대화','⬆️','체력 30%, 공격력 20% 증가',{hpMul:1.3,dmgMul:1.2,big:1.25}],
- [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해',{burn:{dps:6,dur:3},popHit:1}],
- [1,3,'긴 숨결','🌬️','사거리 40 증가',{rangeAdd:40,popShoot:1}],
- [2,0,'자폭 장치','💣','파괴되면 주변(반경 50)에 44 피해',{deathBlast:{dmg:44,r:50}}],
- [2,0,'강화 장갑','🛡️','받는 피해 20% 감소',{armor:.8}],
- [2,1,'과충전','⚡','3번째 공격마다 피해 2배',{nth:{n:3,mult:2}}],
- [2,1,'충격파','💨','공격할 때마다 25% 확률로 맞은 적을 뒤로 밀어냄',{knock:{chance:.25,dist:45}}],
- [2,2,'중력장','🌀','공격할 때마다 15% 확률로 맞은 적 1.5초 기절',{stun:{chance:.15,dur:1.5}}],
- [2,2,'증강 장갑','⬆️','체력 35% 증가',{hpMul:1.35,glow:'#64748b'}],
- [2,3,'다탄두','💥','폭발 범위 50% 증가',{splashMul:1.5,ring:'#6366f1'}],
- [2,3,'장거리 유도','🎯','사거리 50 증가',{rangeAdd:50,popShoot:1}]];
+ [0,0,'방패벽','🛡️','받는 피해가 30% 줄어듭니다',{armor:.7}],
+ [0,0,'징집','📯','민병 비용이 15 줄어듭니다 (50 → 35)',{costSub:15}],
+ [0,1,'폭발 화살','💥','3번째 공격마다 반경 30으로 폭발합니다',{nth:{n:3,splash:30,boom:1}}],
+ [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (경로의 모든 적에게 피해)',{pierce:{n:5,len:300}}],
+ [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 3배가 됩니다 (기본 2배)',{chargeMul:3}],
+ [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
+ [0,3,'대구경 포탄','💥','폭발 범위가 50% 넓어집니다',{splashMul:1.5,ring:'#f59e0b'}],
+ [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다가 생깁니다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
+ [1,0,'약탈자','💰','공격할 때마다 2골드를 더 얻습니다',{hitGold:2}],
+ [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다',{twin:1}],
+ [1,1,'맹독','🧪','중독 피해가 2배가 되고, 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받습니다',{poisonMul:2,spread:35,popHit:1}],
+ [1,1,'꼬리 강화','🦯','사거리가 20 늘어납니다 (115 → 135)',{rangeAdd:20,popShoot:1}],
+ [1,2,'재생','💚','초당 최대 체력의 5%를 회복합니다',{regen:.05}],
+ [1,2,'거대화','⬆️','체력이 30%, 공격력이 20% 늘어납니다',{hpMul:1.3,dmgMul:1.2,big:1.25}],
+ [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해를 받습니다',{burn:{dps:6,dur:3},popHit:1}],
+ [1,3,'긴 숨결','🌬️','사거리가 40 늘어납니다',{rangeAdd:40,popShoot:1}],
+ [2,0,'자폭 장치','💣','파괴되면 주변(반경 50)에 44 피해를 줍니다',{deathBlast:{dmg:44,r:50}}],
+ [2,0,'강화 장갑','🛡️','받는 피해가 20% 줄어듭니다',{armor:.8}],
+ [2,1,'과충전','⚡','3번째 공격마다 피해가 2배가 됩니다',{nth:{n:3,mult:2}}],
+ [2,1,'충격파','💨','공격할 때마다 25% 확률로 맞은 적을 뒤로 밀어냅니다',{knock:{chance:.25,dist:45}}],
+ [2,2,'중력장','🌀','공격할 때마다 15% 확률로 맞은 적을 1.5초 기절시킵니다',{stun:{chance:.15,dur:1.5}}],
+ [2,2,'증강 장갑','⬆️','체력이 35% 늘어납니다',{hpMul:1.35,glow:'#64748b'}],
+ [2,3,'다탄두','💥','폭발 범위가 50% 넓어집니다',{splashMul:1.5,ring:'#6366f1'}],
+ [2,3,'장거리 유도','🎯','사거리가 50 늘어납니다',{rangeAdd:50,popShoot:1}]];
 const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...fx}));
 const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
@@ -196,9 +196,12 @@ function spawn(side,d,x){
  const m=mult(S.p[side].age);
  const ui=F[S.p[side].f].units.indexOf(d),a=ui<0?null:AUG[S.p[side].aug[ui]];
  const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
- S.units.push({id:S.id++,side,d,ui,x,hp,max:hp,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
+ const mech=S.p[side].f===2&&d!==SKELETON;  // 기계 고유: 최대 체력의 30%는 재생되는 보호막 체력
+ S.units.push({id:S.id++,side,d,ui,x,hp:mech?hp*.7:hp,max:mech?hp*.7:hp,sh:mech?hp*.3:0,shMax:mech?hp*.3:0,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
 }
-function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);e.hp-=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);if(src)e.killer=src}
+function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
+ if(e.sh>0){const t=Math.min(e.sh,d);e.sh-=t;d-=t}  // 보호막 체력이 먼저 깎임
+ e.hp-=d;if(src)e.killer=src}
 const fxAt=(k,x,r,side)=>S.shots.push({k,a:x,b:x,r,t:FX[k],side});
 // 증강 후보: 지금 뽑을 수 있는(시대가 열린) 유닛 중 아직 증강이 없는 유닛의 증강 전부
 const augChoices=side=>{const p=S.p[side];if(p.pend<=0)return[];
@@ -207,7 +210,7 @@ function pickAug(side,id){
  const p=S.p[side],a=AUG[id];if(!a||!augChoices(side).includes(a))return false;
  p.aug[a.u]=a.id;p.pend--;
  for(const u of S.units)if(u.side===side&&u.ui===a.u){   // 이미 나와 있는 유닛에도 바로 적용
-  if(a.hpMul){u.hp*=a.hpMul;u.max*=a.hpMul}if(a.dmgMul)u.dmg*=a.dmgMul;fxAt('aura',u.x,0,side)}
+  if(a.hpMul){u.hp*=a.hpMul;u.max*=a.hpMul;u.sh*=a.hpMul;u.shMax*=a.hpMul}if(a.dmgMul)u.dmg*=a.dmgMul;fxAt('aura',u.x,0,side)}
  if(Object.keys(p.aug).length>=4)p.pend=0;
  return true;
 }
@@ -331,7 +334,7 @@ function step(dt){
   if(u.stunT>0){u.stunT-=dt;continue}
   const A=augOf(u);
   if(A&&A.regen)u.hp=Math.min(u.max,u.hp+u.max*A.regen*dt);
-  if(S.p[u.side].f===2)u.hp=Math.min(u.max,u.hp+u.max*0.02*dt);
+  if(u.shMax)u.sh=Math.min(u.shMax,u.sh+(u.max+u.shMax)*0.03*dt);  // 기계 고유: 보호막 체력만 초당 최대 체력의 3% 회복
   const d=u.d,dir=u.side?-1:1,boost=S.p[u.side].rage>0?1.4:1,slow=u.slowT>0?u.slowM:1;u.wait-=dt*boost;
   const range=d.range+(A&&A.rangeAdd||0);
   let target=null,best=1e9;
@@ -390,7 +393,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m)};
 function snap(){return{t:'s',o:S.over,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax)]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0),u.shMax?Math.round(100*u.sh/u.shMax):-1]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r])}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -399,7 +402,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx])=>({psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r])=>({a,b,k,side,t,r}));
  if(was===null&&S.over!==null)finish();
 }
@@ -416,19 +419,19 @@ function toast(txt,cls){const d=document.createElement('div');d.className=cls;d.
 function ageWatch(){
  if(!running)return;
  [me,1-me].forEach(i=>{const a=S.p[i].age;if(a>seenAge[i]){seenAge[i]=a;const f=F[S.p[i].f];
-  toast(i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸어`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${f.icon} ${f.name})가 ${a}시대로 올렸어!`,i===me?'me':'fo')}});
+  toast(i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸습니다`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${f.icon} ${f.name})가 ${a}시대로 올렸습니다!`,i===me?'me':'fo')}});
 }
 function onData(m){
  if(m.t==='hello'&&mode==='host'){
-  if(m.v!==VERSION){send({t:'bad',v:VERSION});status(`친구 게임 버전(${m.v})이 내 버전(${VERSION})과 달라. 둘 다 새로고침해줘`);return}
+  if(m.v!==VERSION){send({t:'bad',v:VERSION});status(`친구 게임 버전(${m.v})이 내 버전(${VERSION})과 다릅니다. 둘 다 새로고침해 주세요`);return}
   start(mine,m.f,0);send({t:'start',f:[mine,m.f]});
  }
- else if(m.t==='full'){conn=null;try{peer.destroy()}catch(_){}peer=null;mode=null;lockLobby(false);status('그 방에서는 이미 다른 사람들이 게임 중이야. 다른 이름으로 해줘')}
- else if(m.t==='bad')status(`버전이 달라 (내 버전 ${VERSION}, 방 버전 ${m.v}). 둘 다 새로고침해줘`);
+ else if(m.t==='full'){conn=null;try{peer.destroy()}catch(_){}peer=null;mode=null;lockLobby(false);status('그 방에서는 이미 다른 사람들이 게임 중입니다. 다른 이름으로 해 주세요')}
+ else if(m.t==='bad')status(`버전이 다릅니다 (내 버전 ${VERSION}, 방 버전 ${m.v}). 둘 다 새로고침해 주세요`);
  else if(m.t==='start')start(m.f[0],m.f[1],1);
  else if(m.t==='s'&&mode==='guest')load(m);
  else if(m.t==='c'&&mode==='host'&&running)command(1,m.c);
- else if(m.t==='again'){ready[1-me]=true;picks[1-me]=m.f;if(!ready[me])$('endInfo').textContent='상대가 다시 하기를 눌렀어';rematch()}
+ else if(m.t==='again'){ready[1-me]=true;picks[1-me]=m.f;if(!ready[me])$('endInfo').textContent='상대가 다시 하기를 눌렀습니다';rematch()}
 }
 function rematch(){
  if(mode!=='host'||!ready[0]||!ready[1])return;
@@ -436,14 +439,14 @@ function rematch(){
 }
 function lost(){
  if(!conn)return;conn=null;
- if(!running){status('연결이 끊겼어. 다시 시도해줘');return}
+ if(!running){status('연결이 끊겼습니다. 다시 시도해 주세요');return}
  running=false;S.over=-1;
- $('msg').textContent='상대와 연결이 끊겼어';$('again').style.display='none';$('endF').style.display=$('endL').style.display='none';$('endInfo').textContent='';$('end').style.display='flex';
+ $('msg').textContent='상대와 연결이 끊겼습니다';$('again').style.display='none';$('endF').style.display=$('endL').style.display='none';$('endInfo').textContent='';$('end').style.display='flex';
 }
 function bind(c){conn=c;c.on('data',onData);c.on('close',lost);c.on('error',lost)}
 function peerErr(e){
- const why={'peer-unavailable':'그 코드의 방을 찾지 못했어. 코드를 다시 확인해줘','browser-incompatible':'이 브라우저에선 온라인 대전이 안 돼',
-  'network':'연결 서버에 접속하지 못했어. 인터넷을 확인해줘','server-error':'연결 서버에 문제가 있어. 잠시 뒤 다시 해줘','socket-error':'연결 서버에 접속하지 못했어'}[e.type];
+ const why={'peer-unavailable':'그 코드의 방을 찾지 못했습니다. 코드를 다시 확인해 주세요','browser-incompatible':'이 브라우저에서는 온라인 대전을 할 수 없습니다',
+  'network':'연결 서버에 접속하지 못했습니다. 인터넷을 확인해 주세요','server-error':'연결 서버에 문제가 있습니다. 잠시 뒤 다시 해 주세요','socket-error':'연결 서버에 접속하지 못했습니다'}[e.type];
  if(e.type==='unavailable-id'&&mode==='host'){peer.destroy();host();return}
  status(why||'연결 오류: '+e.type);
  if(!running){try{peer.destroy()}catch(_){}peer=null;mode=null;lockLobby(false)}
@@ -457,46 +460,46 @@ let roomName='';
 const roomId=n=>{n=n.trim().toLowerCase();let a=0x811c9dc5,b=0x9e3779b9;for(const ch of n){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return 'fwarr-'+a.toString(36)+b.toString(36)};
 function room(){
  const n=$('room').value.trim();
- if(!n){status('우리 방 이름을 정해줘. 친구도 똑같은 이름을 써야 해');return}
+ if(!n){status('우리 방 이름을 정해 주세요. 친구도 똑같은 이름을 써야 합니다');return}
  try{localStorage.setItem('fwarRoom',n)}catch(_){}
  if(!hasPeer())return;roomName=n;lockLobby(true);roomHost(0);
 }
 function roomHost(tries){
- mode='host';status(`우리 방 '${roomName}' 여는 중...`);
+ mode='host';status(`우리 방 '${roomName}'을(를) 여는 중입니다...`);
  peer=new Peer(roomId(roomName));
- peer.on('open',()=>status(`우리 방 '${roomName}'에서 친구를 기다리는 중 · 친구도 '우리 방'을 누르면 시작돼`));
+ peer.on('open',()=>status(`우리 방 '${roomName}'에서 친구를 기다리는 중입니다 · 친구도 '우리 방'을 누르면 시작됩니다`));
  peer.on('connection',onConn);
  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){peer.destroy();roomGuest(tries);return}peerErr(e)});
 }
 function roomGuest(tries){
- mode='guest';status(`우리 방 '${roomName}'에 들어가는 중...`);
+ mode='guest';status(`우리 방 '${roomName}'에 들어가는 중입니다...`);
  peer=new Peer();
  peer.on('open',()=>{
   const c=peer.connect(roomId(roomName),{reliable:true});bind(c);
-  c.on('open',()=>{status('연결됐어! 시작을 기다리는 중');c.send({t:'hello',v:VERSION,f:mine})});
-  setTimeout(()=>{if(mode==='guest'&&!running&&!(conn&&conn.open))status('연결이 오래 걸려. 한쪽이 와이파이↔데이터를 바꿔서 다시 해봐')},15000);
+  c.on('open',()=>{status('연결됐습니다! 시작을 기다리는 중입니다');c.send({t:'hello',v:VERSION,f:mine})});
+  setTimeout(()=>{if(mode==='guest'&&!running&&!(conn&&conn.open))status('연결이 오래 걸립니다. 한쪽이 와이파이↔데이터를 바꿔서 다시 해 보세요')},15000);
  });
  // 방장이 막 나간 경우: 잠깐 뒤에 내가 방장으로 다시 시도
  peer.on('error',e=>{if(e.type==='peer-unavailable'&&tries<4){conn=null;peer.destroy();setTimeout(()=>roomHost(tries+1),700);return}peerErr(e)});
 }
-function hasPeer(){if(typeof Peer==='undefined'){status('온라인 연결 도구를 불러오지 못했어. 이 페이지에선 컴퓨터와 연습만 할 수 있어');return false}return true}
+function hasPeer(){if(typeof Peer==='undefined'){status('온라인 연결 도구를 불러오지 못했습니다. 이 페이지에서는 컴퓨터와 연습만 할 수 있습니다');return false}return true}
 function host(){
- if(!hasPeer())return;mode='host';lockLobby(true);status('방을 만드는 중...');
+ if(!hasPeer())return;mode='host';lockLobby(true);status('방을 만드는 중입니다...');
  const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
  peer=new Peer('fwar-'+code);
- peer.on('open',()=>status(`방 코드: ${code}  ·  친구에게 알려주고 기다려줘`));
+ peer.on('open',()=>status(`방 코드: ${code}  ·  친구에게 알려 주고 기다려 주세요`));
  peer.on('connection',onConn);
  peer.on('error',peerErr);
 }
 function join(){
  const code=$('code').value.trim().toUpperCase();
- if(code.length!==4){status('4글자 방 코드를 입력해줘');return}
- if(!hasPeer())return;mode='guest';lockLobby(true);status('연결하는 중...');
+ if(code.length!==4){status('4글자 방 코드를 입력해 주세요');return}
+ if(!hasPeer())return;mode='guest';lockLobby(true);status('연결하는 중입니다...');
  peer=new Peer();
  peer.on('open',()=>{
   const c=peer.connect('fwar-'+code,{reliable:true});bind(c);
-  c.on('open',()=>{status('연결됐어! 시작을 기다리는 중');c.send({t:'hello',v:VERSION,f:mine})});
-  setTimeout(()=>{if(mode==='guest'&&!running&&!(conn&&conn.open))status('연결이 오래 걸려. 한쪽이 와이파이↔데이터를 바꿔서 다시 해봐')},15000);
+  c.on('open',()=>{status('연결됐습니다! 시작을 기다리는 중입니다');c.send({t:'hello',v:VERSION,f:mine})});
+  setTimeout(()=>{if(mode==='guest'&&!running&&!(conn&&conn.open))status('연결이 오래 걸립니다. 한쪽이 와이파이↔데이터를 바꿔서 다시 해 보세요')},15000);
  });
  peer.on('error',peerErr);
 }
@@ -518,7 +521,7 @@ $('again').onclick=()=>{
  if(mode==='ai'){const v=$('foeSel').value,others=[0,1,2].filter(i=>i!==nextF);start(nextF,v==='r'?others[Math.floor(Math.random()*2)]:+v,0);return}
  $('end').style.display='flex';
  ready[me]=true;picks[me]=nextF;send({t:'again',f:nextF});endFBtns.forEach(b=>b.disabled=true);$('endInfo').textContent='';
- $('again').disabled=true;$('again').textContent='상대를 기다리는 중';rematch();
+ $('again').disabled=true;$('again').textContent='상대를 기다리는 중입니다';rematch();
 };
 function showF(i){  // 시작 화면: 진영을 하나씩 넘겨 보기. 보이는 진영이 내 진영
  mine=(i+3)%3;
@@ -533,18 +536,18 @@ $('ver').textContent='버전 '+VERSION;
 const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':'');
 function ability(d){
  const a=[];
- if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적 100%, 주변 적 70% 피해`);
- if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해 (다시 맞으면 시간 초기화)`);
- if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도 2배, 부딪칠 때 첫 공격 2배 피해');
+ if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적은 100%, 주변 적은 70% 피해를 받습니다`);
+ if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
+ if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
  return a.join('<br>')||'-';
 }
 function showInfo(i){
  const f=F[i];
  const rows=f.units.map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${kind(d)}</td><td>${d.age}</td><td>${d.cost}</td><td>${d.hp}</td><td>${d.dmg}</td><td>${d.cd}초</td><td>${d.range}</td><td>${d.speed}</td><td>${ability(d)}</td><td>${AUG.filter(a=>a.f===i&&a.u===f.units.indexOf(d)).map(a=>`${a.icon} <b>${a.name}</b>: ${a.desc}`).join('<br>')}</td></tr>`).join('');
  $('infoBody').innerHTML=`<b style="font-size:16px">${f.icon} ${f.name}</b> · ${f.style}
-<p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
+<p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초가 걸립니다)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
 <div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
-<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드야.<br>· 게임 중 2분마다 증강을 하나 고를 수 있어. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 골라. 유닛마다 증강은 하나만 붙어.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 25%씩 늘어나.<br>· 전장 길이는 1000이야. 이동속도 30이면 끝에서 끝까지 약 30초 걸려.</p>`;
+<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 25%씩 늘어납니다.<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
@@ -664,7 +667,9 @@ function draw(){
    g.arc(x+face*z*.15,y-z*.5,z*.62,face>0?-.9:Math.PI-.9,face>0?.9:Math.PI+.9);g.stroke();g.lineWidth=1}
   if(ag&&ag.regen&&u.hp<u.max){g.font=`${10*s}px system-ui`;g.globalAlpha=.8;g.fillText('💚',x-z*.4,y-z*.4-((now/20+u.id*13)%18)*s);g.globalAlpha=1}
   const psn=u.psn??u.poison>0,chg=u.chg??(u.d.charge&&u.idle>=2);
-  g.fillStyle=psn?'#16a34a':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),3);
+  const sf=u.shp!==undefined?(u.shp<0?null:u.shp/100):(u.shMax?u.sh/u.shMax:null);  // 기계: 보호막 체력 비율
+  g.fillStyle=psn?'#15803d':sf!==null?'#22c55e':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),3);
+  if(sf!==null){g.fillStyle='#e0f2fe';g.fillRect(x-z/2,y-z-12,z,4);g.fillStyle='#0284c7';g.fillRect(x-z/2,y-z-12,z*Math.max(0,sf),4);g.strokeStyle='#075985';g.lineWidth=1;g.strokeRect(x-z/2-.5,y-z-12.5,z+1,5)}  // 초록 체력바 위의 파란 보호막 체력
   if(psn){g.font='12px system-ui';g.fillText('☠️',x-z/2-4,y-z-4)}
   const slw=u.slw??u.slowT>0,brn=u.brn??u.burn>0,stn=u.stn??u.stunT>0;
   if(stn){g.font=`${13*s}px system-ui`;g.fillText('💫',x+Math.sin(now/120)*6*s,y-z-14*s)}
@@ -700,12 +705,12 @@ function augModal(ch){  // 큰 증강 설명창 (열려 있을 때만 다시 그
  if(key===augKey)return;augKey=key;
  const d=f.units[augOpen];
  $('augHd').textContent=`✨ ${d.icon} ${d.name} 증강`;
- $('augSub').textContent=`둘 중 하나를 고르면 바로 적용돼 · 유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''}`;
+ $('augSub').textContent=`둘 중 하나를 고르면 바로 적용됩니다 · 유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''}`;
  $('augTabs').innerHTML='';
  if(us.length>1)us.forEach(u=>{const b=mk('button',u===augOpen?'on':'',$('augTabs'));b.textContent=`${f.units[u].icon} ${f.units[u].name}`;b.onclick=()=>{augOpen=u;augKey=''}});
  $('augOpts').innerHTML='';
  ch.filter(x=>x.u===augOpen).forEach(x=>{const b=mk('button','opt',$('augOpts'));
-  mk('span','i',b).textContent=x.icon;mk('span','n',b).textContent=x.name;mk('span','d',b).textContent=x.desc;mk('span','go',b).textContent='눌러서 선택';
+  mk('span','i',b).textContent=x.icon;mk('span','n',b).textContent=x.name;mk('span','d',b).textContent=x.desc;mk('span','go',b).textContent='눌러서 선택하기';
   b.onclick=()=>{act('aug:'+x.id);closeAug()}});
 }
 function ui(){
