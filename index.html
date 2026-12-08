@@ -114,7 +114,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="volRow"><button class="snd" id="sndL">🔊 소리 켜짐</button><span class="vcs"><label class="vc"><span class="vi">🎵 브금</span><input type="range" min="0" max="100" step="5" id="vbLR" data-v="b" aria-label="브금 음량"><b id="vbL"></b></label><label class="vc"><span class="vi">🔔 효과음</span><input type="range" min="0" max="100" step="5" id="vsLR" data-v="s" aria-label="효과음 음량"><b id="vsL"></b></label></span></div>
 </div>
 <style>
-#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:1}
+#toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:1}
 #toast div{padding:7px 16px;border-radius:20px;font-size:15px;font-weight:800;color:#fff;box-shadow:0 2px 8px #0003;white-space:nowrap;animation:tin .35s ease-out}
 #toast .me{background:#2563eb}#toast .fo{background:#dc2626}
 @keyframes tin{from{transform:translateY(-12px) scale(.9);opacity:0}}
@@ -151,7 +151,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.43';
+const VERSION='0.44';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -205,7 +205,7 @@ let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mod
 const CAPS={2:10,3:5};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 10마리, 3시대 유닛 5마리
 const capOf=d=>CAPS[d.age]||0;
 const on3=(side,ui)=>S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
-const ECO=[{cost:300,mul:1.1}];  // 수입 증가 단계: 비용과 초당 수입 배율
+const ECO=[{cost:300,mul:1.1},{cost:400,mul:1.2},{cost:500,mul:1.3},{cost:600,mul:1.4},{cost:700,mul:1.5}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
@@ -506,7 +506,7 @@ function toast(txt,cls){const d=document.createElement('div');d.className=cls;d.
 function ageWatch(){
  if(!running)return;
  [me,1-me].forEach(i=>{const e=S.p[i].eco||0;if(e>seenEco[i]){seenEco[i]=e;const f=F[S.p[i].f],m=ECO[e-1].mul;  // 수입 증가 알림
-  toast(spec?`📈 ${f.icon} ${f.name}(${i?'참가자':'방장'})의 수입이 ×${m}가 됐습니다`:i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${mode==='ai'?'컴퓨터':'상대'}가 수입 증가를 샀습니다 (×${m})`,i===me?'me':'fo')}});
+  toast(spec?`📈 ${f.icon} ${f.name}(${i?'참가자':'방장'})의 수입이 ×${m}가 됐습니다`:i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${mode==='ai'?'컴퓨터':'상대'}가 수입 증가를 샀습니다 (×${m}, ${e}/${ECO.length}단계)`,i===me?'me':'fo')}});
  [me,1-me].forEach(i=>{const a=S.p[i].age;if(a>seenAge[i]){seenAge[i]=a;const f=F[S.p[i].f];
   toast(spec?`⬆ ${f.icon} ${f.name}(${i?'참가자':'방장'})가 ${a}시대로 올렸습니다`:i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸습니다`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${f.icon} ${f.name})가 ${a}시대로 올렸습니다!`,i===me?'me':'fo')}});
 }
@@ -890,7 +890,7 @@ function ui(){
  {const p=btns[5].p,uc=upCost(a.age);setT(p.l1,a.age>=3?'🏆 최종 시대':`⬆ ${a.age+1}시대로`);setT(p.l2,a.age>=3?'모든 유닛 열림':`💰${uc}`);
   p.pg.style.width=a.age>=3?'0':Math.min(100,a.gold/uc*100)+'%';p.pg.style.background=a.gold>=uc?'#22c55e':'#facc15';btns[5].disabled=a.age>=3||a.gold<uc}
  {const p=btns[6].p,lv=a.eco||0,nx=ECO[lv];  // 수입 증가
-  setT(p.l1,nx?`📈 수입 ×${nx.mul}`:`📈 수입 ×${ECO[lv-1].mul}`);setT(p.l2,nx?`💰${nx.cost}`:'적용 중');
+  setT(p.l1,nx?`📈 수입 ×${nx.mul}`:`📈 수입 ×${ECO[lv-1].mul}`);setT(p.l2,nx?`💰${nx.cost} · ${lv}/${ECO.length}`:'최대 단계');
   p.pg.style.width=nx?Math.min(100,a.gold/nx.cost*100)+'%':'0';p.pg.style.background=nx&&a.gold>=nx.cost?'#22c55e':'#facc15';btns[6].disabled=!nx||a.gold<nx.cost}
 }
 // 항복 버튼: 실수 방지로 한 번 더 눌러야 항복
