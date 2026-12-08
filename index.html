@@ -218,7 +218,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.54';
+const VERSION='0.55';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -240,8 +240,8 @@ const F=[
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('레인저','🗡️',1,60,90,18,24,32,1,24,{kind:'ranger'}),
   U('장궁수','🏹',1,70,55,22,210,24,2.2,24,{kind:'longbow',fx:'arrow'}),
-  U('엘프 마법사','🔮',2,170,130,40,150,24,3,30,{splash:45,cast:.6}),
-  U('정령술사','🌿',3,300,150,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
+  U('엘프 마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
+  U('정령술사','🌿',3,250,150,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
@@ -322,6 +322,7 @@ function spawn(side,d,x){
 }
 // 공격을 받을 수 있는 유닛 (땅속 광부는 안 맞음)
 const hit=e=>e.hp>0&&!e.under;
+const siege=d=>!!d&&(d.kind==='dragon'||d.name==='대포');  // 건물·기지에 1.5배 피해를 주는 유닛
 const bld=e=>!!(e.d.wall||e.tm===2||e.tOn);  // 건물: 바위 방벽, 터렛으로 변신한 미사일봇 (기지도 건물)
 const air=e=>e.flyT>0;   // 하늘을 나는 드래곤: 근접 공격은 닿지 않음
 function takeOff(u){if(u.flyT>0||u.flyCd>0)return;u.flyT=5;fxAt('burst',u.x,22,u.side);ev('d')}  // 드래곤: 전투가 시작되면 5초 동안 날아오름 (내려온 뒤 5초 쿨타임)
@@ -336,7 +337,7 @@ function cryOf(u){if(u.d.kind==='hammer'||u.d.wall)return 1;for(const h of S.uni
 const guardOf=e=>{let b=null,bd=51;for(const g2 of S.units)if(g2.side===e.side&&g2!==e&&g2.d.kind==='guard'&&g2.hp>0){const q=Math.abs(g2.x-e.x);if(q<bd){bd=q;b=g2}}return b};
 function hurt(e,dmg,src,nog){if(e.d===SKELETON||e.under)return;
  if(!nog&&e.d.kind!=='guard'&&!e.d.wall&&e.hp>0){const gd=guardOf(e);if(gd){if(!(gd.gfxT>0)){gd.gfxT=.3;S.shots.push({k:'guard',a:e.x,b:gd.x,r:0,t:.4,side:e.side})}hurt(gd,dmg,src,1);return}}
-if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&S.p[src.side].f===4&&bld(e))dmg*=1.5;  // 드워프 유닛: 건물에 1.5배
+if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&bld(e)&&(S.p[src.side].f===4||siege(F[S.p[src.side].f].units[src.ui])))dmg*=1.5;  // 드워프 유닛·대포·드래곤: 건물에 1.5배
  let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
  if(e.sh>0){const t=Math.min(e.sh,d);e.sh-=t;d-=t}  // 보호막 체력이 먼저 깎임
  e.hp-=d;if(src)e.killer=src;
@@ -697,7 +698,7 @@ function step(dt){
       if(d.poison){const pd=d.poison.dps*uDmg/d.dmg*(A&&A.poisonMul||1);e.poison=d.poison.dur;e.pdps=pd;e.psrc=src;e.pspread=A&&A.spread||0}
       if(A&&A.burn){e.burn=A.burn.dur;e.bdps=A.burn.dps*mult(S.p[side].age);e.bsrc=src}
       if(A&&A.slow){e.slowT=A.slow.dur;e.slowM=A.slow.mul}};
-     if(hitBase){S.p[1-side].base-=dmg*(S.p[side].f===4?1.5:1);return}  // 드워프: 기지에 1.5배
+     if(hitBase){S.p[1-side].base-=dmg*(S.p[side].f===4||siege(d)?1.5:1);return}  // 드워프·대포·드래곤: 기지에 1.5배
      if(splash){const side70=0.5;  // 범위: 메인 타겟 100%, 주변 적 50% (모든 범위 공격)
       const inR=S.units.filter(e=>e.side!==side&&hit(e)&&!(d.range<60&&air(e))&&Math.abs(e.x-tx)<=splash);
       const main=gt?inR.reduce((m,e)=>!m||Math.abs(e.x-tx)<Math.abs(m.x-tx)?e:m,null):tgt;
@@ -966,6 +967,7 @@ function ability(d){
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.cast)a.push(`범위 마법: 바닥에 범위 표시가 먼저 뜨고 ${d.cast}초 뒤 마법이 터집니다 (그 사이 피하면 안 맞습니다)`);
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 2마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg})를 부릅니다. 2마리가 모두 쓰러져야 7초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
+ if(siege(d))a.push('공성: 건물과 기지에 주는 피해가 1.5배입니다');
  if(d.kind==='troll')a.push('잡아먹기: 트롤마다 딱 한 번, 사거리 안에 체력이 20% 이하인 적이 있으면 잡아먹고 체력을 50 회복합니다');
  if(d.kind==='dragon')a.push('비행: 공격하거나 공격받으면 5초 동안 하늘로 날아올라 근접 공격을 맞지 않고, 근접 유닛도 노리지 않습니다 (원거리 공격만 맞음). 내려온 뒤 5초가 지나야 다시 날 수 있습니다');
  if(d.kind==='guard')a.push('수호 역장: 주변 50 안에 있는 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받습니다');
@@ -989,7 +991,7 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
 <li>✨ 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.</li>
 <li>👥 한 사람당 전장에 2시대 유닛은 최대 10마리, 3시대 유닛은 최대 5마리까지 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.</li>
 <li>📈 수입 증가: 200골드부터 단계마다 50골드씩 비싸지고, 최대 5단계까지 초당 수입이 1.1배 → 1.5배가 됩니다.</li>
-<li>🏰 건물: 기지, 드워프 바위 방벽, 터렛으로 변신한 미사일봇(변신이 풀리면 다시 유닛)입니다. 레인저 단검은 건물·기지에 2배, 드워프 유닛은 건물·기지에 1.5배 피해를 줍니다.</li>
+<li>🏰 건물: 기지, 드워프 바위 방벽, 터렛으로 변신한 미사일봇(변신이 풀리면 다시 유닛)입니다. 레인저 단검은 건물·기지에 2배, 드워프 유닛·대포·드래곤은 건물·기지에 1.5배 피해를 줍니다.</li>
 <li>💥 범위 공격은 맞은 적에게 100%, 주변 적에게 50% 피해를 줍니다.</li>
 <li>📏 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</li></ul></div>`;
  $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
