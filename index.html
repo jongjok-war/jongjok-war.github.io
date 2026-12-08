@@ -110,6 +110,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="status"></div>
 <div id="info"><div class="box"><div id="infoBody"></div><button id="infoClose">닫기</button></div></div>
 <div id="ver"></div>
+<div id="tapHint" style="display:none">🔊 화면을 아무 곳이나 한 번 누르면 음악이 나옵니다</div>
 <div id="volRow"><button class="snd" id="sndL">🔊 소리 켜짐</button><label>🎵 음량 <input type="range" id="volL" min="0" max="100" step="5" aria-label="배경음악 음량"> <span id="volLT"></span></label></div>
 </div>
 <style>
@@ -130,6 +131,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #sndG{flex:none;padding:5px 9px;font-size:13px;border-color:#cbd5e1;background:#fffc}
 #volG{position:absolute;left:8px;top:8px;z-index:1;display:flex;align-items:center;gap:6px}
 #volGR{width:80px;padding:0;border:0;accent-color:#2563eb;background:transparent}
+#tapHint{font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:14px;padding:5px 12px;animation:bob 1.2s ease-in-out infinite}
 #volRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#475569;font-weight:600}
 #volRow label{display:flex;align-items:center;gap:6px}
 #volL{width:120px;padding:0;border:0;accent-color:#2563eb;background:transparent}
@@ -147,7 +149,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.32';
+const VERSION='0.33';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -799,17 +801,25 @@ function ui(){
  b.classList.add('ask');b.textContent='정말 항복할까요? 한 번 더 누르기';t=setTimeout(()=>{b.classList.remove('ask');b.textContent='🏳️ 항복'},3000)}}
 // ---- 배경음악: 메뉴 화면은 메뉴 곡, 전투는 4곡 중 하나를 무작위로, 끝날 때까지 반복 ----
 const BGM={menu:'bgm-menu.mp3',battle:['bgm-battle1.mp3','bgm-battle2.mp3','bgm-battle3.mp3','bgm-battle4.mp3']};
-const bgm=typeof Audio!=='undefined'?new Audio():{play(){return Promise.resolve()},pause(){},paused:true};bgm.loop=true;bgm.preload='none';
+const bgm=typeof Audio!=='undefined'?new Audio():{play(){return Promise.resolve()},pause(){},paused:true};bgm.loop=true;bgm.preload='auto';
 let bgmState=null,muted=false,vol=45;
 try{muted=localStorage.getItem('fwarMute')==='1';const v=localStorage.getItem('fwarVol');if(v!==null)vol=+v}catch(_){}
 bgm.volume=vol/100;
-function bgmTry(){if(!muted&&bgm.src&&bgm.paused)bgm.play().catch(()=>{})}
+// 브라우저가 자동재생을 막으면 안내 띠를 보여 주고, 첫 터치·클릭 때 바로 재생
+function bgmTry(){if(muted||!bgm.src||!bgm.paused)return;const r=bgm.play();if(r&&r.then)r.then(()=>tapHint(false)).catch(()=>tapHint(!muted))}
+function tapHint(on){const e=document.getElementById('tapHint');if(e)e.style.display=on?'':'none'}
+const pickBattle=()=>BGM.battle[Math.floor(Math.random()*BGM.battle.length)];
 function bgmSet(st){  // st: 'menu' | 'battle' | null(결과 화면: 조용히)
  if(st===bgmState)return;bgmState=st;
  if(!st){bgm.pause();return}
- bgm.src=st==='menu'?BGM.menu:BGM.battle[Math.floor(Math.random()*BGM.battle.length)];
+ bgm.loop=st==='menu';  // 메뉴 곡은 반복, 전투곡은 끝나면 4곡 중 하나를 다시 무작위로
+ bgm.src=st==='menu'?BGM.menu:pickBattle();
  bgm.currentTime=0;bgmTry();
 }
+if(bgm.addEventListener)bgm.addEventListener('ended',()=>{if(bgmState==='battle'){bgm.src=pickBattle();bgm.currentTime=0;bgmTry()}});
+// 들어오자마자 메뉴 곡을 바로 시도 (자동재생이 허용된 브라우저면 바로 나옴)
+bgmSet('menu');
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!document.hidden)bgmTry()});
 function sndUI(){$('sndL').textContent=muted?'🔇 소리 꺼짐':'🔊 소리 켜짐';$('sndG').textContent=muted?'🔇':'🔊'}
 $('sndL').onclick=$('sndG').onclick=()=>{muted=!muted;try{localStorage.setItem('fwarMute',muted?'1':'0')}catch(_){}sndUI();if(muted)bgm.pause();else bgmTry()};
 sndUI();
@@ -819,7 +829,7 @@ for(const id of ['volL','volGR'])$(id).oninput=e=>{vol=+e.target.value;bgm.volum
  if(muted&&vol>0){muted=false;try{localStorage.setItem('fwarMute','0')}catch(_){}sndUI();bgmTry()}};
 volUI();
 // 브라우저는 화면을 한 번 누르기 전엔 소리를 막으므로, 첫 터치·클릭·키 입력 때 재생을 다시 시도
-for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,bgmTry,{passive:true});
+for(const ev of ['pointerdown','keydown','touchstart','click'])addEventListener(ev,bgmTry,{passive:true,capture:true});
 addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(CMDS[i])});
 function loop(t){
  const dt=Math.min((t-(last||t))/1000,0.05);last=t;
