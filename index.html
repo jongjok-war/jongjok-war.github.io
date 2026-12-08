@@ -136,7 +136,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.23';
+const VERSION='0.24';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -167,14 +167,14 @@ const AUG_LIST=[
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
  [1,0,'약탈자','💰','공격할 때마다 2골드 추가',{hitGold:2}],
  [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리 더 나옴',{twin:1}],
- [1,1,'맹독','🧪','중독 피해 2배 + 맞은 적 주변(반경 35)의 적도 함께 중독',{poisonMul:2,spread:35,popHit:1}],
+ [1,1,'맹독','🧪','중독 피해 2배 + 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받음',{poisonMul:2,spread:35,popHit:1}],
  [1,1,'꼬리 강화','🦯','사거리 20 증가 (115 → 135)',{rangeAdd:20,popShoot:1}],
  [1,2,'재생','💚','초당 최대 체력의 5% 회복',{regen:.05}],
  [1,2,'거대화','⬆️','체력 30%, 공격력 20% 증가',{hpMul:1.3,dmgMul:1.2,big:1.25}],
  [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해',{burn:{dps:6,dur:3},popHit:1}],
  [1,3,'긴 숨결','🌬️','사거리 40 증가',{rangeAdd:40,popShoot:1}],
- [2,0,'자폭 장치','💣','파괴되면 주변(반경 45)에 40 피해',{deathBlast:{dmg:40,r:45}}],
- [2,0,'강화 장갑','🛡️','받는 피해 25% 감소',{armor:.75}],
+ [2,0,'자폭 장치','💣','파괴되면 주변(반경 50)에 44 피해',{deathBlast:{dmg:44,r:50}}],
+ [2,0,'강화 장갑','🛡️','받는 피해 20% 감소',{armor:.8}],
  [2,1,'과충전','⚡','3번째 공격마다 피해 2배',{nth:{n:3,mult:2}}],
  [2,1,'충격파','💨','공격할 때마다 25% 확률로 맞은 적을 뒤로 밀어냄',{knock:{chance:.25,dist:45}}],
  [2,2,'중력장','🌀','공격할 때마다 15% 확률로 맞은 적 1.5초 기절',{stun:{chance:.15,dur:1.5}}],
@@ -323,7 +323,9 @@ function step(dt){
  for(const u of S.units){
   if(u.hp<=0)continue;
   if(u.d===SKELETON){u.hp-=dt;if(u.hp<=0)continue}
-  if(u.poison>0){u.poison-=dt;hurt(u,u.pdps*dt,u.psrc);if(u.hp<=0)continue}
+  if(u.poison>0){u.poison-=dt;
+   if(u.pspread)for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&Math.abs(o.x-u.x)<=u.pspread)hurt(o,u.pdps*dt,u.psrc);  // 맹독: 독 구름
+   hurt(u,u.pdps*dt,u.psrc);if(u.hp<=0)continue}
   if(u.burn>0){u.burn-=dt;hurt(u,u.bdps*dt,u.bsrc);if(u.hp<=0)continue}
   if(u.slowT>0)u.slowT-=dt;
   if(u.stunT>0){u.stunT-=dt;continue}
@@ -359,7 +361,7 @@ function step(dt){
      if(A&&A.knock&&Math.random()<A.knock.chance){e.x=Math.min(W-70,Math.max(70,e.x+dir*A.knock.dist));fxAt('knock',e.x,A.id,u.side)}
      if(A&&A.stun&&Math.random()<A.stun.chance){e.stunT=A.stun.dur;fxAt('pop',e.x,A.id,u.side)}
      if(d.poison){const pd=d.poison.dps*u.dmg/d.dmg*(A&&A.poisonMul||1);e.poison=d.poison.dur;e.pdps=pd;e.psrc=src;
-      if(A&&A.spread){fxAt('spore',e.x,A.spread,u.side);for(const o of S.units)if(o!==e&&o.side!==u.side&&o.d!==SKELETON&&Math.abs(o.x-e.x)<=A.spread){o.poison=d.poison.dur;o.pdps=pd;o.psrc=src}}}
+      e.pspread=A&&A.spread||0}
      if(A&&A.burn){e.burn=A.burn.dur;e.bdps=A.burn.dps*mult(S.p[u.side].age);e.bsrc=src}
      if(A&&A.slow){e.slowT=A.slow.dur;e.slowM=A.slow.mul}};
     if(hitBase)S.p[1-u.side].base-=dmg;
@@ -388,7 +390,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m)};
 function snap(){return{t:'s',o:S.over,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax)]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r])}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -397,7 +399,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx])=>({psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx])=>({psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r])=>({a,b,k,side,t,r}));
  if(was===null&&S.over!==null)finish();
 }
@@ -552,6 +554,7 @@ $('info').onclick=e=>{if(e.target.id==='info')$('info').style.display='none'};
 // ---- 화면 ----
 const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
+const TOX_R=AUG_LIST.find(a=>a[5].spread)[5].spread;
 const FX={spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
@@ -649,6 +652,12 @@ function draw(){
  for(const u of [...S.units].sort((m,n)=>m.lane-n.lane)){
   const ag=augOf(u),z=u.d.size*s*(ag&&ag.big||1),x=X(mode==='guest'?gx(u,now):u.x),y=ground+u.lane*6*s,face=u.side===me?1:-1;
   if(ag&&ag.glow){g.globalAlpha=.4+.15*Math.sin(now/250+u.id);g.fillStyle=ag.glow;g.beginPath();g.ellipse(x,y,z*.75,z*.26,0,0,7);g.fill();g.globalAlpha=1}
+  if(u.tox??(u.poison>0&&u.pspread)){  // 맹독: 중독된 유닛 주변의 독 구름
+   const R=TOX_R*k,pl=.5+.5*Math.sin(now/180+u.id);
+   g.globalAlpha=.3+.15*pl;g.fillStyle='#84cc16';g.beginPath();g.ellipse(x,y,R,R*.32,0,0,7);g.fill();
+   g.globalAlpha=.8;g.strokeStyle='#4d7c0f';g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();g.ellipse(x,y,R,R*.32,0,0,7);g.stroke();g.setLineDash([]);
+   g.fillStyle='#65a30d';for(let i=0;i<6;i++){const q=((now/900+i/6+u.id*.37)%1);g.globalAlpha=.85*(1-q);g.beginPath();g.arc(x+Math.sin(i*2.3+u.id)*R*.8,y-q*z*1.3,(3+3*(1-q))*s,0,7);g.fill()}
+   g.globalAlpha=1;g.lineWidth=1}
   g.fillStyle=col(u.side);g.globalAlpha=.25;g.beginPath();g.ellipse(x,y,z*.55,z*.18,0,0,7);g.fill();g.globalAlpha=1;
   g.font=`${z}px system-ui`;g.fillStyle='#111';g.fillText(u.d.icon,x,y);
   if(ag&&ag.armor){g.strokeStyle='rgba(59,130,246,.7)';g.lineWidth=2.5;g.beginPath();
