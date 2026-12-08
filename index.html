@@ -123,20 +123,23 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #endF button{padding:8px 14px;font-size:14px;border-color:#cbd5e1}
 #endF button.sel{background:#111;color:#fff;border-color:#111}
 #endInfo{font-size:13px;font-weight:600;color:#16a34a;min-height:1.2em}
+#msg2{font-size:17px;font-weight:700;color:#555;margin-top:-8px}
+#gg{position:absolute;right:8px;top:8px;z-index:1;flex:none;padding:5px 10px;font-size:12px;border-color:#cbd5e1;background:#fffc;color:#475569}
+#gg.ask{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
 </style>
 <div id="top">
 <div class="side"><span class="who" id="meN"></span><div class="hp"><i id="meH"></i><span id="meHT"></span></div><span class="chip" id="meA"></span><span class="chip gold" id="meG"></span></div>
 <div id="augT"></div>
 <div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span></div>
 </div>
-<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><div id="end"><span id="msg"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.28';
+const VERSION='0.29';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -217,6 +220,7 @@ function pickAug(side,id){
 // 모든 조작은 command를 거친다. 온라인 버전에서는 상대 명령이 여기로 들어온다.
 function command(side,cmd){
  const p=S.p[side];if(S.over!==null)return false;
+ if(cmd==='gg'){p.base=0;S.gg=side;return true}  // 항복: 내 기지 체력 0
  if(typeof cmd==='string'&&cmd.startsWith('aug:'))return pickAug(side,+cmd.slice(4));
  if(cmd==='age'){if(p.age>=3||p.gold<upCost(p.age))return false;p.gold-=upCost(p.age);p.age++;return true}
  if(cmd==='skill'){
@@ -427,15 +431,16 @@ function step(dt){
  }
 }
 function finish(){
- $('msg').textContent=S.over===me?'승리':'패배';
+ const win=S.over===me;$('msg').textContent=win?'승리':'패배';$('msg2').textContent=win?'참 잘했어요':'참 잘했어야죠';
  ready=[false,false];picks=[null,null];$('again').disabled=false;$('again').textContent='다시 하기';$('again').style.display='';
- setNext(S.p[me].f);endFBtns.forEach(b=>b.disabled=false);$('endF').style.display=$('endL').style.display='';$('endInfo').textContent='';
+ setNext(S.p[me].f);endFBtns.forEach(b=>b.disabled=false);$('endF').style.display=$('endL').style.display='';
+ $('endInfo').textContent=S.gg===undefined||S.gg===null?'':S.gg===me?'항복했습니다':`${mode==='ai'?'컴퓨터':'상대'}가 항복했습니다`;
  $('end').style.display='flex';
 }
 
 // ---- 온라인: 방장 기기가 전투를 계산하고, 참가자는 명령만 보내고 결과 화면을 받는다 ----
 const send=m=>{if(conn&&conn.open)conn.send(m)};
-function snap(){return{t:'s',o:S.over,
+function snap(){return{t:'s',o:S.over,g:S.gg,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax)]),a:Math.ceil(S.augT),
  u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0),u.shMax?Math.round(100*u.sh/u.shMax):-1]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r])}}
@@ -444,7 +449,7 @@ function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*M
 function load(m){
  const now=performance.now(),old={},was=S.over;
  for(const u of S.units)old[u.id]=u;
- S.over=m.o;
+ S.over=m.o;S.gg=m.g;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax}));S.augT=m.a;
  S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r])=>({a,b,k,side,t,r}));
@@ -485,7 +490,7 @@ function lost(){
  if(!conn)return;conn=null;
  if(!running){status('연결이 끊겼습니다. 다시 시도해 주세요');return}
  running=false;S.over=-1;
- $('msg').textContent='상대와 연결이 끊겼습니다';$('again').style.display='none';$('endF').style.display=$('endL').style.display='none';$('endInfo').textContent='';$('end').style.display='flex';
+ $('msg').textContent='상대와 연결이 끊겼습니다';$('msg2').textContent='';$('again').style.display='none';$('endF').style.display=$('endL').style.display='none';$('endInfo').textContent='';$('end').style.display='flex';
 }
 function bind(c){conn=c;c.on('data',onData);c.on('close',lost);c.on('error',lost)}
 function peerErr(e){
@@ -781,12 +786,15 @@ function ui(){
  {const p=btns[5].p,uc=upCost(a.age);setT(p.l1,a.age>=3?'🏆 최종 시대':`⬆ ${a.age+1}시대로`);setT(p.l2,a.age>=3?'모든 유닛 열림':`💰${uc}`);
   p.pg.style.width=a.age>=3?'0':Math.min(100,a.gold/uc*100)+'%';p.pg.style.background=a.gold>=uc?'#22c55e':'#facc15';btns[5].disabled=a.age>=3||a.gold<uc}
 }
+// 항복 버튼: 실수 방지로 한 번 더 눌러야 항복
+{let t=0;$('gg').onclick=()=>{const b=$('gg');if(b.classList.contains('ask')){clearTimeout(t);b.classList.remove('ask');b.textContent='🏳️ 항복';act('gg');return}
+ b.classList.add('ask');b.textContent='정말 항복할까요? 한 번 더 누르기';t=setTimeout(()=>{b.classList.remove('ask');b.textContent='🏳️ 항복'},3000)}}
 addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(CMDS[i])});
 function loop(t){
  const dt=Math.min((t-(last||t))/1000,0.05);last=t;
  if(mode==='guest')for(const t of S.shots)t.t-=dt;
  if(running&&mode!=='guest'){step(dt);if(mode==='host'){sendT+=dt;if(sendT>=0.1){sendT=0;send(snap())}}}
- ageWatch();ui();draw();requestAnimationFrame(loop);
+ ageWatch();ui();draw();$('gg').style.display=running&&S.over===null?'':'none';requestAnimationFrame(loop);
 }
 reset(0,1);requestAnimationFrame(loop);
 </script>
