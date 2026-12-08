@@ -81,7 +81,10 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #modes button{flex:none;min-width:9.5em;padding:11px 16px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px;background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
 #modes button:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
 #modes button.on{background:#fde68a}
-#roomEdit{display:none;flex:none;padding:3px 10px;font-size:12px;background:#0f0a1ecc;color:#fde68a;border:1px solid #a16207;border-radius:4px}
+#roomState{font-size:13px;font-weight:700;color:#cbd5e1;text-align:center}
+#roomState.on{color:#4ade80}
+#modes button.live{background:#4ade80;box-shadow:0 4px 0 #15803d;animation:bob 1s ease-in-out infinite}
+#roomEdit{display:none!important;flex:none;padding:3px 10px;font-size:12px;background:#0f0a1ecc;color:#fde68a;border:1px solid #a16207;border-radius:4px}
 #modes #cancel{background:#fff;box-shadow:0 4px 0 #64748b}
 #joinP,#roomP{display:none;flex-direction:column;gap:8px;align-items:center;background:#0f0a1ee6;border:2px solid #facc15;border-radius:4px;padding:10px 12px;box-shadow:4px 4px 0 #0008}
 #joinP .jr,#roomP .jr{display:flex;gap:8px;align-items:center;justify-content:center}
@@ -123,7 +126,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>레인저 · 장궁수 → 마법사 → 정령술사<br>레인저: 단검을 던지고 맞힌 적에게 돌진<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic4" alt=""><b>드워프</b></span>느리지만 버티는 진지전<br>도끼병 · 석궁병 → 광부 → 망치 군주<br>광부: 땅속으로 적 원거리 유닛을 습격<br>특수: 바위 방벽 (10초 동안 길을 막음)<br>고유: 기지 포탑 (대신 유닛이 느림)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic4" alt=""><b>드워프</b></span>느리지만 버티는 진지전<br>도끼병 · 석궁병 → 광부 → 망치 군주<br>광부: 땅속으로 적 원거리 유닛을 습격<br>특수: 바위 방벽 (10초 동안 길을 막음)<br>고유: 2시대부터 기지 포탑 (대신 유닛이 느림)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -141,7 +144,8 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <button id="roomEdit">고정방 이름 바꾸기</button>
 <div id="roomP">
 <div class="jr"><span class="lb">고정방 이름</span><input id="room" maxlength="20" placeholder="예: 우리집" autocomplete="off" aria-label="고정방 이름"><button id="roomBtn">입장</button></div>
-<div id="roomHelp2" style="font-size:11px;color:#cbd5e1;text-align:center;max-width:430px">친구와 똑같은 이름을 한 번만 정해 두면, 다음부터는 '고정방' 버튼만 누르면 바로 연결됩니다 (이름은 이 기기에 저장됩니다). 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
+<div id="roomState"></div>
+<div id="roomHelp2" style="font-size:11px;color:#cbd5e1;text-align:center;max-width:430px">친구와 똑같은 이름을 정해 두고 둘 다 입장을 누르면 바로 연결됩니다. 먼저 누른 사람이 방을 열고, 친구 화면에는 '친구 대기 중'이 뜹니다 (이름은 이 기기에 저장됩니다). 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
 </div>
 <div id="aiM"><div class="box">
 <div class="hd">컴퓨터와 플레이</div>
@@ -197,7 +201,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.50';
+const VERSION='0.51';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -217,15 +221,15 @@ const F=[
   U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
-  U('레인저','🗡️',1,60,100,18,24,32,1,24,{kind:'ranger'}),
+  U('레인저','🗡️',1,60,90,18,24,32,1,24,{kind:'ranger'}),
   U('장궁수','🏹',1,90,55,22,210,24,2.2,24,{kind:'longbow',fx:'arrow'}),
-  U('엘프 마법사','🔮',2,170,180,40,150,24,2.3,30,{splash:45,cast:.6}),
-  U('정령술사','🌿',3,300,260,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
- {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 300, 2시대 600, 3시대 900). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'기지에 포탑이 있어 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다',units:[
+  U('엘프 마법사','🔮',2,170,130,40,150,24,3,30,{splash:45,cast:.6}),
+  U('정령술사','🌿',3,300,150,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
+ {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
   U('광부','⛏️',2,150,120,30,24,15,1.2,26,{kind:'miner'}),
-  U('망치 군주','🔨',3,320,600,38,30,14,1.8,42,{kind:'hammer',splash:35,fx:'shock'})]}];
+  U('망치 군주','🔨',3,320,600,38,30,14,2,42,{kind:'hammer',splash:35,fx:'shock'})]}];
 const NF=F.length;
 // 소환·설치물: 정령(정령술사가 부름), 바위 방벽(드워프 특수기)
 const SPIRIT=U('정령','🧚',1,0,150,18,22,42,1,22,{kind:'spirit'});
@@ -268,10 +272,10 @@ const AUG_LIST=[
  [4,0,'광전사','😤','체력이 절반 아래일 때 준 피해의 15%만큼 체력을 회복합니다',{leech:.15}],
  [4,1,'철갑 볼트','🔩','큰 적(체력 300 이상)에게 주는 추가 피해가 +100%가 됩니다 (기본 +50%)',{bigMul:2}],
  [4,1,'치명적 일격','💢','치명타 확률이 시대에 따라 25%, 50%, 75%가 됩니다. 치명타는 공격력의 1.5배 피해를 줍니다',{crit:1}],
- [4,2,'다이너마이트','🧨','땅에서 튀어나올 때 주변(반경 45)에 15 피해를 줍니다',{emerge:{dmg:15,r:45}}],
+ [4,2,'다이너마이트','🧨','땅에서 튀어나올 때 주변(반경 45)에 20 피해를 줍니다',{emerge:{dmg:20,r:45}}],
  [4,2,'빠른 곡괭이질','⛏️','다시 땅으로 들어가는 시간이 0.75초가 됩니다 (기본 1.5초)',{digT:.75}],
- [4,3,'대지 분쇄','🌋','바위 범위가 50% 넓어지고 기절이 1.5초로 늘어납니다 (기본 1초)',{quakeMul:1.5}],
- [4,3,'전투의 함성','📣','주변 50 안의 아군 공격력이 20% 늘어납니다 (망치 군주는 제외, 여러 명이어도 중복되지 않음)',{warcry:{r:50,mul:1.2}}]];
+ [4,3,'대지 분쇄','🌋','바위 범위가 50% 넓어지고 기절 시간이 1초 늘어납니다 (0.5초 → 1.5초)',{quakeMul:1.5}],
+ [4,3,'전투의 함성','📣','주변 100 안의 아군 공격력이 20% 늘어납니다 (망치 군주는 제외, 여러 명이어도 중복되지 않음)',{warcry:{r:100,mul:1.2}}]];
 const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...fx}));
 const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
@@ -281,7 +285,7 @@ let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mod
 const CAPS={2:10,3:5};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 10마리, 3시대 유닛 5마리
 const capOf=d=>CAPS[d.age]||0;
 const on3=(side,ui)=>S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
-const ECO=[{cost:300,mul:1.1},{cost:325,mul:1.2},{cost:350,mul:1.3},{cost:375,mul:1.4},{cost:400,mul:1.5}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
+const ECO=[{cost:200,mul:1.1},{cost:250,mul:1.2},{cost:300,mul:1.3},{cost:350,mul:1.4},{cost:400,mul:1.5}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
@@ -346,7 +350,7 @@ function command(side,cmd){
   else{  // 드워프: 바위 방벽을 내 맨 앞 유닛 앞에 세움
    const dir=side?-1:1,mineU=S.units.filter(u=>u.side===side&&hit(u)&&!u.d.wall);
    let x=mineU.length?Math.max(...mineU.map(u=>u.x*dir))*dir+dir*34:(side?W-190:190);
-   x=Math.min(W-110,Math.max(110,x));const w=spawn(side,WALL,x);w.hp=w.max=300*p.age;fxAt('wallup',x,0,side);ev('x');  // 체력 300/600/900 (시대마다 +300)
+   x=Math.min(W-110,Math.max(110,x));const w=spawn(side,WALL,x);w.hp=w.max=Math.min(1000,500+250*(p.age-1));fxAt('wallup',x,0,side);ev('x');  // 체력 500/750/1000 (시대마다 +250, 최대 1000)
   }
   sweep();return true;
  }
@@ -529,8 +533,8 @@ function step(dt){
   if(u.shMax)u.sh=Math.min(u.shMax,u.sh+(u.max+u.shMax)*0.03*dt);  // 기계 고유: 보호막 체력만 초당 최대 체력의 3% 회복
   const d=u.d,dir=u.side?-1:1,boost=S.p[u.side].rage>0?1.4:1,slow=u.slowT>0?u.slowM:1;u.wait-=dt*boost;
   const rooted=u.rootT>0,uside=u.side;
-  if(u.slamT>0){u.slamT-=dt;  // 망치 군주 3타: 0.3초 동안 들어 올린 뒤 내려찍어 바위를 솟게 함
-   if(u.slamT<=.25&&!u.slamHit){u.slamHit=1;const qm=A&&A.quakeMul||1,len=90*qm,st=qm>1?1.5:1,x0=u.x,dm=u.dmg*1.5*cryOf(u),src={side:uside,ui:u.ui};
+  if(u.slamT>0){u.slamT-=dt;  // 망치 군주 평타: 0.3초 동안 들어 올린 뒤 내려찍어 바위를 솟게 함 (맞으면 기절 0.5초)
+   if(u.slamT<=.25&&!u.slamHit){u.slamHit=1;const qm=A&&A.quakeMul||1,len=90*qm,st=qm>1?1.5:.5,x0=u.x,dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui};
     S.shots.push({k:'quake',a:x0,b:x0+dir*len,r:0,t:.85,d:.85,side:uside});ev('x');
     for(const e of S.units)if(e.side!==uside&&hit(e)&&!e.d.wall){const q=(e.x-x0)*dir;if(q>=-10&&q<=len+e.d.size/2){if(dodge(e))continue;hurt(e,dm,src);if(!imm(e))e.stunT=Math.max(e.stunT||0,st)}}}
    if(u.slamT<=0){u.slamT=0;u.slamHit=0}continue}
@@ -550,7 +554,7 @@ function step(dt){
     const t=near(foes.filter(e=>e.d.range>60))||near(foes);
     let gx2=t?t.x-dir*((t.d.size+d.size)/2+2):(uside?60+d.size/2+10:W-60-d.size/2-10);  // 목표 바로 앞(내 쪽), 없으면 적 기지 앞
     gx2=Math.min(W-70,Math.max(70,gx2));
-    const mv=30*boost*dt;  // 광부 땅속 이동 속도 30
+    const mv=40*boost*dt;  // 광부 땅속 이동 속도 40
     if(Math.abs(gx2-u.x)<=mv+.5){u.x=gx2;u.under=false;u.lock=t?t.id:'base';u.wait=Math.max(u.wait,.35);fxAt('dirt',u.x,24,uside);ev('w');
      if(A&&A.emerge){fxAt('boom',u.x,A.emerge.r,uside);for(const e of S.units)if(e.side!==uside&&hit(e)&&Math.abs(e.x-u.x)<=A.emerge.r&&!dodge(e))hurt(e,A.emerge.dmg*mult(S.p[uside].age),{side:uside,ui:u.ui})}}
     else u.x+=Math.sign(gx2-u.x)*mv;
@@ -597,7 +601,7 @@ function step(dt){
   if(Math.min(best,baseGap)<=range){
    if(u.wait<=0){u.wait=(A&&A.blast?8:d.cd)/(d.kind==='axe'&&u.hp<u.max*.5?1.5:1);  // 도끼병: 체력이 절반 아래면 공격 속도 증가 / 폭렬 마법: 8초
     u.hits++;
-    if(d.kind==='hammer'&&u.hits%3===0&&!hitBase){u.slamT=.55;ev('h');continue}  // 망치 군주 3타: 망치를 들어 올렸다가 내려찍음
+    if(d.kind==='hammer'&&!hitBase){u.slamT=.55;ev('h');continue}  // 망치 군주: 모든 평타가 망치를 들어 올렸다가 내려찍음
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;
     let dmg=u.dmg*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/210):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
@@ -637,14 +641,14 @@ function step(dt){
      if(best&&bd<=best.d.size/2+8)onHit(best);else fxAt('miss',tx,0,side);  // 떨어진 자리에 적이 없으면 빗나감
     };
     if(d.cast){  // 엘프 마법사: 바닥에 범위 표시가 먼저 뜨고, 잠시 뒤 마법이 터짐
-     const bl=A&&A.blast;S.shots.push({k:bl?'runeB':'rune',a:tx,b:tx,r:splash,t:d.cast,d:d.cast,side});fxAt('cast',from,0,side);ev('m');
-     S.proj.push({t:d.cast,f:()=>{S.shots.push({k:bl?'bigboom':'magic',a:tx,b:tx,r:splash,t:bl?FX.bigboom:FX.magic,side});ev(bl?'B':'M');land()}})}
+     const bl=A&&A.blast;S.shots.push({k:bl?'runeB':'rune',a:tx,b:tx,r:splash,t:d.cast,d:d.cast,side});fxAt('cast',from,0,side);ev('w');  // 범위 표시: warning
+     S.proj.push({t:d.cast,f:()=>{S.shots.push({k:bl?'bigboom':'magic',a:tx,b:tx,r:splash,t:bl?FX.bigboom:FX.magic,side});ev(bl?'B':'m');/* 터질 때: 기본 magic_attack, 폭렬 마법만 explosion_magic */land()}})}
     else if(fly){const tt=Math.max(.06,Math.abs(tx-from)/fly);S.shots.push({k:d.fx,a:from,b:tx,r:splash,t:tt,d:tt,side});S.proj.push({t:tt,f:land})}
     else{if(d.fx)S.shots.push({k:d.fx,a:u.x,b:tx,r:splash,t:FX[d.fx],side});land()}
    }
   }else{u.idle=(u.idle||0)+dt;if(!rooted)u.x+=dir*d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*dt}
  }
- S.p.forEach((p,i)=>{if(p.f!==4)return;p.tur=(p.tur||0)-dt;if(p.tur>0)return;  // 드워프 고유: 기지 포탑
+ S.p.forEach((p,i)=>{if(p.f!==4||p.age<2)return;p.tur=(p.tur||0)-dt;if(p.tur>0)return;  // 드워프 고유: 기지 포탑
   const bx=i?W-40:40;let t=null,bd=1e9;for(const e of S.units)if(e.side!==i&&hit(e)){const q=Math.abs(e.x-bx);if(q<bd){bd=q;t=e}}
   if(!t||bd>TUR_R)return;p.tur=TUR_CD;const dm=TUR_DMG*(1+.5*(p.age-1)),tx=t.x,tt=Math.max(.06,bd/700),src={side:i,ui:-1};
   S.shots.push({k:'tbolt',a:bx,b:tx,r:0,t:tt,d:tt,side:i});ev('a');
@@ -691,6 +695,7 @@ function load(m){
 function status(t){$('status').textContent=t}
 function lockLobby(on){
  for(const id of ['host','join','joinT','roomT','roomEdit','ai','code','room','roomBtn'])$(id).disabled=on;
+ if(on){probeStop();$('roomT').textContent='고정방';$('roomT').classList.remove('live')}
  for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
@@ -737,13 +742,16 @@ function peerErr(e){
  status(why||'연결 오류: '+e.type);
  if(!running){try{peer.destroy()}catch(_){}peer=null;mode=null;lockLobby(false)}
 }
-function onConn(c){  // 방장: 첫 사람은 상대 플레이어, 그 뒤로 들어오는 사람은 관전자
- if(!conn){bind(c);return}
- c.on('data',m=>{if(m.t!=='hello')return;
+function onConn(c){  // 방장: 'hello'를 보낸 첫 사람은 상대 플레이어, 그 뒤로 들어오는 사람은 관전자. 'ping'은 고정방이 열렸는지 확인만 함
+ const first=m=>{if(!m)return;
+  if(m.t==='ping'){try{c.send({t:'pong',w:!running&&!conn})}catch(_){}setTimeout(()=>{try{c.close()}catch(_){}},800);return}
+  if(m.t!=='hello')return;
+  if(!conn){try{c.off('data',first)}catch(_){}bind(c);onData(m);return}
   if(m.v!==VERSION){try{c.send({t:'bad',v:VERSION})}catch(_){}return}
   if(!specs.includes(c))specs.push(c);
   c.send({t:'spec',f:running&&S.over===null?[S.p[0].f,S.p[1].f]:null});
-  toast(`👀 관전자가 들어왔습니다 (${specs.length}명)`,'me')});
+  toast(`👀 관전자가 들어왔습니다 (${specs.length}명)`,'me')};
+ c.on('data',first);
  const bye=()=>{specs=specs.filter(x=>x!==c)};c.on('close',bye);c.on('error',bye);
 }
 // ---- 우리 방: 같은 이름이면 먼저 누른 쪽이 방장, 나중에 누른 쪽이 손님 ----
@@ -751,20 +759,20 @@ let roomName='';
 const roomId=n=>{n=n.trim().toLowerCase();let a=0x811c9dc5,b=0x9e3779b9;for(const ch of n){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return 'fwarr-'+a.toString(36)+b.toString(36)};
 function room(){
  const n=$('room').value.trim();
- if(!n){status('우리 방 이름을 정해 주세요. 친구도 똑같은 이름을 써야 합니다');return}
+ if(!n){status('고정방 이름을 정해 주세요. 친구도 똑같은 이름을 써야 합니다');return}
  try{localStorage.setItem('fwarRoom',n)}catch(_){}
- roomLabel();$('roomP').style.display='none';
+ $('roomP').style.display='none';
  if(!hasPeer())return;roomName=n;lockLobby(true);roomHost(0);
 }
 function roomHost(tries){
- mode='host';status(`우리 방 '${roomName}'을(를) 여는 중입니다...`);
+ mode='host';status(`고정방 '${roomName}'을(를) 여는 중입니다...`);
  peer=new Peer(roomId(roomName),peerOpts());
- peer.on('open',()=>status(`우리 방 '${roomName}'에서 친구를 기다리는 중입니다 · 친구도 '우리 방'을 누르면 시작됩니다`));
+ peer.on('open',()=>status(`고정방 '${roomName}'이 열렸습니다! 친구를 기다리는 중입니다 · 친구 화면의 고정방 버튼에 '친구 대기 중'이 뜹니다`));
  peer.on('connection',onConn);
  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){peer.destroy();roomGuest(tries);return}peerErr(e)});
 }
 function roomGuest(tries){
- mode='guest';status(`우리 방 '${roomName}'에 들어가는 중입니다...`);
+ mode='guest';status(`고정방 '${roomName}'에 들어가는 중입니다...`);
  peer=new Peer(peerOpts());
  peer.on('open',()=>{
   const c=peer.connect(roomId(roomName),{reliable:true});bind(c);
@@ -809,13 +817,29 @@ $('room').onkeydown=e=>{if(e.key==='Enter')room()};
 try{$('room').value=localStorage.getItem('fwarRoom')||''}catch(_){}
 $('code').onkeydown=e=>{if(e.key==='Enter')join()};
 // 고정방: 이름을 한 번 정해 두면 버튼 한 번으로 바로 연결
-function roomLabel(){let n='';try{n=localStorage.getItem('fwarRoom')||''}catch(_){}
- $('roomT').textContent=n?`고정방 · ${n.length>8?n.slice(0,8)+'…':n}`:'고정방';$('roomEdit').style.display=n?'':'none'}
+const savedRoom=()=>{try{return localStorage.getItem('fwarRoom')||''}catch(_){return ''}};
+let roomSeen=null;  // 고정방 확인 결과: 'wait'(친구가 방을 열고 기다림) / 'busy'(게임 중) / null
+function roomLabel(){const b=$('roomT');b.textContent=roomSeen==='wait'?'고정방 · 친구 대기 중':roomSeen==='busy'?'고정방 · 게임 중':'고정방';b.classList.toggle('live',roomSeen==='wait');
+ const n=($('room').value||savedRoom()).trim();$('roomState').textContent=roomSeen==='wait'?`'${n}' 방이 열려 있어요! 입장을 누르면 바로 시작됩니다`:roomSeen==='busy'?`'${n}' 방은 지금 게임 중이에요 (들어가면 관전)`:n?`'${n}' 방은 아직 열리지 않았어요. 입장을 누르면 내가 방을 열고 친구를 기다립니다`:'';$('roomState').className=roomSeen==='wait'?'on':''}
 function openPanel(id){for(const k of ['joinP','roomP'])$(k).style.display=k===id&&$(k).style.display!=='flex'?'flex':'none';
- $('joinT').classList.toggle('on',$('joinP').style.display==='flex');const p=$(id);if(p.style.display==='flex'){p.querySelector('input').focus();p.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-$('roomT').onclick=()=>{let n='';try{n=localStorage.getItem('fwarRoom')||''}catch(_){}
- if(n){$('room').value=n;$('joinP').style.display=$('roomP').style.display='none';getIce().then(room)}else openPanel('roomP')};
-$('roomEdit').onclick=()=>openPanel('roomP');
+ $('joinT').classList.toggle('on',$('joinP').style.display==='flex');$('roomT').classList.toggle('on',$('roomP').style.display==='flex');
+ const p=$(id);if(p.style.display==='flex'){p.querySelector('input').focus();p.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+$('roomT').onclick=()=>{if(!$('room').value)$('room').value=savedRoom();openPanel('roomP');roomLabel();probeRoom()};
+// 고정방이 열렸는지 7초마다 몰래 확인 (방장에게 'ping'을 보내고 'pong'을 받으면 열림)
+let probeP=null,probeN='';
+function probeRoom(){
+ if(mode||running||typeof Peer==='undefined'||document.hidden)return;
+ const n=(($('roomP').style.display==='flex'?$('room').value:'')||savedRoom()).trim();
+ if(n!==probeN){probeN=n;roomSeen=null;roomLabel()}if(!n)return;
+ const go=()=>{if(mode||running)return;let done=false;const c=probeP.connect(roomId(n),{reliable:true});
+  const fin=v=>{if(done)return;done=true;try{c.close()}catch(_){}if(n===probeN&&!mode){roomSeen=v;roomLabel()}};
+  c.on('open',()=>{try{c.send({t:'ping'})}catch(_){}});c.on('data',m=>{if(m&&m.t==='pong')fin(m.w?'wait':'busy')});c.on('error',()=>fin(null));setTimeout(()=>fin(null),6000)};
+ if(!probeP||probeP.destroyed||probeP.disconnected){try{probeP&&probeP.destroy()}catch(_){}probeP=new Peer(peerOpts());probeP.on('open',go);probeP.on('error',e=>{if(e.type==='peer-unavailable'&&!mode){roomSeen=null;roomLabel()}})}
+ else if(probeP.open)go();
+}
+function probeStop(){try{probeP&&probeP.destroy()}catch(_){}probeP=null;roomSeen=null}
+setInterval(probeRoom,7000);setTimeout(probeRoom,1200);
+$('room').oninput=()=>{roomSeen=null;roomLabel()};
 roomLabel();
 // 참가: 누르면 코드 입력칸이 열림
 $('joinT').onclick=()=>openPanel('joinP');
@@ -874,8 +898,8 @@ function ability(d){
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 2마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg})를 부릅니다. 2마리가 모두 쓰러져야 7초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
  if(d.kind==='axe')a.push('분노: 체력이 절반 아래로 떨어지면 공격 속도가 1.5배가 됩니다');
  if(d.kind==='xbow')a.push('탱커 사냥: 체력 300 이상인 큰 적에게 피해 +50%');
- if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 30으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
- if(d.kind==='hammer')a.push('대지 강타: 3번째 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 1.5배 피해와 1초 기절');
+ if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 40으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
+ if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
 function showInfo(i){
@@ -1135,9 +1159,11 @@ function draw(){
   if(u.d.kind==='hammer'&&ag&&ag.warcry){  // 전투의 함성: 주변 50 범위 표시
    const R=ag.warcry.r*k,pl=.5+.5*Math.sin(now/220+u.id);g.globalAlpha=.12+.08*pl;g.fillStyle='#f97316';g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.fill();
    g.globalAlpha=.7;g.strokeStyle='#ea580c';g.setLineDash([6,4]);g.lineWidth=2;g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.stroke();g.setLineDash([]);g.lineWidth=1;g.globalAlpha=1}
-  if(cryOf(u)>1){  // 함성 버프를 받는 아군: 주황 화살표가 올라감
-   g.fillStyle='#f97316';for(let i=0;i<2;i++){const q=((now/700+i/2+u.id*.3)%1);g.globalAlpha=.9*(1-q);const ax2=x+(i?z*.35:-z*.35),ay=y-z*.4-q*z*.8;
-    g.beginPath();g.moveTo(ax2,ay-4*s);g.lineTo(ax2-4*s,ay+1*s);g.lineTo(ax2+4*s,ay+1*s);g.closePath();g.fill();g.fillRect(ax2-1.5*s,ay,3*s,4*s)}g.globalAlpha=1}
+  if(cryOf(u)>1){  // 함성 버프를 받는 아군: 발밑이 주황빛으로 빛나고, 머리 위로 주황 화살표가 올라감
+   const pl2=.5+.5*Math.sin(now/180+u.id);g.globalAlpha=.35+.25*pl2;g.fillStyle='#f97316';g.beginPath();g.ellipse(x,y,z*.75,z*.24,0,0,7);g.fill();
+   g.globalAlpha=.9;g.strokeStyle='#fdba74';g.lineWidth=2*s;g.beginPath();g.ellipse(x,y,z*.75,z*.24,0,0,7);g.stroke();g.lineWidth=1;
+   g.fillStyle='#f97316';for(let i=0;i<3;i++){const q=((now/700+i/3+u.id*.3)%1);g.globalAlpha=.95*(1-q);const ax2=x+(i-1)*z*.5,ay=y-z*1.2-q*z*.6;g.strokeStyle='#7c2d12';g.lineWidth=1.5*s;
+    g.beginPath();g.moveTo(ax2,ay-6*s);g.lineTo(ax2-5*s,ay+1*s);g.lineTo(ax2+5*s,ay+1*s);g.closePath();g.stroke();g.fill();g.fillRect(ax2-2*s,ay,4*s,5*s);g.lineWidth=1}g.globalAlpha=1}
   if(u.d===SPIRIT){g.globalAlpha=.35+.15*Math.sin(now/200+u.id);g.fillStyle='#5eead4';g.beginPath();g.ellipse(x,y-z*.6,z*.55,z*.55,0,0,7);g.fill();g.globalAlpha=1}
   {const fly=u.d.name==='드론'?z*.45+Math.sin(now/300+u.id)*2*s:u.d===SPIRIT?z*.25+Math.sin(now/250+u.id)*2*s:0;  // 드론·정령은 떠 있음
    const pose=u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
