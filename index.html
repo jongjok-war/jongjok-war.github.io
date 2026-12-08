@@ -87,7 +87,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
 <div class="card show"><button data-f="0"><span class="big">🧑 <b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
 <div class="card"><button data-f="1"><span class="big">👹 <b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
-<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 50% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
+<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 60% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i></div>
@@ -120,7 +120,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.17';
+const VERSION='0.18';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -134,7 +134,7 @@ const F=[
   U('독침꾼','🦂',1,65,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
- {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 50% 감소',passive:'유닛이 초당 최대 체력의 1%씩 자가 수리',units:[
+ {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 60% 감소',passive:'유닛이 초당 최대 체력의 2%씩 자가 수리',units:[
   U('전투봇','🤖',1,70,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
   U('중장갑봇','🦾',2,190,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
@@ -182,7 +182,7 @@ function spawn(side,d,x){
  const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
  S.units.push({id:S.id++,side,d,ui,x,hp,max:hp,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
 }
-function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);e.hp-=dmg*(S.p[e.side].shield>0?0.5:1)*(a&&a.armor||1);if(src)e.killer=src}
+function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);e.hp-=dmg*(S.p[e.side].shield>0?0.4:1)*(a&&a.armor||1);if(src)e.killer=src}
 const fxAt=(k,x,r,side)=>S.shots.push({k,a:x,b:x,r,t:FX[k],side});
 // 증강 후보: 지금 뽑을 수 있는(시대가 열린) 유닛 중 아직 증강이 없는 유닛의 증강 전부
 const augChoices=side=>{const p=S.p[side];if(p.pend<=0)return[];
@@ -261,7 +261,7 @@ function step(dt){
   if(u.stunT>0){u.stunT-=dt;continue}
   const A=augOf(u);
   if(A&&A.regen)u.hp=Math.min(u.max,u.hp+u.max*A.regen*dt);
-  if(S.p[u.side].f===2)u.hp=Math.min(u.max,u.hp+u.max*0.01*dt);
+  if(S.p[u.side].f===2)u.hp=Math.min(u.max,u.hp+u.max*0.02*dt);
   const d=u.d,dir=u.side?-1:1,boost=S.p[u.side].rage>0?1.4:1,slow=u.slowT>0?u.slowM:1;u.wait-=dt*boost;
   const range=d.range+(A&&A.rangeAdd||0);
   let target=null,best=1e9;
