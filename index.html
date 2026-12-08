@@ -20,7 +20,7 @@ body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;displa
 .chip.gold{background:#fef3c7}
 #augT{font-size:12px;padding:3px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e5e7eb;white-space:nowrap}
 #augT.on{background:#fef3c7;border-color:#f59e0b}
-.grid6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 3px repeat(2,minmax(0,1fr));gap:6px}
+.grid6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 3px repeat(3,minmax(0,1fr));gap:6px}
 .sep{background:#e5e7eb;border-radius:2px}
 #wrap{flex:1;min-height:0;position:relative}
 canvas{width:100%;height:100%;display:block}
@@ -149,7 +149,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.39';
+const VERSION='0.40';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -200,11 +200,14 @@ const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];retu
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
 const SKELETON=U('해골','💀',1,0,3,F[1].units[0].dmg,22,30,.9,20);  // 체력 대신 남은 시간(3초)
 let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
-const CAP3=6;  // 3시대 유닛은 전장에 최대 6마리
+const CAPS={2:10,3:5};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 10마리, 3시대 유닛 5마리
+const capOf=d=>CAPS[d.age]||0;
 const on3=(side,ui)=>S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
+const ECO=[{cost:300,mul:1.1}];  // 수입 증가 단계: 비용과 초당 수입 배율
+const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
- S={units:[],shots:[],zones:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120}))};
+ S={units:[],shots:[],zones:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120,eco:0}))};
  $('end').style.display='none';
 }
 function spawn(side,d,x){
@@ -234,6 +237,7 @@ function command(side,cmd){
  const p=S.p[side];if(S.over!==null)return false;
  if(cmd==='gg'){p.base=0;S.gg=side;return true}  // 항복: 내 기지 체력 0
  if(typeof cmd==='string'&&cmd.startsWith('aug:'))return pickAug(side,+cmd.slice(4));
+ if(cmd==='eco'){const e=ECO[p.eco||0];if(!e||p.gold<e.cost)return false;p.gold-=e.cost;p.eco=(p.eco||0)+1;return true}  // 수입 증가
  if(cmd==='age'){if(p.age>=3||p.gold<upCost(p.age))return false;p.gold-=upCost(p.age);p.age++;return true}
  if(cmd==='skill'){
   if(p.skill>0)return false;p.skill=F[p.f].skillCd;
@@ -243,7 +247,7 @@ function command(side,cmd){
   sweep();return true;
  }
  const d=F[p.f].units[cmd],cost=costOf(side,cmd);if(p.age<d.age||p.gold<cost)return false;
- if(d.age===3&&on3(side,cmd)>=CAP3)return false;  // 3시대 유닛 수 제한
+ if(capOf(d)&&on3(side,cmd)>=capOf(d))return false;  // 2·3시대 유닛 수 제한
  p.gold-=cost;const x0=side?W-70:70;spawn(side,d,x0);
  const a=AUG[p.aug[cmd]];
  if(a&&a.costSub)fxAt('pop',x0,a.id,side);
@@ -298,7 +302,7 @@ function think(side){
  const omax=own.length?Math.max(...own.map(dx)):0;
  const engaged=own.filter(u=>foe.some(e=>Math.abs(e.x-u.x)<u.d.range+50)).length;
  const cnt=i=>own.filter(u=>u.d===U[i]).length;
- const open=i=>p.age>=U[i].age&&!(U[i].age===3&&cnt(i)>=CAP3);
+ const open=i=>p.age>=U[i].age&&!(capOf(U[i])&&cnt(i)>=capOf(U[i]));
  const buy=i=>command(side,i);
  const cost=l=>l.reduce((s,i)=>s+costOf(side,i),0);
  const wave=l=>{l=l.filter(open);if(!l.length||p.gold<cost(l))return false;for(const i of l)buy(i);return true};
@@ -330,6 +334,7 @@ function think(side){
   return;
  }
  const safe=!foe.some(u=>dx(u)<W*0.25);
+ if(!(p.eco>=ECO.length)&&safe&&!foeNear.length&&t>30&&!(f===1&&plan==='러시'&&p.age<2)&&p.gold>=ECO[p.eco||0].cost+60){command(side,'eco');return}  // 수입 증가
  if(f===0){  // ---- 인간 ----
   const t1=plan==='압박'?150:plan==='수비'?85:100,t2=plan==='수비'?250:230;
   const goAge=p.age<3&&(p.age===1?t>t1:t>t2)&&!(plan==='압박'&&armyUp&&p.age===1&&t<200);
@@ -380,7 +385,7 @@ function step(dt){
  if(S.over!==null)return;
  S.clock=(S.clock||0)+dt;
  const lv=mode==='ai'?+$('lv').value:1;
- S.p.forEach((p,i)=>{p.gold+=11*(i?lv:1)*(1+(p.age-1)*0.4)*dt;p.skill-=dt;p.rage-=dt;p.shield-=dt});
+ S.p.forEach((p,i)=>{p.gold+=11*(i?lv:1)*(1+(p.age-1)*0.4)*ecoMul(p)*dt;p.skill-=dt;p.rage-=dt;p.shield-=dt});
  S.p.forEach((p,i)=>{if(p.f!==0)return;p.tax-=dt;if(p.tax<=0){p.tax+=120;p.gold+=150;fxAt('gold',i?W-60:60,150,i)}});  // 인간 고유: 세금
  S.augT-=dt;if(S.augT<=0){S.augT+=AUG_EVERY;S.p.forEach(p=>{if(Object.keys(p.aug).length<4)p.pend++})}
  if(mode==='ai'){S.ai+=dt;if(S.ai>0.6){S.ai=0;think(1)}}
@@ -457,7 +462,7 @@ function finish(){
 // ---- 온라인: 방장 기기가 전투를 계산하고, 참가자는 명령만 보내고 결과 화면을 받는다 ----
 const send=m=>{if(conn&&conn.open)conn.send(m);if(mode==='host')for(const c of specs)if(c.open)try{c.send(m)}catch(_){}};  // 방장은 관전자에게도 같은 화면을 보냄
 function snap(){return{t:'s',o:S.over,g:S.gg,w:specs.length,
- p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax)]),a:Math.ceil(S.augT),
+ p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax),p.eco]),a:Math.ceil(S.augT),
  u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0),u.shMax?Math.round(100*u.sh/u.shMax):-1]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r])}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
@@ -466,7 +471,7 @@ function load(m){
  const now=performance.now(),old={},was=S.over;
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;S.gg=m.g;specN=m.w||0;
- S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax}));S.augT=m.a;
+ S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax,eco])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax,eco}));S.augT=m.a;
  S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),ui,id,side,d:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r])=>({a,b,k,side,t,r}));
  if(was===null&&S.over!==null)finish();
@@ -477,12 +482,14 @@ function lockLobby(on){
  for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
-function start(a,b,side){reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];$('toast').innerHTML=''}
+function start(a,b,side){reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];seenEco=[0,0];$('toast').innerHTML=''}
 // 시대 알림: 나나 상대가 시대를 올리면 화면 위에 잠깐 띄움 (방장·손님 모두 받은 상태로 판단)
-let seenAge=[1,1];
+let seenAge=[1,1],seenEco=[0,0];
 function toast(txt,cls){const d=document.createElement('div');d.className=cls;d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function ageWatch(){
  if(!running)return;
+ [me,1-me].forEach(i=>{const e=S.p[i].eco||0;if(e>seenEco[i]){seenEco[i]=e;const f=F[S.p[i].f],m=ECO[e-1].mul;  // 수입 증가 알림
+  toast(spec?`📈 ${f.icon} ${f.name}(${i?'참가자':'방장'})의 수입이 ×${m}가 됐습니다`:i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${mode==='ai'?'컴퓨터':'상대'}가 수입 증가를 샀습니다 (×${m})`,i===me?'me':'fo')}});
  [me,1-me].forEach(i=>{const a=S.p[i].age;if(a>seenAge[i]){seenAge[i]=a;const f=F[S.p[i].f];
   toast(spec?`⬆ ${f.icon} ${f.name}(${i?'참가자':'방장'})가 ${a}시대로 올렸습니다`:i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸습니다`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${f.icon} ${f.name})가 ${a}시대로 올렸습니다!`,i===me?'me':'fo')}});
 }
@@ -619,7 +626,7 @@ function showInfo(i){
  $('infoBody').innerHTML=`<b style="font-size:16px">${f.icon} ${f.name}</b> · ${f.style}
 <p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초가 걸립니다)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
 <div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
-<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 3시대 유닛은 한 사람당 전장에 최대 6마리까지만 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
+<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 한 사람당 전장에 2시대 유닛은 최대 10마리, 3시대 유닛은 최대 5마리까지만 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.<br>· 📈 수입 증가: 300골드를 내면 그 판 동안 초당 들어오는 돈이 1.1배가 됩니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
@@ -759,7 +766,7 @@ function draw(){
  }
  for(const t of S.shots)fx(t,X,ground,s,k);
 }
-const bar=$('bar'),btns=[],CMDS=[0,1,2,3,'skill','age'];
+const bar=$('bar'),btns=[],CMDS=[0,1,2,3,'skill','age','eco'];
 function act(id){if(spec||!running||S.over!==null)return;if(mode==='guest')send({t:'c',c:id});else command(me,id)}
 const mk=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.appendChild(e);return e};
 CMDS.forEach((id,i)=>{
@@ -769,7 +776,7 @@ CMDS.forEach((id,i)=>{
 });
 const setT=(b,t)=>{if(b.textContent!==t)b.textContent=t};
 const augBar=$('augBar');augBar.className='grid6';
-const augCells=[0,1,2,3,4,5,6].map(i=>mk('div',i<4?'c':'',augBar));
+const augCells=[0,1,2,3,4,5,6,7].map(i=>mk('div',i<4?'c':'',augBar));
 const augArw=[0,1,2,3].map(i=>{const b=mk('button','arw',augCells[i]);b.textContent='▼ 증강';b.onclick=()=>openAug(i);return b});
 let augOpen=-1,augKey='';
 function openAug(i){augOpen=i;augKey='';$('augM').style.display='flex'}
@@ -805,8 +812,8 @@ function ui(){
  $('augT').className=choosing&&!spec?'on':'';
  f.units.forEach((d,i)=>{const lock=a.age<d.age,ag=AUG[a.aug[i]],c=costOf(me,i),p=btns[i].p;
   setT(p.l1,lock?`🔒 ${d.name}`:`${d.icon} ${d.name}`);
-  const n3=d.age===3?on3(me,i):-1,full=n3>=CAP3;
-  setT(p.l2,lock?`${d.age}시대에 열림`:full?`최대 ${CAP3}마리 (${n3}/${CAP3})`:`💰${c} · ${kind(d)}`+(n3>=0?` · ${n3}/${CAP3}`:''));
+  const cap=capOf(d),n3=cap?on3(me,i):-1,full=cap&&n3>=cap;
+  setT(p.l2,lock?`${d.age}시대에 열림`:full?`최대 ${cap}마리 (${n3}/${cap})`:cap?`💰${c} · ${n3}/${cap} · ${kind(d)}`:`💰${c} · ${kind(d)}`);  // 좁은 화면에서도 마리 수가 먼저 보이게
   setT(p.ag,ag?ag.icon:'');
   p.pg.style.width=lock?'0':Math.min(100,a.gold/c*100)+'%';p.pg.style.background=a.gold>=c?'#22c55e':'#facc15';
   btns[i].disabled=lock||full||a.gold<c});
@@ -817,6 +824,9 @@ function ui(){
   p.pg.style.width=(a.skill>0?(1-a.skill/f.skillCd)*100:100)+'%';p.pg.style.background=a.skill>0?'#93c5fd':'#3b82f6';btns[4].disabled=a.skill>0}
  {const p=btns[5].p,uc=upCost(a.age);setT(p.l1,a.age>=3?'🏆 최종 시대':`⬆ ${a.age+1}시대로`);setT(p.l2,a.age>=3?'모든 유닛 열림':`💰${uc}`);
   p.pg.style.width=a.age>=3?'0':Math.min(100,a.gold/uc*100)+'%';p.pg.style.background=a.gold>=uc?'#22c55e':'#facc15';btns[5].disabled=a.age>=3||a.gold<uc}
+ {const p=btns[6].p,lv=a.eco||0,nx=ECO[lv];  // 수입 증가
+  setT(p.l1,nx?`📈 수입 ×${nx.mul}`:`📈 수입 ×${ECO[lv-1].mul}`);setT(p.l2,nx?`💰${nx.cost}`:'적용 중');
+  p.pg.style.width=nx?Math.min(100,a.gold/nx.cost*100)+'%':'0';p.pg.style.background=nx&&a.gold>=nx.cost?'#22c55e':'#facc15';btns[6].disabled=!nx||a.gold<nx.cost}
 }
 // 항복 버튼: 실수 방지로 한 번 더 눌러야 항복
 {let t=0;$('gg').onclick=()=>{const b=$('gg');if(b.classList.contains('ask')){clearTimeout(t);b.classList.remove('ask');b.textContent='🏳️ 항복';act('gg');return}
@@ -852,7 +862,7 @@ for(const id of ['volL','volGR'])$(id).oninput=e=>{vol=+e.target.value;bgm.volum
 volUI();
 // 브라우저는 화면을 한 번 누르기 전엔 소리를 막으므로, 첫 터치·클릭·키 입력 때 재생을 다시 시도
 for(const ev of ['pointerdown','keydown','touchstart','click'])addEventListener(ev,bgmTry,{passive:true,capture:true});
-addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(CMDS[i])});
+addEventListener('keydown',e=>{const i='1234567'.indexOf(e.key);if(e.key&&i>=0&&e.target.tagName!=='INPUT')act(CMDS[i])});
 function loop(t){
  const dt=Math.min((t-(last||t))/1000,0.05);last=t;
  if(mode==='guest')for(const t of S.shots)t.t-=dt;
