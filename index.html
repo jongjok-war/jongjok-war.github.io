@@ -136,7 +136,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.22';
+const VERSION='0.23';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -147,7 +147,7 @@ const F=[
   U('대포','💣',3,230,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
  {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도 1.4배',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸움 (해골은 피해를 받지 않고, 고블린과 같은 공격력)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
-  U('독침꾼','🦂',1,65,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
+  U('독침꾼','🦂',1,55,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
  {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해 55% 감소',passive:'유닛이 초당 최대 체력의 2%씩 자가 수리',units:[
@@ -166,9 +166,9 @@ const AUG_LIST=[
  [0,3,'대구경 포탄','💥','폭발 범위 50% 증가',{splashMul:1.5,ring:'#f59e0b'}],
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
  [1,0,'약탈자','💰','공격할 때마다 2골드 추가',{hitGold:2}],
- [1,0,'쌍둥이','👯','뽑을 때 50% 확률로 한 마리 더 나옴',{twin:.5}],
- [1,1,'맹독','🧪','중독 피해 2배',{poisonMul:2,popHit:1}],
- [1,1,'마비독','🕸️','맞은 적의 이동속도가 4초 동안 80% 감소',{slow:{mul:.2,dur:4},popHit:1}],
+ [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리 더 나옴',{twin:1}],
+ [1,1,'맹독','🧪','중독 피해 2배 + 맞은 적 주변(반경 35)의 적도 함께 중독',{poisonMul:2,spread:35,popHit:1}],
+ [1,1,'꼬리 강화','🦯','사거리 20 증가 (115 → 135)',{rangeAdd:20,popShoot:1}],
  [1,2,'재생','💚','초당 최대 체력의 5% 회복',{regen:.05}],
  [1,2,'거대화','⬆️','체력 30%, 공격력 20% 증가',{hpMul:1.3,dmgMul:1.2,big:1.25}],
  [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해',{burn:{dps:6,dur:3},popHit:1}],
@@ -249,7 +249,7 @@ function sweep(){
 // ---- 컴퓨터 AI: 진영마다 다른 전략 ----
 // 몬스터: 초반 물량 러시 / 기계: 버티다가 3시대에 탱커+원거리 한 번에 / 인간: 민병·궁수로 견제, 후반 기사 앞세우고 궁수 다수+대포 1~2
 const AI_AUG=[['폭발 화살','기사도','방패벽','불폭탄','관통 화살','징집','기병 돌격','대구경 포탄'],
- ['쌍둥이','맹독','재생','지옥불','약탈자','마비독','거대화','긴 숨결'],
+ ['쌍둥이','맹독','재생','지옥불','약탈자','꼬리 강화','거대화','긴 숨결'],
  ['증강 장갑','과충전','다탄두','강화 장갑','중력장','충격파','장거리 유도','자폭 장치']];
 function think(side){
  const p=S.p[side],f=p.f,U=F[f].units,o=S.p[1-side],t=S.clock||0;
@@ -354,15 +354,17 @@ function step(dt){
     if(A&&A.pierce&&u.hits%A.pierce.n===0){
      for(const e of S.units)if(e.side!==u.side&&(e.x-u.x)*dir>=0&&(e.x-u.x)*dir<=A.pierce.len)hurt(e,dmg,src);
      S.shots.push({k:'pierce',a:u.x,b:u.x+dir*A.pierce.len,r:0,t:FX.pierce,side:u.side})}
-    const onHit=e=>{hurt(e,dmg,src);
+    const onHit=(e,k=1)=>{hurt(e,dmg*k,src);
      if(A&&A.popHit)fxAt('pop',e.x,A.id,u.side);
      if(A&&A.knock&&Math.random()<A.knock.chance){e.x=Math.min(W-70,Math.max(70,e.x+dir*A.knock.dist));fxAt('knock',e.x,A.id,u.side)}
      if(A&&A.stun&&Math.random()<A.stun.chance){e.stunT=A.stun.dur;fxAt('pop',e.x,A.id,u.side)}
-     if(d.poison){e.poison=d.poison.dur;e.pdps=d.poison.dps*u.dmg/d.dmg*(A&&A.poisonMul||1);e.psrc=src}
+     if(d.poison){const pd=d.poison.dps*u.dmg/d.dmg*(A&&A.poisonMul||1);e.poison=d.poison.dur;e.pdps=pd;e.psrc=src;
+      if(A&&A.spread){fxAt('spore',e.x,A.spread,u.side);for(const o of S.units)if(o!==e&&o.side!==u.side&&o.d!==SKELETON&&Math.abs(o.x-e.x)<=A.spread){o.poison=d.poison.dur;o.pdps=pd;o.psrc=src}}}
      if(A&&A.burn){e.burn=A.burn.dur;e.bdps=A.burn.dps*mult(S.p[u.side].age);e.bsrc=src}
      if(A&&A.slow){e.slowT=A.slow.dur;e.slowM=A.slow.mul}};
     if(hitBase)S.p[1-u.side].base-=dmg;
-    else if(splash){for(const e of S.units)if(e.side!==u.side&&Math.abs(e.x-tx)<=splash)onHit(e)}
+    else if(splash){const side70=d.splash&&!sp?0.7:1;  // 범위 유닛: 맞은 대상 100%, 주변 적 70%
+     for(const e of S.units)if(e.side!==u.side&&Math.abs(e.x-tx)<=splash)onHit(e,e===target?1:side70)}
     else onHit(target);
    }
   }else{u.idle=(u.idle||0)+dt;u.x+=dir*d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*dt}
@@ -529,7 +531,7 @@ $('ver').textContent='버전 '+VERSION;
 const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':'');
 function ability(d){
  const a=[];
- if(d.splash)a.push(`범위 공격 (반경 ${d.splash})`);
+ if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적 100%, 주변 적 70% 피해`);
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해 (다시 맞으면 시간 초기화)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도 2배, 부딪칠 때 첫 공격 2배 피해');
  return a.join('<br>')||'-';
@@ -550,7 +552,7 @@ $('info').onclick=e=>{if(e.target.id==='info')$('info').style.display='none'};
 // ---- 화면 ----
 const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
-const FX={zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
+const FX={spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
  g.fillStyle=fill;g.beginPath();g.ellipse(x,ground,Math.max(2,R),Math.max(1,R*.3),0,0,7);g.fill();
@@ -592,6 +594,9 @@ function fx(t,X,ground,s,k){
   g.beginPath();g.ellipse(bx,ground,Math.max(2,R*(.3+.7*p)),Math.max(1,R*(.3+.7*p)*.3),0,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=1;
  }else if(t.k==='pop'){    // 증강 발동 아이콘
   const a=AUG[t.r];if(a){g.globalAlpha=1-p;g.font=`${15*s}px system-ui`;g.fillText(a.icon,bx,ground-38*s-p*22*s);g.globalAlpha=1}
+ }else if(t.k==='spore'){  // 맹독: 주변으로 퍼지는 독 고리
+  g.strokeStyle='#65a30d';g.fillStyle='#84cc16';g.lineWidth=2;g.globalAlpha=.5*(1-p);
+  g.beginPath();g.ellipse(bx,ground,Math.max(2,R*(.4+.6*p)),Math.max(1,R*(.4+.6*p)*.3),0,0,7);g.fill();g.globalAlpha=1-p;g.stroke();g.globalAlpha=1;g.lineWidth=1;
  }else if(t.k==='ring'){   // 대구경/다탄두: 바깥 충격 고리
   const a=AUG_LIST.find(x=>x[5].ring);g.strokeStyle=t.side===me?'#f59e0b':'#6366f1';g.lineWidth=3*(1-p)+1;g.globalAlpha=1-p;
   g.beginPath();g.ellipse(bx,ground,R*(1+.5*p),R*(1+.5*p)*.3,0,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=1;
