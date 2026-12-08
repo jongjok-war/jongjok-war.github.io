@@ -140,7 +140,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="top">
 <div class="side"><span class="who" id="meN"></span><div class="hp"><i id="meH"></i><span id="meHT"></span></div><span class="chip" id="meA"></span><span class="chip gold" id="meG"></span></div>
 <div id="augT"></div>
-<div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span></div>
+<div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span><span class="chip gold" id="foG" style="display:none"></span></div>
 </div>
 <div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><div id="volG"><button class="snd" id="sndG">🔊</button><input type="range" id="volGR" min="0" max="100" step="5" aria-label="배경음악 음량"></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
@@ -149,7 +149,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.38';
+const VERSION='0.39';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -200,6 +200,8 @@ const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];retu
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
 const SKELETON=U('해골','💀',1,0,3,F[1].units[0].dmg,22,30,.9,20);  // 체력 대신 남은 시간(3초)
 let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
+const CAP3=6;  // 3시대 유닛은 전장에 최대 6마리
+const on3=(side,ui)=>S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
  S={units:[],shots:[],zones:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120}))};
@@ -241,6 +243,7 @@ function command(side,cmd){
   sweep();return true;
  }
  const d=F[p.f].units[cmd],cost=costOf(side,cmd);if(p.age<d.age||p.gold<cost)return false;
+ if(d.age===3&&on3(side,cmd)>=CAP3)return false;  // 3시대 유닛 수 제한
  p.gold-=cost;const x0=side?W-70:70;spawn(side,d,x0);
  const a=AUG[p.aug[cmd]];
  if(a&&a.costSub)fxAt('pop',x0,a.id,side);
@@ -295,7 +298,7 @@ function think(side){
  const omax=own.length?Math.max(...own.map(dx)):0;
  const engaged=own.filter(u=>foe.some(e=>Math.abs(e.x-u.x)<u.d.range+50)).length;
  const cnt=i=>own.filter(u=>u.d===U[i]).length;
- const open=i=>p.age>=U[i].age;
+ const open=i=>p.age>=U[i].age&&!(U[i].age===3&&cnt(i)>=CAP3);
  const buy=i=>command(side,i);
  const cost=l=>l.reduce((s,i)=>s+costOf(side,i),0);
  const wave=l=>{l=l.filter(open);if(!l.length||p.gold<cost(l))return false;for(const i of l)buy(i);return true};
@@ -616,7 +619,7 @@ function showInfo(i){
  $('infoBody').innerHTML=`<b style="font-size:16px">${f.icon} ${f.name}</b> · ${f.style}
 <p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초가 걸립니다)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
 <div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
-<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
+<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 3시대 유닛은 한 사람당 전장에 최대 6마리까지만 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
@@ -794,16 +797,19 @@ function ui(){
  setT($('meA'),`${a.age}시대`);setT($('meG'),`💰 ${Math.floor(a.gold)}`+(a.f===0?` · 세금 ${Math.floor(Math.ceil(Math.max(0,a.tax))/60)}:${String(Math.ceil(Math.max(0,a.tax))%60).padStart(2,'0')}`:''));
  setT($('foN'),`${spec?'참가자':mode==='ai'?'컴퓨터':'상대'} · ${fb.icon} ${fb.name}`);$('foH').style.width=pct(b.base);setT($('foHT'),`♥ ${hpTxt(b.base)}`);
  setT($('foA'),`${b.age}시대`);
+ const goldTxt=q=>`💰 ${Math.floor(q.gold)}`+(q.f===0?` · 세금 ${Math.floor(Math.ceil(Math.max(0,q.tax))/60)}:${String(Math.ceil(Math.max(0,q.tax))%60).padStart(2,'0')}`:'');
+ $('foG').style.display=spec?'':'none';if(spec)setT($('foG'),goldTxt(b));  // 관전자는 양쪽 돈을 모두 봄
  const at=Math.max(0,Math.ceil(S.augT)),done=Object.keys(a.aug).length>=4,choosing=a.pend>0&&!done;
  const nW=mode==='host'?specs.length:specN;  // 관전자 수
  setT($('augT'),spec?`👀 관전 중${nW>1?` · ${nW}명`:''}`:(done?'✨ 증강 완료':choosing?'✨ 증강 선택!':`✨ 다음 증강 ${Math.floor(at/60)}:${String(at%60).padStart(2,'0')}`)+(nW?` · 👀 ${nW}`:''));
  $('augT').className=choosing&&!spec?'on':'';
  f.units.forEach((d,i)=>{const lock=a.age<d.age,ag=AUG[a.aug[i]],c=costOf(me,i),p=btns[i].p;
   setT(p.l1,lock?`🔒 ${d.name}`:`${d.icon} ${d.name}`);
-  setT(p.l2,lock?`${d.age}시대에 열림`:`💰${c} · ${kind(d)}`);
+  const n3=d.age===3?on3(me,i):-1,full=n3>=CAP3;
+  setT(p.l2,lock?`${d.age}시대에 열림`:full?`최대 ${CAP3}마리 (${n3}/${CAP3})`:`💰${c} · ${kind(d)}`+(n3>=0?` · ${n3}/${CAP3}`:''));
   setT(p.ag,ag?ag.icon:'');
   p.pg.style.width=lock?'0':Math.min(100,a.gold/c*100)+'%';p.pg.style.background=a.gold>=c?'#22c55e':'#facc15';
-  btns[i].disabled=lock||a.gold<c});
+  btns[i].disabled=lock||full||a.gold<c});
  const ch=running&&S.over===null&&!spec?augChoices(me):[];augBar.style.display=ch.length?'grid':'none';
  augArw.forEach((b,i)=>{b.style.visibility=ch.some(x=>x.u===i)?'visible':'hidden'});
  augModal(ch);
