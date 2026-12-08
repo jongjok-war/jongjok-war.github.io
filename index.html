@@ -139,7 +139,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.29';
+const VERSION='0.30';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -179,7 +179,7 @@ const AUG_LIST=[
  [2,0,'자폭 장치','💣','파괴되면 주변(반경 50)에 44 피해를 줍니다',{deathBlast:{dmg:44,r:50}}],
  [2,0,'강화 장갑','🛡️','받는 피해가 20% 줄어듭니다',{armor:.8}],
  [2,1,'과충전','⚡','3번째 공격마다 피해가 2배가 됩니다',{nth:{n:3,mult:2}}],
- [2,1,'충격파','💨','공격할 때마다 25% 확률로 맞은 적을 뒤로 밀어냅니다',{knock:{chance:.25,dist:45}}],
+ [2,1,'충격파','💨','공격할 때마다 40% 확률로 맞은 적을 뒤로 밀어냅니다',{knock:{chance:.4,dist:45}}],
  [2,2,'중력장','🌀','공격할 때마다 15% 확률로 맞은 적을 1.5초 기절시킵니다',{stun:{chance:.15,dur:1.5}}],
  [2,2,'증강 장갑','⬆️','체력이 35% 늘어납니다',{hpMul:1.35,glow:'#64748b'}],
  [2,3,'다탄두','💥','폭발 범위가 50% 넓어집니다',{splashMul:1.5,ring:'#6366f1'}],
