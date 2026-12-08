@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>진영 전쟁</title>
+<title>종족전쟁</title>
 <meta name="claude:search" content="인간, 몬스터, 기계 진영 중 하나를 골라 유닛을 뽑아 상대 기지를 부수는 횡스크롤 전투 게임. 방 코드로 친구와 1대1 온라인 대전을 하거나 컴퓨터와 연습할 수 있다. Age of War 같은 방식이며 폰 가로 화면과 PC를 지원한다.">
 <style>
 body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;user-select:none;touch-action:manipulation}
@@ -27,7 +27,7 @@ canvas{width:100%;height:100%;display:block}
 #bar{padding:6px;border-top:1px solid #e5e7eb}
 #bar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px 8px;min-width:0;overflow:hidden;border-color:#cbd5e1}
 #bar button:not(:disabled){border-color:#111}
-#bar .l1{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bar .l1{display:flex;align-items:center;justify-content:center;gap:1px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #bar .l2{font-size:11px;font-weight:500;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #bar .pg{position:absolute;left:0;bottom:0;height:4px;background:#facc15}
 #bar .ag{position:absolute;top:2px;right:4px;font-size:12px}
@@ -57,28 +57,54 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 </head>
 <body>
 <style>
-#pick{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:12px;z-index:2;overflow:auto}
+#pick{position:fixed;inset:0;background:#1b1036;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:12px;z-index:2;overflow:auto}
 #pick .row{display:flex;gap:10px;justify-content:center;align-items:center;width:100%}
 #pick .nav{flex:none;width:46px;height:46px;border-radius:50%;font-size:20px;padding:0}
 #pick .card{display:none;flex-direction:column;gap:6px;width:min(340px,100%)}
 #pick .card.show{display:flex}
 #pick .more{flex:none;padding:7px;font-size:13px}
-#pick .row button[data-f]{flex:1;width:100%;font-size:14px;padding:14px;text-align:left;line-height:1.65;background:#111;color:#fff;cursor:default}
-#pick .row button[data-f] .big{display:block;font-size:22px;margin-bottom:4px}
+#pick .row button[data-f]{flex:1;width:100%;font-size:14px;padding:14px;text-align:left;line-height:1.65;background:#0f0a1ee6;color:#fff;cursor:default;border:2px solid #facc15;border-radius:4px;box-shadow:4px 4px 0 #0008}
+#pick .row button[data-f] .big{display:flex;align-items:center;gap:8px;font-size:22px;margin-bottom:4px}
+#pick .row button[data-f] .big img{width:40px;height:40px}
 #dots{display:flex;gap:6px;justify-content:center}
-#dots i{width:8px;height:8px;border-radius:50%;background:#d1d5db}
-#dots i.on{background:#111}
+#dots i{width:8px;height:8px;background:#ffffff55}
+#dots i.on{background:#facc15}
 #pick>:first-child{margin-top:auto}#pick>:last-child{margin-bottom:auto}
-@media (max-height:430px){#pick{gap:6px;padding:8px}#pick .row button[data-f]{font-size:12.5px;line-height:1.45;padding:9px 12px}#pick .row button[data-f] .big{font-size:17px;margin-bottom:2px}#pick .more{padding:4px}#pick .nav{width:40px;height:40px}}
-#roomRow{display:flex;gap:8px;justify-content:center;align-items:center}
-#roomRow button{flex:none;padding:9px 16px;background:#111;color:#fff}
+@media (max-height:430px){#pick{gap:6px;padding:8px}#pick .row button[data-f]{font-size:12.5px;line-height:1.45;padding:9px 12px}#pick .row button[data-f] .big{font-size:17px;margin-bottom:2px}#pick .row button[data-f] .big img{width:28px;height:28px}#titleC{height:44px}#modes button{padding:8px 14px}#pick .more{padding:4px}#pick .nav{width:40px;height:40px}}
+img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;flex:none}
+#pickBg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2}
+#pickVeil{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#0009 0,#0006 35%,#0000 75%)}
+#titleC{height:clamp(48px,15vh,104px);width:auto;image-rendering:pixelated;flex:none;filter:drop-shadow(0 4px 0 #0007)}
+#pick .nav{background:#0f0a1ecc;color:#facc15;border:2px solid #facc15}
+#pick .more{background:#0f0a1ecc;color:#fde68a;border:2px solid #a16207;border-radius:4px}
+#modes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#modes button{flex:none;min-width:9.5em;padding:11px 16px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px;background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
+#modes button:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
+#modes button.on{background:#fde68a}
+#modes #cancel{background:#fff;box-shadow:0 4px 0 #64748b}
+#joinP{display:none;flex-direction:column;gap:8px;align-items:center;background:#0f0a1ee6;border:2px solid #facc15;border-radius:4px;padding:10px 12px;box-shadow:4px 4px 0 #0008}
+#joinP .jr{display:flex;gap:8px;align-items:center;justify-content:center}
+#joinP .jr button{flex:none;padding:8px 16px;background:#facc15;color:#1c0a00;border:2px solid #111;border-radius:4px}
+#joinP .lb{font-size:12px;color:#fde68a;font-weight:700;width:5.5em;text-align:right}
 #room{width:10em;text-align:center}
-#roomHelp{font-size:11px;color:#777;text-align:center;margin-top:-4px}
-#modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-#modes button{flex:none;padding:9px 14px}
+#roomHelp{font-size:11px;color:#cbd5e1;text-align:center;max-width:430px}
 #code{width:5.5em;text-transform:uppercase;text-align:center;letter-spacing:2px}
-#status{min-height:1.4em;font-size:14px;font-weight:600;text-align:center}
-#ver{font-size:11px;color:#777}
+#aiM{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:3;padding:10px}
+#aiM .box{background:#0f0a1e;color:#fff;border:3px solid #facc15;border-radius:4px;padding:14px 16px;width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 #000}
+#aiM .hd{font-size:18px;font-weight:900;text-align:center;color:#facc15}
+#aiM .lb{font-size:12px;font-weight:700;color:#fde68a;margin-bottom:-4px}
+#aiM .ch{display:flex;flex-wrap:wrap;gap:6px}
+#aiM .ch button{flex:1 1 0;min-width:4.6em;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:#1e1b3a;color:#fff;border:2px solid #475569;border-radius:4px;font-size:12px}
+#aiM .ch button img{width:30px;height:30px}
+#aiM .ch button.sel{border-color:#facc15;background:#3b2f0a;color:#fde68a}
+#aiM .go{display:flex;gap:8px}
+#aiM .go button{padding:10px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px}
+#aiGo{background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
+#aiX{background:#fff;flex:0 0 6em}
+@media (max-height:430px){#aiM .box{gap:6px;padding:10px 12px}#aiM .ch button{padding:3px}#aiM .ch button img{width:22px;height:22px}#aiM .go button{padding:7px}}
+#status{min-height:1.4em;font-size:14px;font-weight:700;text-align:center;color:#fde68a;text-shadow:0 2px 0 #000}
+#ver{font-size:11px;color:#cbd5e1}
+#pick #volRow,#pick .vc{color:#e2e8f0}
 #info{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:3;padding:10px}
 #info .box{background:#fff;border-radius:12px;padding:14px;max-width:780px;width:100%;max-height:100%;overflow:auto;font-size:13px;line-height:1.5}
 #info p{margin:6px 0}
@@ -88,27 +114,38 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #infoClose{flex:none;width:100%;margin-top:6px;padding:9px}
 </style>
 <div id="pick">
-<b>진영 전쟁</b>
+<canvas id="pickBg" aria-hidden="true"></canvas><div id="pickVeil"></div>
+<canvas id="titleC" role="img" aria-label="종족전쟁"></canvas>
 <div class="row">
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
-<div class="card show"><button data-f="0"><span class="big">🧑 <b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
-<div class="card"><button data-f="1"><span class="big">👹 <b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
-<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
-<div class="card"><button data-f="3"><span class="big">🧝 <b>엘프</b></span>회피와 정밀한 원거리<br>레인저 · 장궁수 → 마법사 → 정령술사<br>레인저: 단검을 던지고 맞힌 적에게 돌진<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
-<div class="card"><button data-f="4"><span class="big">🧔 <b>드워프</b></span>느리지만 버티는 진지전<br>도끼병 · 석궁병 → 광부 → 망치 군주<br>광부: 땅속으로 적 원거리 유닛을 습격<br>특수: 바위 방벽 (10초 동안 길을 막음)<br>고유: 기지 포탑 (대신 유닛이 느림)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card show"><button data-f="0"><span class="big"><img class="pxi" data-px="fic0" alt=""><b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
+<div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
+<div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
+<div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>레인저 · 장궁수 → 마법사 → 정령술사<br>레인저: 단검을 던지고 맞힌 적에게 돌진<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic4" alt=""><b>드워프</b></span>느리지만 버티는 진지전<br>도끼병 · 석궁병 → 광부 → 망치 군주<br>광부: 땅속으로 적 원거리 유닛을 습격<br>특수: 바위 방벽 (10초 동안 길을 막음)<br>고유: 기지 포탑 (대신 유닛이 느림)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
-<div id="roomRow"><input id="room" maxlength="20" placeholder="우리 방 이름" autocomplete="off" aria-label="우리 방 이름"><button id="roomBtn">🏠 우리 방</button></div>
-<div id="roomHelp">친구와 똑같은 방 이름을 정해 두고 둘 다 '우리 방'을 누르면 바로 연결됩니다. 이미 두 사람이 있는 방에 들어가면 관전합니다 (이름은 이 기기에 저장됩니다)</div>
 <div id="modes">
 <button id="host">방 만들기</button>
-<input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">참가</button>
-<button id="ai">컴퓨터와 연습</button>
-<select id="lv" aria-label="난이도"><option value="0.8">쉬움</option><option value="1" selected>보통</option><option value="1.2">어려움</option></select>
-<select id="foeSel" aria-label="컴퓨터 진영"><option value="r" selected>상대 무작위</option><option value="0">상대 인간</option><option value="1">상대 몬스터</option><option value="2">상대 기계</option><option value="3">상대 엘프</option><option value="4">상대 드워프</option></select>
+<button id="joinT">참가</button>
+<button id="ai">컴퓨터와 플레이</button>
 <button id="cancel" style="display:none">취소</button>
 </div>
+<div id="joinP">
+<div class="jr"><span class="lb">방 코드</span><input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">입장</button></div>
+<div class="jr"><span class="lb">우리 방</span><input id="room" maxlength="20" placeholder="우리 방 이름" autocomplete="off" aria-label="우리 방 이름"><button id="roomBtn">입장</button></div>
+<div id="roomHelp">친구가 알려 준 4글자 코드를 넣거나, 친구와 똑같은 방 이름을 정해 두고 둘 다 '우리 방'으로 들어가면 바로 연결됩니다. 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
+</div>
+<div id="aiM"><div class="box">
+<div class="hd">컴퓨터와 플레이</div>
+<div class="lb">내 종족</div><div class="ch" id="aiMe"></div>
+<div class="lb">상대 종족</div><div class="ch" id="aiFoe"></div>
+<div class="lb">난이도</div><div class="ch" id="aiLv"></div>
+<select id="lv" aria-label="난이도" hidden><option value="0.8">쉬움</option><option value="1" selected>보통</option><option value="1.2">어려움</option></select>
+<select id="foeSel" aria-label="컴퓨터 진영" hidden><option value="r" selected>상대 무작위</option><option value="0">상대 인간</option><option value="1">상대 몬스터</option><option value="2">상대 기계</option><option value="3">상대 엘프</option><option value="4">상대 드워프</option></select>
+<div class="go"><button id="aiGo">시작</button><button id="aiX">닫기</button></div>
+</div></div>
 <div id="status"></div>
 <div id="info"><div class="box"><div id="infoBody"></div><button id="infoClose">닫기</button></div></div>
 <div id="ver"></div>
@@ -147,38 +184,38 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="augT"></div>
 <div class="side r"><span class="who" id="foN"></span><div class="hp"><i id="foH"></i><span id="foHT"></span></div><span class="chip" id="foA"></span><span class="chip gold" id="foG" style="display:none"></span></div>
 </div>
-<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><div id="volG"><button class="snd" id="sndG">🔊</button><label class="vc"><span class="vi">🎵</span><input type="range" min="0" max="100" step="5" id="vbGR" data-v="b" aria-label="브금 음량"><b id="vbG"></b></label><label class="vc"><span class="vi">🔔</span><input type="range" min="0" max="100" step="5" id="vsGR" data-v="s" aria-label="효과음 음량"><b id="vsG"></b></label></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0">🧑 인간</button><button data-n="1">👹 몬스터</button><button data-n="2">🤖 기계</button><button data-n="3">🧝 엘프</button><button data-n="4">🧔 드워프</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><div id="volG"><button class="snd" id="sndG">🔊</button><label class="vc"><span class="vi">🎵</span><input type="range" min="0" max="100" step="5" id="vbGR" data-v="b" aria-label="브금 음량"><b id="vbG"></b></label><label class="vc"><span class="vi">🔔</span><input type="range" min="0" max="100" step="5" id="vsGR" data-v="s" aria-label="효과음 음량"><b id="vsG"></b></label></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0"><img class="pxi" data-px="fic0" alt=""> 인간</button><button data-n="1"><img class="pxi" data-px="fic1" alt=""> 몬스터</button><button data-n="2"><img class="pxi" data-px="fic2" alt=""> 기계</button><button data-n="3"><img class="pxi" data-px="fic3" alt=""> 엘프</button><button data-n="4"><img class="pxi" data-px="fic4" alt=""> 드워프</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.47';
+const VERSION='0.48';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
- {name:'인간',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'모든 적 유닛에게 55 피해를 줍니다 (시대가 오를수록 강해집니다)',passive:'2분마다 세금으로 150골드를 얻습니다',units:[
+ {name:'인간',px:'fic0',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'모든 적 유닛에게 55 피해를 줍니다 (시대가 오를수록 강해집니다)',passive:'2분마다 세금으로 150골드를 얻습니다',units:[
   U('민병','🗡️',1,50,110,20,24,28,1,24),
   U('궁수','🏹',1,80,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
   U('대포','💣',3,230,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
- {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
+ {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
- {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
+ {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
   U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
   U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile'})]},
- {name:'엘프',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
+ {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('레인저','🗡️',1,60,100,18,24,32,1,24,{kind:'ranger'}),
   U('장궁수','🏹',1,90,55,22,210,24,2.2,24,{kind:'longbow',fx:'arrow'}),
   U('엘프 마법사','🔮',2,170,180,40,150,24,2.3,30,{splash:45,cast:.6}),
   U('정령술사','🌿',3,300,260,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
- {name:'드워프',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 300, 2시대 600, 3시대 900). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'기지에 포탑이 있어 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다',units:[
+ {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 300, 2시대 600, 3시대 900). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'기지에 포탑이 있어 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
   U('광부','⛏️',2,150,120,30,24,15,1.2,26,{kind:'miner'}),
@@ -507,7 +544,7 @@ function step(dt){
     const t=near(foes.filter(e=>e.d.range>60))||near(foes);
     let gx2=t?t.x-dir*((t.d.size+d.size)/2+2):(uside?60+d.size/2+10:W-60-d.size/2-10);  // 목표 바로 앞(내 쪽), 없으면 적 기지 앞
     gx2=Math.min(W-70,Math.max(70,gx2));
-    const mv=60*boost*dt;
+    const mv=30*boost*dt;  // 광부 땅속 이동 속도 30
     if(Math.abs(gx2-u.x)<=mv+.5){u.x=gx2;u.under=false;u.lock=t?t.id:'base';u.wait=Math.max(u.wait,.35);fxAt('dirt',u.x,24,uside);ev('w');
      if(A&&A.emerge){fxAt('boom',u.x,A.emerge.r,uside);for(const e of S.units)if(e.side!==uside&&hit(e)&&Math.abs(e.x-u.x)<=A.emerge.r&&!dodge(e))hurt(e,A.emerge.dmg*mult(S.p[uside].age),{side:uside,ui:u.ui})}}
     else u.x+=Math.sign(gx2-u.x)*mv;
@@ -618,7 +655,7 @@ function step(dt){
  }
 }
 function finish(){
- if(spec){const w=F[S.p[S.over].f];$('msg').textContent=`${w.icon} ${w.name} (${S.over?'참가자':'방장'}) 승리`;$('msg2').textContent='👀 관전 중';
+ if(spec){const w=F[S.p[S.over].f];$('msg').innerHTML=`${pxH(w.px)} ${w.name} (${S.over?'참가자':'방장'}) 승리`;$('msg2').textContent='👀 관전 중';
   $('again').style.display='none';$('endF').style.display=$('endL').style.display='none';
   $('endInfo').textContent=S.gg===undefined||S.gg===null?'두 사람이 다시 하면 바로 이어서 보입니다':`${S.gg?'참가자':'방장'}가 항복했습니다`;$('end').style.display='flex';return}
  const win=S.over===me;$('msg').textContent=win?'승리':'패배';$('msg2').textContent=win?'참 잘했어요':'참 잘했어야죠';
@@ -647,20 +684,20 @@ function load(m){
 }
 function status(t){$('status').textContent=t}
 function lockLobby(on){
- for(const id of ['host','join','ai','code','room','roomBtn'])$(id).disabled=on;
+ for(const id of ['host','join','joinT','ai','code','room','roomBtn'])$(id).disabled=on;
  for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
 function start(a,b,side){reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];seenEco=[0,0];$('toast').innerHTML=''}
 // 시대 알림: 나나 상대가 시대를 올리면 화면 위에 잠깐 띄움 (방장·손님 모두 받은 상태로 판단)
 let seenAge=[1,1],seenEco=[0,0];
-function toast(txt,cls){const d=document.createElement('div');d.className=cls;d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
+function toast(txt,cls,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=txt;else d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function ageWatch(){
  if(!running)return;
  [me,1-me].forEach(i=>{const e=S.p[i].eco||0;if(e>seenEco[i]){seenEco[i]=e;const f=F[S.p[i].f],m=ECO[e-1].mul;  // 수입 증가 알림
-  toast(spec?`📈 ${f.icon} ${f.name}(${i?'참가자':'방장'})의 수입이 ×${m}가 됐습니다`:i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${mode==='ai'?'컴퓨터':'상대'}가 수입 증가를 샀습니다 (×${m}, ${e}/${ECO.length}단계)`,i===me?'me':'fo')}});
+  toast(spec?`📈 ${pxH(f.px)} ${f.name}(${i?'참가자':'방장'})의 수입이 ×${m}가 됐습니다`:i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${mode==='ai'?'컴퓨터':'상대'}가 수입 증가를 샀습니다 (×${m}, ${e}/${ECO.length}단계)`,i===me?'me':'fo',true)}});
  [me,1-me].forEach(i=>{const a=S.p[i].age;if(a>seenAge[i]){seenAge[i]=a;const f=F[S.p[i].f];
-  toast(spec?`⬆ ${f.icon} ${f.name}(${i?'참가자':'방장'})가 ${a}시대로 올렸습니다`:i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸습니다`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${f.icon} ${f.name})가 ${a}시대로 올렸습니다!`,i===me?'me':'fo')}});
+  toast(spec?`⬆ ${pxH(f.px)} ${f.name}(${i?'참가자':'방장'})가 ${a}시대로 올렸습니다`:i===me?`⬆ ${a}시대 진입! 새 유닛이 열렸습니다`:`⚠ ${mode==='ai'?'컴퓨터':'상대'}(${pxH(f.px)} ${f.name})가 ${a}시대로 올렸습니다!`,i===me?'me':'fo',true)}});
 }
 function onData(m){
  if(m.t==='hello'&&mode==='host'){
@@ -764,7 +801,26 @@ $('host').onclick=()=>getIce().then(host);$('join').onclick=()=>getIce().then(jo
 $('room').onkeydown=e=>{if(e.key==='Enter')room()};
 try{$('room').value=localStorage.getItem('fwarRoom')||''}catch(_){}
 $('code').onkeydown=e=>{if(e.key==='Enter')join()};
-$('ai').onclick=()=>{
+// 참가: 누르면 코드 입력칸이 열림
+$('joinT').onclick=()=>{const p=$('joinP'),on=p.style.display!=='flex';p.style.display=on?'flex':'none';$('joinT').classList.toggle('on',on);if(on){$('code').focus();p.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+// 컴퓨터와 플레이: 창에서 내 종족·상대 종족·난이도를 고르고 시작
+function aiPaint(){
+ $('aiMe').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===mine));
+ $('aiFoe').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===$('foeSel').value));
+ $('aiLv').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===$('lv').value));
+}
+function aiBuild(){
+ const mkB=(par,html,v,fn)=>{const b=mk('button','',par);b.innerHTML=html;b.dataset.v=v;b.onclick=()=>{fn(v);aiPaint()}};
+ F.forEach((f,i)=>mkB($('aiMe'),`${pxH(f.px)}<span>${f.name}</span>`,String(i),v=>showF(+v)));
+ mkB($('aiFoe'),`<img class="pxi" src="${pxSrc('fic_r')}" alt=""><span>무작위</span>`,'r',v=>$('foeSel').value=v);
+ F.forEach((f,i)=>mkB($('aiFoe'),`${pxH(f.px)}<span>${f.name}</span>`,String(i),v=>$('foeSel').value=v));
+ [['0.8','쉬움'],['1','보통'],['1.2','어려움']].forEach(([v,n])=>mkB($('aiLv'),`<span style="font-size:14px;padding:4px 0">${n}</span>`,v,v=>$('lv').value=v));
+}
+$('ai').onclick=()=>{aiPaint();$('aiM').style.display='flex'};
+$('aiX').onclick=()=>$('aiM').style.display='none';
+$('aiM').onclick=e=>{if(e.target.id==='aiM')$('aiM').style.display='none'};
+$('aiGo').onclick=()=>{
+ $('aiM').style.display='none';
  const v=$('foeSel').value,others=F.map((_,i)=>i).filter(i=>i!==mine);
  mode='ai';start(mine,v==='r'?others[Math.floor(Math.random()*others.length)]:+v,0);
 };
@@ -802,14 +858,14 @@ function ability(d){
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 2마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg})를 부릅니다. 2마리가 모두 쓰러져야 7초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
  if(d.kind==='axe')a.push('분노: 체력이 절반 아래로 떨어지면 공격 속도가 1.5배가 됩니다');
  if(d.kind==='xbow')a.push('탱커 사냥: 체력 300 이상인 큰 적에게 피해 +50%');
- if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 빠르게(60) 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
+ if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 30으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
  if(d.kind==='hammer')a.push('대지 강타: 3번째 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 1.5배 피해와 1초 기절');
  return a.join('<br>')||'-';
 }
 function showInfo(i){
  const f=F[i];
- const rows=f.units.map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${kind(d)}</td><td>${d.age}</td><td>${d.cost}</td><td>${d.hp}</td><td>${d.dmg}</td><td>${d.cd}초</td><td>${d.range}</td><td>${d.speed}</td><td>${ability(d)}</td><td>${AUG.filter(a=>a.f===i&&a.u===f.units.indexOf(d)).map(a=>`${a.icon} <b>${a.name}</b>: ${a.desc}`).join('<br>')}</td></tr>`).join('');
- $('infoBody').innerHTML=`<b style="font-size:16px">${f.icon} ${f.name}</b> · ${f.style}
+ const rows=f.units.map(d=>`<tr><td style="text-align:left">${pxH(uPx(d))} ${d.name}</td><td>${kind(d)}</td><td>${d.age}</td><td>${d.cost}</td><td>${d.hp}</td><td>${d.dmg}</td><td>${d.cd}초</td><td>${d.range}</td><td>${d.speed}</td><td>${ability(d)}</td><td>${AUG.filter(a=>a.f===i&&a.u===f.units.indexOf(d)).map(a=>`${a.icon} <b>${a.name}</b>: ${a.desc}`).join('<br>')}</td></tr>`).join('');
+ $('infoBody').innerHTML=`<b style="font-size:16px">${pxH(f.px)} ${f.name}</b> · ${f.style}
 <p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초가 걸립니다)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
 <div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
 <p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 한 사람당 전장에 2시대 유닛은 최대 10마리, 3시대 유닛은 최대 5마리까지만 있을 수 있고, 죽으면 다시 뽑을 수 있습니다.<br>· 📈 수입 증가: 300골드를 내면 그 판 동안 초당 들어오는 돈이 1.1배가 됩니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
@@ -965,6 +1021,13 @@ function fx(t,X,ground,s,k){
 // ---- 픽셀아트: 유닛·기지·투사체를 코드 안의 점 그림으로 만들어 둠 ----
 const PXPAL={"k":"#1d1d24","w":"#f4f4f4","s":"#f2c29b","S":"#c98a5e","r":"#d8433b","R":"#8e2420","b":"#3d6fdc","B":"#22418f","g":"#57b648","G":"#2f7a2a","l":"#a6e05a","y":"#f6cf47","Y":"#c99a1d","o":"#f28c28","n":"#9a6234","N":"#5c3a1c","a":"#a3acb6","A":"#626b75","m":"#dfe6ec","p":"#9b62e0","P":"#5d2e9e","t":"#2cb5a5","T":"#1b7268","c":"#69dcff","C":"#1f8fc4","f":"#ff6a00","h":"#3a3a44","e":"#ff2d2d","x":"#e8d9b0","X":"#b5a57a","v":"#7b8f3a","V":"#4f5e22","q":"#ffb3a8","d":"#f1d27a","D":"#b98a3e","i":"#c8fff0","I":"#3fd6a8","j":"#8ff0ff","L":"#2a7d4a","u":"#d97a2b","U":"#8a4515","z":"#d8ccff","Z":"#7457d1","O":"#9a9ca3","Q":"#5f636b","M":"#e0b040","E":"#cfeec0"};
 const PXS={
+fic0:["................", ".....NNNNNN.....", "...NNnnnnnnNN...", "..NnnnnnnnnnnN..", "..NnnNNnnNNnnN..", "..NnsssssssssN..", "..NssksssskssN..", "..NssksssskssN..", "...sssssssssS...", "...SsssrrsssS...", "....SssssssS....", ".....SSSSSS.....", "....bbBssBbb....", "..bbbbbBBbbbbb..", ".bbbbbbbbbbbbbb.", ".BBBBBBBBBBBBBB."],
+fic1:[".y............y.", ".yY..........Yy.", "..yY.rrrrrr.Yy..", "..YyrrrrrrrrYY..", "...rrrrrrrrrr...", "..rrRRrrrrRRrr..", "..rryyRrrRyyrr..", "..rrykRrrRykrr..", "..rrrrrrrrrrrr..", "..rrrrRRRRrrrr..", "..rRwkkkkkkwRr..", "..rRwkkkkkkwRr..", "...rRwkkkkwRr...", "....rRRRRRRr....", "....PPPPPPPP....", "...PPPPPPPPPP..."],
+fic2:[".......e........", ".......a........", ".......A........", "...mmmmmmmmmm...", "..maaaaaaaaaaA..", "..maAAAAAAAAaA..", "..maAccAAccAaA..", "..maAcjAAcjAaA..", "..maAAAAAAAAaA..", "AAmaaaaaaaaaaAAA", "..maAkAkAkAkaA..", "..maaaaaaaaaaA..", "...AAAAAAAAAA...", ".....hhhhhh.....", "...hhhhhhhhhh...", "..hhhAAhhAAhhh.."],
+fic3:["................", ".....GGGGGG.....", "....GggggggG....", "...GggggggggG...", "...GyyyyyyyyG...", "...yyssssssyy...", "s..ysssssssssy.s", "Ss.sskksskkss.sS", ".Ssssssssssssss.", "..ssssssssssss..", "...ysssrrsssy...", "...yysssssyyy...", "....yySSSSyy....", "....GGsssGGG....", "..GGGGGGGGGGGG..", ".GLGGGGGGGGGGLG."],
+fic4:["................", ".x............x.", ".xX..aaaaaa..Xx.", "..XXaammmmaaXX..", "...aamaaaaaaA...", "..AAAAAAAAAAAA..", "..AssssssssssA..", "...sksssssksss..", "...usssqqsssu...", "..uuuussssuuuu..", "..uuuuuuuuuuuu..", "..uuuUuuuuUuuu..", "...uuuuuuuuuu...", "...UuuuUUuuuU...", "..NnUuuuuuuUnN..", ".NnnnUuuuuUnnnN."],
+fic_r:["................", "....kkkkkkkk....", "...kwwwwwwwwk...", "..kwwwwwwwwwwk..", "..kwwkkkkkkwwk..", "..kwkk....kkwk..", "..kkk.....kkwk..", "..........kwwk..", "........kkwwk...", ".......kwwwk....", "......kwwk......", "......kwwk......", "......kkkk......", "......kwwk......", "......kwwk......", "......kkkk......"],
+
 militia:["................","......AAAA......",".....AaaamA.....",".....AaaaaA.....",".....kssssk.....",".....sksskS.....",".....ssssss.....","......SssS...m..","....nbbbbbb..m..","...nnbbbbbbs.m..","..nnnbbBBbbsmm..","..nnnbbbbbb.N...","...nnbbbbbb.....",".....BB..BB.....",".....NN..NN.....","....NNN..NNN...."],
 archer:["................","......GGG.......",".....GGgGG...n..","....GGgggGG..nn.",".....kssskS..n.n",".....sksssS..n.w",".....sssssS.n..w","......SssS..n..w","....GGgggg.sn..w","...GgGgggggsn..w","...GggggggG.n..w","....gggNggG..n.w","....ggggggG..nn.",".....nn..nn..n..",".....NN..NN.....","....NNN..NNN...."],
 knight:["..........mm....",".........amma...",".........aAAa...",".........akka.y.","........aaaaa.y.","..y....rraarr.y.","..y...rrrrrrr.y.","..ny.nnrrrrrnNn.","..nnnnnnnnnnnnk.",".nnnnnnnnnnnnnnk","nnNnnnnnnnnnnnn.","n.nnnnnnnnnnnn..","..nn.nn...nn.nn.","..nn.nn...nn.nn.","..NN.NN...NN.NN.","..kk.kk...kk.kk."],
@@ -1011,6 +1074,10 @@ const PXC={};
  const make=flip=>{const c=document.createElement('canvas');if(!c||!c.getContext)return null;c.width=w;c.height=h;const x=c.getContext('2d');if(!x)return null;
   rows.forEach((row,y)=>{for(let i=0;i<w;i++){const ch=row[i];if(ch!=='.'){x.fillStyle=PXPAL[ch];x.fillRect(flip?w-1-i:i,y,1,1)}}});return c};
  PXC[k]={r:make(false),l:make(true),w,h}}})();
+const PXURL={};
+const pxSrc=k=>PXURL[k]||(PXURL[k]=PXC[k]&&PXC[k].r&&PXC[k].r.toDataURL?PXC[k].r.toDataURL():'');
+const pxH=k=>`<img class="pxi" src="${pxSrc(k)}" alt="">`;   // 종족·유닛 이모티콘 대신 쓰는 픽셀 아이콘
+const uPx=d=>PXU[d.name]||'skeleton';
 function pxDraw(k,x,yBottom,hgt,faceLeft){  // 바닥 가운데 기준으로 그림
  const c=PXC[k];if(!c||!c.r)return false;const sc=hgt/c.h,w=c.w*sc;
  g.imageSmoothingEnabled=false;g.drawImage(faceLeft?c.l:c.r,Math.round(x-w/2),Math.round(yBottom-hgt),Math.round(w),Math.round(hgt));g.imageSmoothingEnabled=true;return true}
@@ -1093,9 +1160,11 @@ const mk=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;
 CMDS.forEach((id,i)=>{
  if(i===4)mk('div','sep',bar);
  const b=mk('button',i<4?'':'act',bar);b.onclick=()=>act(id);
- b.p={l1:mk('span','l1',b),l2:mk('span','l2',b),pg:mk('i','pg',b),ag:mk('span','ag',b)};btns.push(b);
+ const l1=mk('span','l1',b);b.p={l1,l2:mk('span','l2',b),pg:mk('i','pg',b),ag:mk('span','ag',b)};btns.push(b);
+ if(i<4){b.p.im=mk('img','pxi',l1);b.p.im.alt='';b.p.l1=mk('span','',l1)}  // 유닛 버튼: 픽셀 아이콘 + 이름
 });
 const setT=(b,t)=>{if(b.textContent!==t)b.textContent=t};
+const setH=(b,h)=>{if(b._h!==h){b._h=h;b.innerHTML=h}};
 const augBar=$('augBar');augBar.className='grid6';
 const augCells=[0,1,2,3,4,5,6,7].map(i=>mk('div',i<4?'c':'',augBar));
 const augArw=[0,1,2,3].map(i=>{const b=mk('button','arw',augCells[i]);b.textContent='▼ 증강';b.onclick=()=>openAug(i);return b});
@@ -1109,10 +1178,10 @@ function augModal(ch){  // 큰 증강 설명창 (열려 있을 때만 다시 그
  const a=S.p[me],f=F[a.f],us=[...new Set(ch.map(x=>x.u))],key=augOpen+'|'+ch.map(x=>x.id).join(',')+'|'+a.pend;
  if(key===augKey)return;augKey=key;
  const d=f.units[augOpen];
- $('augHd').textContent=`✨ ${d.icon} ${d.name} 증강`;
+ $('augHd').innerHTML=`✨ ${pxH(uPx(d))} ${d.name} 증강`;
  $('augSub').textContent=`둘 중 하나를 고르면 바로 적용됩니다 · 유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''}`;
  $('augTabs').innerHTML='';
- if(us.length>1)us.forEach(u=>{const b=mk('button',u===augOpen?'on':'',$('augTabs'));b.textContent=`${f.units[u].icon} ${f.units[u].name}`;b.onclick=()=>{augOpen=u;augKey=''}});
+ if(us.length>1)us.forEach(u=>{const b=mk('button',u===augOpen?'on':'',$('augTabs'));b.innerHTML=`${pxH(uPx(f.units[u]))} ${f.units[u].name}`;b.onclick=()=>{augOpen=u;augKey=''}});
  $('augOpts').innerHTML='';
  ch.filter(x=>x.u===augOpen).forEach(x=>{const b=mk('button','opt',$('augOpts'));
   mk('span','i',b).textContent=x.icon;mk('span','n',b).textContent=x.name;mk('span','d',b).textContent=x.desc;mk('span','go',b).textContent='눌러서 선택하기';
@@ -1121,9 +1190,9 @@ function augModal(ch){  // 큰 증강 설명창 (열려 있을 때만 다시 그
 function ui(){
  const a=S.p[me],b=S.p[1-me],f=F[a.f],fb=F[b.f];
  const hpTxt=v=>Math.max(0,Math.ceil(v)),pct=v=>Math.max(0,Math.min(100,v/10))+'%';
- setT($('meN'),spec?`방장 · ${f.icon} ${f.name}`:`${f.icon} ${f.name}`);$('meH').style.width=pct(a.base);setT($('meHT'),`♥ ${hpTxt(a.base)}`);
+ setH($('meN'),spec?`방장 · ${pxH(f.px)} ${f.name}`:`${pxH(f.px)} ${f.name}`);$('meH').style.width=pct(a.base);setT($('meHT'),`♥ ${hpTxt(a.base)}`);
  setT($('meA'),`${a.age}시대`);setT($('meG'),`💰 ${Math.floor(a.gold)}`+(a.f===0?` · 세금 ${Math.floor(Math.ceil(Math.max(0,a.tax))/60)}:${String(Math.ceil(Math.max(0,a.tax))%60).padStart(2,'0')}`:''));
- setT($('foN'),`${spec?'참가자':mode==='ai'?'컴퓨터':'상대'} · ${fb.icon} ${fb.name}`);$('foH').style.width=pct(b.base);setT($('foHT'),`♥ ${hpTxt(b.base)}`);
+ setH($('foN'),`${spec?'참가자':mode==='ai'?'컴퓨터':'상대'} · ${pxH(fb.px)} ${fb.name}`);$('foH').style.width=pct(b.base);setT($('foHT'),`♥ ${hpTxt(b.base)}`);
  setT($('foA'),`${b.age}시대`);
  const goldTxt=q=>`💰 ${Math.floor(q.gold)}`+(q.f===0?` · 세금 ${Math.floor(Math.ceil(Math.max(0,q.tax))/60)}:${String(Math.ceil(Math.max(0,q.tax))%60).padStart(2,'0')}`:'');
  $('foG').style.display=spec?'':'none';if(spec)setT($('foG'),goldTxt(b));  // 관전자는 양쪽 돈을 모두 봄
@@ -1132,7 +1201,7 @@ function ui(){
  setT($('augT'),spec?`👀 관전 중${nW>1?` · ${nW}명`:''}`:(done?'✨ 증강 완료':choosing?'✨ 증강 선택!':`✨ 다음 증강 ${Math.floor(at/60)}:${String(at%60).padStart(2,'0')}`)+(nW?` · 👀 ${nW}`:''));
  $('augT').className=choosing&&!spec?'on':'';
  f.units.forEach((d,i)=>{const lock=a.age<d.age,ag=AUG[a.aug[i]],c=costOf(me,i),p=btns[i].p;
-  setT(p.l1,lock?`🔒 ${d.name}`:`${d.icon} ${d.name}`);
+  setT(p.l1,lock?`🔒 ${d.name}`:` ${d.name}`);{const src=lock?'':pxSrc(uPx(d));if(p.im._s!==src){p.im._s=src;p.im.src=src;p.im.style.display=lock?'none':''}}
   const cap=capOf(d),n3=cap?on3(me,i):-1,full=cap&&n3>=cap;
   setT(p.l2,lock?`${d.age}시대에 열림`:full?`최대 ${cap}마리 (${n3}/${cap})`:cap?`💰${c} · ${n3}/${cap} · ${kind(d)}`:`💰${c} · ${kind(d)}`);  // 좁은 화면에서도 마리 수가 먼저 보이게
   setT(p.ag,ag?ag.icon:'');
@@ -1212,6 +1281,45 @@ function loop(t){
  if(running&&mode!=='guest'){step(dt);if(mode==='host'){sendT+=dt;if(sendT>=0.1){sendT=0;send(snap())}}}
  ageWatch();ui();draw();bgmSet(running&&S.over===null?'battle':$('pick').style.display==='none'?null:'menu');$('gg').style.display=running&&S.over===null&&!spec?'':'none';$('bar').style.display=spec?'none':'';requestAnimationFrame(loop);
 }
+// 메인 화면: 픽셀 배경 (두 군대가 맞붙는 해질녘 전장)과 픽셀 타이틀
+function drawPickBg(){
+ const c=$('pickBg');if(!c||!c.getContext)return;const W2=256,H2=144,gy=112;c.width=W2;c.height=H2;const x=c.getContext('2d');if(!x)return;x.imageSmoothingEnabled=false;
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const sky=['#140c2c','#1b1036','#241448','#2f1a5a','#46216b','#6a2a72','#933a6e','#c4546a','#e9795c','#f6a25a'],bh=Math.ceil(gy/sky.length);
+ sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*bh,W2,bh);if(i<sky.length-1){x.fillStyle=sky[i+1];for(let p=i%2;p<W2;p+=2)x.fillRect(p,i*bh+bh-1,1,1);for(let p=(i+1)%2;p<W2;p+=4)x.fillRect(p,i*bh+bh-2,1,1)}});
+ for(let i=0;i<55;i++){const sx=rnd()*W2|0,sy=rnd()*48|0;x.globalAlpha=.35+rnd()*.65;x.fillStyle=rnd()<.15?'#fde68a':'#fff';x.fillRect(sx,sy,1,1)}x.globalAlpha=1;
+ const disc=(cx,cy,r,col)=>{x.fillStyle=col;for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));x.fillRect(cx-w,cy+j,w*2+1,1)}};
+ disc(206,24,11,'#f6d77a');disc(205,23,10,'#fde68a');disc(204,22,7,'#fef3c7');disc(201,27,2,'#e9c45f');disc(210,20,1,'#e9c45f');disc(209,29,1,'#e9c45f');disc(199,19,1,'#f6d77a');
+ const ridge=(col,base,amp,seed,step)=>{sd=seed;x.fillStyle=col;let h=base;for(let p=0;p<W2;p+=step){h+=(rnd()-.5)*amp;h=Math.max(base-amp*1.6,Math.min(base+amp*.6,h));x.fillRect(p,h|0,step,gy-(h|0))}};
+ ridge('#4a2a5e',66,14,11,4);ridge('#35204a',80,10,23,3);ridge('#24163a',94,7,37,2);
+ x.fillStyle='#2f6a24';x.fillRect(0,gy,W2,4);x.fillStyle='#57b648';x.fillRect(0,gy,W2,1);
+ sd=5;for(let p=0;p<W2;p+=2)if(rnd()<.45){x.fillStyle=rnd()<.5?'#57b648':'#a6e05a';x.fillRect(p,gy-1,1,1)}
+ x.fillStyle='#5c3a1c';x.fillRect(0,gy+4,W2,H2-gy-4);x.fillStyle='#4a2e16';for(let j=gy+5;j<H2;j+=2)for(let p=(j%4?0:2);p<W2;p+=4)if(rnd()<.6)x.fillRect(p,j,1,1);
+ x.fillStyle='#7a5230';for(let i=0;i<30;i++)x.fillRect(rnd()*W2|0,gy+6+(rnd()*(H2-gy-8)|0),2,1);
+ const spr=(k,cx,bottom,h,left)=>{const c2=PXC[k];if(!c2||!c2.r)return;const w=Math.round(c2.w*h/c2.h);x.drawImage(left?c2.l:c2.r,Math.round(cx-w/2),Math.round(bottom-h),w,h)};
+ spr('grove',40,gy+1,40,false);spr('castle',20,gy+2,48,false);spr('hall',60,gy+2,36,false);
+ spr('factory',214,gy+1,40,true);spr('lair',236,gy+2,48,true);spr('hall',196,gy+2,30,true);
+ const L=[['hammer',118,20],['knight',104,16],['axe',90,16],['ranger',112,16],['militia',80,16],['xbow',68,16],['longbow',94,16],['archer',74,16],['elfmage',84,16]],
+  R=[['troll',140,20],['battlebot',152,16],['goblin',164,16],['heavy',176,18],['dart',184,16],['goblin',146,16],['missilebot',190,16],['skeleton',170,16]];
+ L.forEach(([k,cx,h],i)=>spr(k,cx,gy+2+(i%2?-2:1),h,false));R.forEach(([k,cx,h],i)=>spr(k,cx,gy+2+(i%2?-2:1),h,true));
+ spr('dragon',178,62,22,true);spr('drone',154,72,14,true);spr('summoner',60,gy-0,16,false);spr('spirit',100,gy+2,14,false);
+ const pr=(k,cx,cy,left)=>{const c2=PXC[k];if(c2&&c2.r)x.drawImage(left?c2.l:c2.r,cx,cy)};
+ pr('p_arrow',112,78,false);pr('p_arrow',126,70,false);pr('p_bolt',134,88,false);pr('p_fire',160,66,true);pr('p_missile',150,84,true);pr('p_wisp',120,86,false);
+ x.fillStyle='#fef08a';[[129,98],[131,96],[127,96],[129,94],[133,100],[125,100]].forEach(([a,b])=>x.fillRect(a,b,1,1));x.fillStyle='#fff';x.fillRect(129,98,1,1);
+ x.fillStyle='#f97316';[[127,92],[135,96],[123,98]].forEach(([a,b])=>x.fillRect(a,b,1,1));
+}
+function drawTitle(){
+ const c=$('titleC');if(!c||!c.getContext)return;const t='종족전쟁',fs=16;
+ const o=document.createElement('canvas'),ox=o.getContext('2d');if(!ox)return;ox.font=`900 ${fs}px system-ui,sans-serif`;
+ const w=Math.ceil(ox.measureText(t).width)+6,h=fs+8;o.width=w;o.height=h;ox.font=`900 ${fs}px system-ui,sans-serif`;ox.textBaseline='middle';ox.fillStyle='#000';ox.fillText(t,3,h/2+1);
+ const d=ox.getImageData(0,0,w,h).data,on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>100;
+ c.width=w;c.height=h;const x=c.getContext('2d');const grad=['#fff7cc','#fef08a','#fde047','#facc15','#f59e0b','#ea580c','#c2410c'];
+ let top=h,bot=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(on(i,j)){top=Math.min(top,j);bot=Math.max(bot,j)}
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  if(on(i,j)){x.fillStyle=on(i,j-1)?grad[Math.min(grad.length-1,Math.floor((j-top)/(bot-top+1)*grad.length))]:'#fffbe6';x.fillRect(i,j,1,1)}
+  else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1)){x.fillStyle='#2a0f00';x.fillRect(i,j,1,1)}}
+}
+try{drawPickBg();drawTitle();document.querySelectorAll('img[data-px]').forEach(im=>im.src=pxSrc(im.dataset.px));aiBuild()}catch(e){console.error(e)}
 reset(0,1);requestAnimationFrame(loop);
 </script>
 </body>
