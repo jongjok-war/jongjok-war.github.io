@@ -93,7 +93,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
 <div class="card show"><button data-f="0"><span class="big">🧑 <b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
 <div class="card"><button data-f="1"><span class="big">👹 <b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
-<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 30%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
+<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i></div>
@@ -136,7 +136,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.25';
+const VERSION='0.26';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -150,7 +150,7 @@ const F=[
   U('독침꾼','🦂',1,55,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
- {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 30%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
+ {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
   U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
   U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock'}),
@@ -196,8 +196,8 @@ function spawn(side,d,x){
  const m=mult(S.p[side].age);
  const ui=F[S.p[side].f].units.indexOf(d),a=ui<0?null:AUG[S.p[side].aug[ui]];
  const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
- const mech=S.p[side].f===2&&d!==SKELETON;  // 기계 고유: 최대 체력의 30%는 재생되는 보호막 체력
- S.units.push({id:S.id++,side,d,ui,x,hp:mech?hp*.7:hp,max:mech?hp*.7:hp,sh:mech?hp*.3:0,shMax:mech?hp*.3:0,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
+ const mech=S.p[side].f===2&&d!==SKELETON;  // 기계 고유: 최대 체력의 50%는 재생되는 보호막 체력
+ S.units.push({id:S.id++,side,d,ui,x,hp:mech?hp*.5:hp,max:mech?hp*.5:hp,sh:mech?hp*.5:0,shMax:mech?hp*.5:0,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4});
 }
 function hurt(e,dmg,src){if(e.d===SKELETON)return;const a=augOf(e);let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
  if(e.sh>0){const t=Math.min(e.sh,d);e.sh-=t;d-=t}  // 보호막 체력이 먼저 깎임
@@ -668,8 +668,8 @@ function draw(){
   if(ag&&ag.regen&&u.hp<u.max){g.font=`${10*s}px system-ui`;g.globalAlpha=.8;g.fillText('💚',x-z*.4,y-z*.4-((now/20+u.id*13)%18)*s);g.globalAlpha=1}
   const psn=u.psn??u.poison>0,chg=u.chg??(u.d.charge&&u.idle>=2);
   const sf=u.shp!==undefined?(u.shp<0?null:u.shp/100):(u.shMax?u.sh/u.shMax:null);  // 기계: 보호막 체력 비율
-  g.fillStyle=psn?'#15803d':sf!==null?'#22c55e':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),3);
-  if(sf!==null){g.fillStyle='#e0f2fe';g.fillRect(x-z/2,y-z-12,z,4);g.fillStyle='#0284c7';g.fillRect(x-z/2,y-z-12,z*Math.max(0,sf),4);g.strokeStyle='#075985';g.lineWidth=1;g.strokeRect(x-z/2-.5,y-z-12.5,z+1,5)}  // 초록 체력바 위의 파란 보호막 체력
+  g.fillStyle=psn?'#15803d':sf!==null?'#22c55e':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),sf!==null?4:3);
+  if(sf!==null){g.fillStyle='#dbeafe';g.fillRect(x-z/2,y-z-11,z,2);g.fillStyle='#2563eb';g.fillRect(x-z/2,y-z-11,z*Math.max(0,sf),2)}  // 초록 체력바 위, 2px 띄운 얇은 파란 보호막 체력
   if(psn){g.font='12px system-ui';g.fillText('☠️',x-z/2-4,y-z-4)}
   const slw=u.slw??u.slowT>0,brn=u.brn??u.burn>0,stn=u.stn??u.stunT>0;
   if(stn){g.font=`${13*s}px system-ui`;g.fillText('💫',x+Math.sin(now/120)*6*s,y-z-14*s)}
