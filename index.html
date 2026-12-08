@@ -32,10 +32,24 @@ canvas{width:100%;height:100%;display:block}
 #bar .pg{position:absolute;left:0;bottom:0;height:4px;background:#facc15}
 #bar .ag{position:absolute;top:2px;right:4px;font-size:12px}
 #bar .act{background:#f8fafc}
-#augBar{display:none;flex-direction:column;gap:4px;padding:6px 6px 0}
-#augBar .t{font-size:12px;font-weight:700;color:#a16207}
-#augBar .c{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
-#augBar button{flex:none;text-align:left;font-size:11px;line-height:1.3;padding:5px 6px;border-color:#ca8a04;background:#fefce8;white-space:pre-line}
+#augBar{display:none;padding:4px 6px 0}
+#augBar .c{display:flex;justify-content:center;min-width:0}
+#augBar button.arw{flex:1;padding:3px 2px;font-size:12px;border-color:#ca8a04;background:#fef3c7;color:#92400e;animation:bob .8s ease-in-out infinite;white-space:nowrap;overflow:hidden}
+@keyframes bob{50%{transform:translateY(-3px)}}
+#augM{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:4;padding:10px}
+#augM .box{background:#fff;border-radius:14px;padding:14px;width:min(620px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#augM .hd{font-size:17px;font-weight:700;text-align:center}
+#augM .sub{font-size:12px;color:#666;text-align:center;margin-top:-6px}
+#augM .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#augM .tabs button{flex:none;padding:5px 10px;font-size:13px;border-color:#cbd5e1}
+#augM .tabs button.on{background:#111;color:#fff;border-color:#111}
+#augM .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#augM .opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;border:2px solid #ca8a04;background:#fefce8;text-align:center}
+#augM .opt .i{font-size:38px;line-height:1}
+#augM .opt .n{font-size:17px;font-weight:800}
+#augM .opt .d{font-size:14px;font-weight:500;line-height:1.45;color:#333}
+#augM .opt .go{margin-top:4px;font-size:12px;color:#a16207}
+#augM .x{flex:none;padding:9px}
 button{flex:1;padding:8px 4px;border:1.5px solid #111;border-radius:8px;background:#fff;color:#111;font:600 13px system-ui,sans-serif}
 button:disabled{opacity:.35}
 select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-radius:8px;padding:7px;background:#fff;color:#111}
@@ -44,11 +58,16 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <body>
 <style>
 #pick{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;z-index:2;overflow:auto}
-#pick .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
-#pick .card{display:flex;flex-direction:column;gap:4px;width:min(250px,100%)}
-#pick .more{flex:none;padding:5px;font-size:12px}
-#pick .row button[data-f]{flex:1;width:100%;font-size:12px;padding:10px;text-align:left;line-height:1.5}
-#pick .row button[data-f].sel{background:#111;color:#fff}
+#pick .row{display:flex;gap:10px;justify-content:center;align-items:center;width:100%}
+#pick .nav{flex:none;width:46px;height:46px;border-radius:50%;font-size:20px;padding:0}
+#pick .card{display:none;flex-direction:column;gap:6px;width:min(340px,100%)}
+#pick .card.show{display:flex}
+#pick .more{flex:none;padding:7px;font-size:13px}
+#pick .row button[data-f]{flex:1;width:100%;font-size:14px;padding:14px;text-align:left;line-height:1.65;background:#111;color:#fff;cursor:default}
+#pick .row button[data-f] .big{display:block;font-size:22px;margin-bottom:4px}
+#dots{display:flex;gap:6px;justify-content:center}
+#dots i{width:8px;height:8px;border-radius:50%;background:#d1d5db}
+#dots i.on{background:#111}
 #modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 #modes button{flex:none;padding:9px 14px}
 #code{width:5.5em;text-transform:uppercase;text-align:center;letter-spacing:2px}
@@ -65,10 +84,13 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <div id="pick">
 <b>진영 전쟁</b>
 <div class="row">
-<div class="card"><button data-f="0" class="sel">🧑 <b>인간</b> · 사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
-<div class="card"><button data-f="1">👹 <b>몬스터</b> · 싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
-<div class="card"><button data-f="2">🤖 <b>기계</b> · 비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 50% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
+<button class="nav" id="prevF" aria-label="이전 진영">◀</button>
+<div class="card show"><button data-f="0"><span class="big">🧑 <b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
+<div class="card"><button data-f="1"><span class="big">👹 <b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
+<div class="card"><button data-f="2"><span class="big">🤖 <b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 50% 감소)<br>고유: 유닛이 천천히 자가 수리</button><button class="more" data-more="2">더보기</button></div>
+<button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
+<div id="dots"><i class="on"></i><i></i><i></i></div>
 <div id="modes">
 <button id="host">방 만들기</button>
 <input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">참가</button>
@@ -93,11 +115,12 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 </div>
 <div id="wrap"><canvas id="c"></canvas><div id="end"><span id="msg"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
+<div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.16';
+const VERSION='0.17';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -127,14 +150,14 @@ const AUG_LIST=[
  [0,3,'대구경 포탄','💥','폭발 범위 50% 증가',{splashMul:1.5,ring:'#f59e0b'}],
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
  [1,0,'약탈자','💰','공격할 때마다 2골드 추가',{hitGold:2}],
- [1,0,'쌍둥이','👯','뽑을 때 25% 확률로 한 마리 더 나옴',{twin:.25}],
+ [1,0,'쌍둥이','👯','뽑을 때 50% 확률로 한 마리 더 나옴',{twin:.5}],
  [1,1,'맹독','🧪','중독 피해 2배',{poisonMul:2,popHit:1}],
  [1,1,'마비독','🕸️','맞은 적의 이동속도가 4초 동안 80% 감소',{slow:{mul:.2,dur:4},popHit:1}],
  [1,2,'재생','💚','초당 최대 체력의 5% 회복',{regen:.05}],
  [1,2,'거대화','⬆️','체력 30%, 공격력 20% 증가',{hpMul:1.3,dmgMul:1.2,big:1.25}],
  [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해',{burn:{dps:6,dur:3},popHit:1}],
  [1,3,'긴 숨결','🌬️','사거리 40 증가',{rangeAdd:40,popShoot:1}],
- [2,0,'자폭 장치','💣','파괴되면 주변(반경 40)에 30 피해',{deathBlast:{dmg:30,r:40}}],
+ [2,0,'자폭 장치','💣','파괴되면 주변(반경 45)에 40 피해',{deathBlast:{dmg:40,r:45}}],
  [2,0,'강화 장갑','🛡️','받는 피해 25% 감소',{armor:.75}],
  [2,1,'과충전','⚡','3번째 공격마다 피해 2배',{nth:{n:3,mult:2}}],
  [2,1,'충격파','💨','공격할 때마다 25% 확률로 맞은 적을 뒤로 밀어냄',{knock:{chance:.25,dist:45}}],
@@ -310,7 +333,7 @@ function load(m){
 function status(t){$('status').textContent=t}
 function lockLobby(on){
  for(const id of ['host','join','ai','code'])$(id).disabled=on;
- document.querySelectorAll('[data-f]').forEach(b=>b.disabled=on);
+ for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
 function start(a,b,side){reset(a,b);me=side;running=true;last=0;$('pick').style.display='none'}
@@ -375,9 +398,15 @@ $('again').onclick=()=>{
  if(mode==='ai'){running=false;mode=null;$('end').style.display='none';$('pick').style.display='flex';return}
  ready[me]=true;send({t:'again'});$('again').disabled=true;$('again').textContent='상대를 기다리는 중';rematch();
 };
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
- mine=+b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b));
-});
+function showF(i){  // 시작 화면: 진영을 하나씩 넘겨 보기. 보이는 진영이 내 진영
+ mine=(i+3)%3;
+ document.querySelectorAll('#pick .card').forEach((c,j)=>c.classList.toggle('show',j===mine));
+ document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on',j===mine));
+}
+$('prevF').onclick=()=>showF(mine-1);$('nextF').onclick=()=>showF(mine+1);
+{let sx=null;const r=document.querySelector('#pick .row');  // 폰에서 옆으로 밀어도 넘어감
+ r.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ r.addEventListener('touchend',e=>{if(sx===null||$('prevF').disabled)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)showF(mine+(dx<0?1:-1))});}
 $('ver').textContent='버전 '+VERSION;
 const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':'');
 function ability(d){
@@ -525,10 +554,28 @@ CMDS.forEach((id,i)=>{
  b.p={l1:mk('span','l1',b),l2:mk('span','l2',b),pg:mk('i','pg',b),ag:mk('span','ag',b)};btns.push(b);
 });
 const setT=(b,t)=>{if(b.textContent!==t)b.textContent=t};
-const augBar=$('augBar');
-const augTitle=mk('div','t',augBar),augRow=mk('div','grid6',augBar);
-const augCells=[0,1,2,3,4,5,6].map(i=>mk('div',i<4?'c':'',augRow));
-const augBtns=[0,1,2,3].map(i=>[0,1].map(()=>{const b=document.createElement('button');augCells[i].appendChild(b);return b}));
+const augBar=$('augBar');augBar.className='grid6';
+const augCells=[0,1,2,3,4,5,6].map(i=>mk('div',i<4?'c':'',augBar));
+const augArw=[0,1,2,3].map(i=>{const b=mk('button','arw',augCells[i]);b.textContent='▼ 증강';b.onclick=()=>openAug(i);return b});
+let augOpen=-1,augKey='';
+function openAug(i){augOpen=i;augKey='';$('augM').style.display='flex'}
+function closeAug(){augOpen=-1;$('augM').style.display='none'}
+$('augX').onclick=closeAug;$('augM').onclick=e=>{if(e.target.id==='augM')closeAug()};
+function augModal(ch){  // 큰 증강 설명창 (열려 있을 때만 다시 그림)
+ if(augOpen<0)return;
+ if(!ch.some(x=>x.u===augOpen)){const n=ch.find(x=>true);if(!n){closeAug();return}augOpen=n.u}
+ const a=S.p[me],f=F[a.f],us=[...new Set(ch.map(x=>x.u))],key=augOpen+'|'+ch.map(x=>x.id).join(',')+'|'+a.pend;
+ if(key===augKey)return;augKey=key;
+ const d=f.units[augOpen];
+ $('augHd').textContent=`✨ ${d.icon} ${d.name} 증강`;
+ $('augSub').textContent=`둘 중 하나를 고르면 바로 적용돼 · 유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''}`;
+ $('augTabs').innerHTML='';
+ if(us.length>1)us.forEach(u=>{const b=mk('button',u===augOpen?'on':'',$('augTabs'));b.textContent=`${f.units[u].icon} ${f.units[u].name}`;b.onclick=()=>{augOpen=u;augKey=''}});
+ $('augOpts').innerHTML='';
+ ch.filter(x=>x.u===augOpen).forEach(x=>{const b=mk('button','opt',$('augOpts'));
+  mk('span','i',b).textContent=x.icon;mk('span','n',b).textContent=x.name;mk('span','d',b).textContent=x.desc;mk('span','go',b).textContent='눌러서 선택';
+  b.onclick=()=>{act('aug:'+x.id);closeAug()}});
+}
 function ui(){
  const a=S.p[me],b=S.p[1-me],f=F[a.f],fb=F[b.f];
  const hpTxt=v=>Math.max(0,Math.ceil(v)),pct=v=>Math.max(0,Math.min(100,v/10))+'%';
@@ -545,13 +592,9 @@ function ui(){
   setT(p.ag,ag?ag.icon:'');
   p.pg.style.width=lock?'0':Math.min(100,a.gold/c*100)+'%';p.pg.style.background=a.gold>=c?'#22c55e':'#facc15';
   btns[i].disabled=lock||a.gold<c});
- const ch=running&&S.over===null?augChoices(me):[];augBar.style.display=ch.length?'flex':'none';
- if(ch.length){
-  setT(augTitle,`✨ 증강을 하나 고르세요 (유닛마다 하나씩${a.pend>1?` · 남은 선택 ${a.pend}번`:''})`);
-  augBtns.forEach((pair,i)=>{const opts=ch.filter(x=>x.u===i);
-   pair.forEach((b,j)=>{const x=opts[j];b.style.visibility=x?'visible':'hidden';
-    if(x){setT(b,`${x.icon} ${x.name}\n${x.desc}`);b.onclick=()=>act('aug:'+x.id)}})});
- }
+ const ch=running&&S.over===null?augChoices(me):[];augBar.style.display=ch.length?'grid':'none';
+ augArw.forEach((b,i)=>{b.style.visibility=ch.some(x=>x.u===i)?'visible':'hidden'});
+ augModal(ch);
  {const p=btns[4].p;setT(p.l1,`✨ ${f.skill}`);setT(p.l2,a.skill>0?`${Math.ceil(a.skill)}초 남음`:'사용 가능');
   p.pg.style.width=(a.skill>0?(1-a.skill/f.skillCd)*100:100)+'%';p.pg.style.background=a.skill>0?'#93c5fd':'#3b82f6';btns[4].disabled=a.skill>0}
  {const p=btns[5].p,uc=upCost(a.age);setT(p.l1,a.age>=3?'🏆 최종 시대':`⬆ ${a.age+1}시대로`);setT(p.l2,a.age>=3?'모든 유닛 열림':`💰${uc}`);
