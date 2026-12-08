@@ -151,7 +151,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.44';
+const VERSION='0.45';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -205,7 +205,7 @@ let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mod
 const CAPS={2:10,3:5};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 10마리, 3시대 유닛 5마리
 const capOf=d=>CAPS[d.age]||0;
 const on3=(side,ui)=>S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
-const ECO=[{cost:300,mul:1.1},{cost:400,mul:1.2},{cost:500,mul:1.3},{cost:600,mul:1.4},{cost:700,mul:1.5}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
+const ECO=[{cost:300,mul:1.1},{cost:325,mul:1.2},{cost:350,mul:1.3},{cost:375,mul:1.4},{cost:400,mul:1.5}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
