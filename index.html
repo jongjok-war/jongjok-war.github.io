@@ -149,7 +149,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.34';
+const VERSION='0.35';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -200,7 +200,7 @@ const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];retu
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
 const SKELETON=U('해골','💀',1,0,3,F[1].units[0].dmg,22,30,.9,20);  // 체력 대신 남은 시간(3초)
 let nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
-const mult=age=>1+(age-1)*0.25, upCost=age=>750;
+const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
  S={units:[],shots:[],zones:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120}))};
  $('end').style.display='none';
@@ -606,7 +606,7 @@ function showInfo(i){
  $('infoBody').innerHTML=`<b style="font-size:16px">${f.icon} ${f.name}</b> · ${f.style}
 <p>✨ <b>특수기 ${f.skill}</b>: ${f.skillDesc} (다시 쓰려면 ${f.skillCd}초가 걸립니다)</p>${f.passive?`<p>⭐ <b>고유 능력</b>: ${f.passive}</p>`:''}
 <div style="overflow-x:auto"><table><tr><th>유닛</th><th>형태</th><th>시대</th><th>비용</th><th>체력</th><th>공격력</th><th>공격 간격</th><th>사거리</th><th>이동속도</th><th>능력</th><th>증강 후보</th></tr>${rows}</table></div>
-<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 25%씩 늘어납니다.<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
+<p style="color:#666">· 시대 발전은 2시대, 3시대 모두 750골드입니다.<br>· 게임 중 2분마다 증강을 하나 고를 수 있습니다. 지금 뽑을 수 있는 유닛마다 후보가 2개씩 뜨고, 그중 하나만 고릅니다. 유닛마다 증강은 하나만 붙습니다.<br>· 시대를 올리면 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).<br>· 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</p>`;
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
