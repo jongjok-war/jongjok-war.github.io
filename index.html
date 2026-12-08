@@ -136,7 +136,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.26';
+const VERSION='0.27';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -147,7 +147,7 @@ const F=[
   U('대포','💣',3,230,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
  {name:'몬스터',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
-  U('독침꾼','🦂',1,55,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
+  U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40),
   U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
  {name:'기계',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
@@ -159,7 +159,7 @@ const F=[
 const AUG_LIST=[
  [0,0,'방패벽','🛡️','받는 피해가 30% 줄어듭니다',{armor:.7}],
  [0,0,'징집','📯','민병 비용이 15 줄어듭니다 (50 → 35)',{costSub:15}],
- [0,1,'폭발 화살','💥','3번째 공격마다 반경 30으로 폭발합니다',{nth:{n:3,splash:30,boom:1}}],
+ [0,1,'폭발 화살','💥','3번째 공격마다 반경 30으로 폭발하며, 폭발 피해는 1.5배입니다',{nth:{n:3,splash:30,boom:1,mult:1.5}}],
  [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (경로의 모든 적에게 피해)',{pierce:{n:5,len:300}}],
  [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 3배가 됩니다 (기본 2배)',{chargeMul:3}],
  [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
