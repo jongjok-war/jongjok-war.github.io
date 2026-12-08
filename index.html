@@ -126,7 +126,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>레인저 · 장궁수 → 마법사 → 정령술사<br>레인저: 단검을 던지고 맞힌 적에게 돌진<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic4" alt=""><b>드워프</b></span>느리지만 버티는 진지전<br>도끼병 · 석궁병 → 광부 → 망치 군주<br>광부: 땅속으로 적 원거리 유닛을 습격<br>특수: 바위 방벽 (10초 동안 길을 막음)<br>고유: 2시대부터 기지 포탑 (대신 유닛이 느림)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic4" alt=""><b>드워프</b></span>느리지만 버티는 진지전<br>도끼병 · 석궁병 → 광부 → 망치 군주<br>광부: 땅속으로 적 원거리 유닛을 습격<br>특수: 바위 방벽 (10초 동안 길을 막음)<br>고유: 2시대부터 기지 포탑, 공격하면 7초간 이동속도 2배</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -201,7 +201,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.51';
+const VERSION='0.52';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -213,8 +213,8 @@ const F=[
  {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
-  U('트롤','👹',2,150,400,25,28,22,1.5,40),
-  U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire'})]},
+  U('트롤','👹',2,150,400,25,28,22,1.5,40,{kind:'troll'}),
+  U('드래곤','🐉',3,280,300,45,110,29,2.5,44,{splash:50,fx:'fire',kind:'dragon'})]},
  {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
   U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
   U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
@@ -225,7 +225,7 @@ const F=[
   U('장궁수','🏹',1,90,55,22,210,24,2.2,24,{kind:'longbow',fx:'arrow'}),
   U('엘프 마법사','🔮',2,170,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('정령술사','🌿',3,300,150,16,140,20,1.6,36,{kind:'summoner',fx:'wisp'})]},
- {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다',units:[
+ {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
   U('광부','⛏️',2,150,120,30,24,15,1.2,26,{kind:'miner'}),
@@ -289,7 +289,7 @@ const ECO=[{cost:200,mul:1.1},{cost:250,mul:1.2},{cost:300,mul:1.3},{cost:350,mu
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
- S={units:[],shots:[],zones:[],proj:[],evq:[],over:null,n:0,ai:0,id:0,augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120,eco:0}))};
+ S={units:[],shots:[],zones:[],proj:[],evq:[],over:null,n:0,ai:0,id:0,hold:[null,null],push:[0,0],augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120,eco:0}))};
  $('end').style.display='none';
 }
 function spawn(side,d,x){
@@ -305,6 +305,8 @@ function spawn(side,d,x){
 }
 // 공격을 받을 수 있는 유닛 (땅속 광부는 안 맞음)
 const hit=e=>e.hp>0&&!e.under;
+const air=e=>e.flyT>0;   // 하늘을 나는 드래곤: 근접 공격은 닿지 않음
+function takeOff(u){if(u.flyT>0||u.flyCd>0)return;u.flyT=5;fxAt('burst',u.x,22,u.side);ev('d')}  // 드래곤: 전투가 시작되면 5초 동안 날아오름 (내려온 뒤 5초 쿨타임)
 // 엘프 고유: 공격을 15% 확률로 회피
 function dodge(e){if(S.p[e.side].f!==3||e.d.wall||e.d===SPIRIT)return false;  // 정령은 회피 없음
  if(e.evade){e.evade=false;fxAt('dodge',e.x,0,e.side);return true}  // 그림자 걸음: 다음 공격 하나 확정 회피
@@ -313,7 +315,7 @@ function dodge(e){if(S.p[e.side].f!==3||e.d.wall||e.d===SPIRIT)return false;  //
 const imm=e=>{if(e.d.wall)return true;const a=augOf(e);return !!(a&&a.immune)};
 // 전투의 함성(망치 군주 증강): 주변 50 안의 아군 공격력 +20% (망치 군주 제외, 중복 없음)
 function cryOf(u){if(u.d.kind==='hammer'||u.d.wall)return 1;for(const h of S.units)if(h.side===u.side&&h.hp>0&&h.d.kind==='hammer'){const a=augOf(h);if(a&&a.warcry&&Math.abs(h.x-u.x)<=a.warcry.r)return a.warcry.mul}return 1}
-function hurt(e,dmg,src){if(e.d===SKELETON||e.under)return;const a=augOf(e);let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
+function hurt(e,dmg,src){if(e.d===SKELETON||e.under)return;if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);
  if(e.sh>0){const t=Math.min(e.sh,d);e.sh-=t;d-=t}  // 보호막 체력이 먼저 깎임
  e.hp-=d;if(src)e.killer=src}
 const fxAt=(k,x,r,side)=>S.shots.push({k,a:x,b:x,r,t:FX[k],side});
@@ -419,10 +421,20 @@ function think(side){
  const buy=i=>command(side,i);
  const cost=l=>l.reduce((s,i)=>s+costOf(side,i),0);
  const wave=l=>{l=l.filter(open);if(!l.length||p.gold<cost(l))return false;for(const i of l)buy(i);return true};
- const pick=w=>{const tot=own.length+1;let best=-1,bv=-1e9;w.forEach((x,i)=>{if(!x||!open(i))return;const v=x/w.reduce((a,b)=>a+b,0)*tot-cnt(i);if(v>bv){bv=v;best=i}});return best};
+ const mass=f!==1&&f!==3&&(foe.length>=7||val(foe)>900*mult(o.age));  // 상대가 병력을 모아 오면 범위 공격 유닛 비중을 높임
+ const pick=w=>{if(mass)w=w.map((x,i)=>x&&U[i].splash?x*1.8:x);const tot=own.length+1;let best=-1,bv=-1e9;w.forEach((x,i)=>{if(!x||!open(i))return;const v=x/w.reduce((a,b)=>a+b,0)*tot-cnt(i);if(v>bv){bv=v;best=i}});return best};
  const want=w=>{const i=pick(w);if(i>=0&&p.gold>=costOf(side,i))buy(i)};
  const fMelee=foe.filter(u=>u.d.range<60).length,fRanged=foe.length-fMelee;
  const armyUp=val(own)>val(foe)*1.25+100;  // 병력이 확실히 앞섬
+ if(f!==1){  // 몬스터 제외: 병력을 집결선에 모아 두었다가 확실히 앞설 때 한 번에 밀고, 밀리면 다시 모음
+  const ov=val(own),fv=val(foe),m=mult(p.age),big=ov>1500*m||own.length>=(p.age>=3?16:14);
+  if(S.push[side]){if(((ov<fv*1.05+60*m&&!big)||own.length<4)&&o.base>=300)S.push[side]=0}
+  else if((ov>fv*1.4+150*m&&own.length>=4)||big||o.base<300)S.push[side]=1;
+  let hl=null;
+  if(!S.push[side]){hl=f===4&&p.age>=2?165:f===3?W*.26:W*.3;
+   const fn=foe.filter(u=>!u.under).map(dx);if(fn.length){const c=Math.min(...fn);if(c<hl+200)hl=c}}  // 적이 집결선 가까이 오면 맞서 싸움
+  S.hold[side]=hl;
+ }
  // 특수기
  if(p.skill<=0){
   if(f===0){const m=55*mult(p.age),hit=foe.reduce((s,u)=>s+Math.min(u.hp+(u.sh||0),m),0);if(hit>=Math.max(170,110*mult(p.age))*(foeNear.length?0.7:1))command(side,'skill')}
@@ -434,7 +446,9 @@ function think(side){
  // ---- 수비: 적이 기지 앞으로 오면 매치업에 맞는 묶음을 한 번에 ----
  const threat=val(foeNear)*1.15-val(ownNear);
  if(foeNear.length&&threat>0){
-  if(p.age<o.age&&p.gold>=upCost(p.age)&&!foe.some(u=>dx(u)<W*0.2)){command(side,'age');return}  // 시대가 밀리면 싸우는 중에도 올림
+  const ageDue=f!==1&&p.age<3&&(p.age<o.age||t>(p.age===1?(f===4?90:95):250));  // 몬스터 제외: 시대를 올릴 때가 되면 수비 중에도 돈을 모음
+  if((p.age<o.age||ageDue)&&p.gold>=upCost(p.age)&&!foe.some(u=>dx(u)<W*0.2)){command(side,'age');return}
+  if(ageDue&&!foe.some(u=>dx(u)<W*0.25)&&val(ownNear)>=val(foeNear)*0.7)return;  // 아직 버틸 만하면 시대 돈을 아낌  // 시대가 밀리면 싸우는 중에도 올림
   const front=ownNear.filter(u=>u.d.range<60).length,ranged=ownNear.length-front;
   let packs=((AI_DEF[f]||[])[of]||(f===4?[[0,1],[0,0,1]]:[[0,1],[1,1]])).map(k=>k.slice());
   if(front>ranged+1||fMelee>fRanged*2)packs.sort((a,b)=>b.filter(i=>i===1).length-a.filter(i=>i===1).length);  // 앞줄이 충분하거나 적이 근접 위주면 원거리 많은 묶음
@@ -449,11 +463,13 @@ function think(side){
   return;
  }
  const safe=!foe.some(u=>dx(u)<W*0.25);
- if(!(p.eco>=ECO.length)&&safe&&!foeNear.length&&t>30&&!(f===1&&plan==='러시'&&p.age<2)&&!(f>=3&&p.age<3&&t>80)&&p.gold>=ECO[p.eco||0].cost+60){command(side,'eco');return}  // 수입 증가
+ if(f===1){if(!(p.eco>=ECO.length)&&safe&&!foeNear.length&&t>30&&!(plan==='러시'&&p.age<2)&&p.gold>=ECO[p.eco||0].cost+60){command(side,'eco');return}}  // 수입 증가
+ else if((p.eco||0)<Math.min(ECO.length,p.age+(f===4?0:1))&&safe&&!foeNear.length&&t>8&&val(own)>=val(foe)*.8){if(p.gold>=ECO[p.eco||0].cost)command(side,'eco');return}  // 수입 증가: 시대마다 한 단계씩, 안전하고 병력이 밀리지 않을 때 돈을 모아서
+ if(f!==1&&o.base<300){want([1,1,1,1]);return}  // 상대 기지가 거의 무너지면 시대 대신 병력을 계속 보내 마무리
  if(f===0){  // ---- 인간 ----
   const t1=plan==='압박'?150:plan==='수비'?85:100,t2=plan==='수비'?250:230;
   const goAge=p.age<3&&(p.age===1?t>t1:t>t2)&&!(plan==='압박'&&armyUp&&p.age===1&&t<200);
-  if(goAge){if(safe&&p.gold>=upCost(p.age))command(side,'age');return}  // 시대 올릴 돈 모으기 (막는 건 수비가 함)
+  if(goAge){if(p.gold>=upCost(p.age)&&!foe.some(u=>dx(u)<W*0.18))command(side,'age');return}  // 시대 올릴 돈 모으기 (막는 건 수비가 함)
   if(p.age===1){
    if(plan==='압박')wave([0,1,1]);                        // 민병 1 + 궁수 2를 계속 보내 견제
    else if(plan==='수비'){if(cnt(1)<2||(!armyUp&&p.gold>230))want([1,2,0,0])}   // 궁수 라인만 유지하고 돈은 시대에
@@ -487,14 +503,14 @@ function think(side){
   else if(p.age===2){if(!armyUp||p.gold>380)want([1.2,1,1.2,0])}
   else{if(cnt(3)<2)wave([3]);else if(!armyUp||p.gold>450)want([1.2,1,1.2,1])}
  }else if(f===4){  // ---- 드워프: 포탑을 믿고 버티다 시대를 올림. 적 원거리가 있으면 광부 ----
-  const goAge=p.age<3&&(p.age===1?t>90:t>240);
+  const goAge=p.age<3&&(p.age===1?t>90:t>230);
   if(goAge){if(p.gold>=upCost(p.age)&&!foe.some(u=>!u.under&&dx(u)<W*0.15))command(side,'age');return}  // 포탑이 있어서 조금 밀려도 시대를 올림
   if(p.age===1){if(!armyUp||p.gold>220)want([1.5,1,0,0])}
   else if(p.age===2){if(!armyUp||p.gold>380)want([1.5,1,fRanged>=2?1.2:.2,0])}
   else{if(cnt(3)<2)wave([3]);else if(!armyUp||p.gold>450)want([1.5,1,fRanged>=2?1.2:.3,1])}
  }else{  // ---- 기계 ----
   if(plan==='중장갑'){  // 2시대에 중장갑봇+드론으로 일찍 밀기
-   if(p.age===1){if(safe&&p.gold>=upCost(1))command(side,'age');return}
+   if(p.age===1){if(!foe.some(u=>dx(u)<W*0.18)&&p.gold>=upCost(1))command(side,'age');else if(own.length<3||val(own)<val(foe)*0.9)want([2,1.3,0,0]);return}
    if(p.age===2){if(t>300&&safe&&p.gold>=upCost(2)){command(side,'age');return}
     if(t>300&&!armyUp)return;
     wave(of===1?[2,0,1]:of===0?[2,1,1]:[2,1,1]);return}
@@ -502,8 +518,9 @@ function think(side){
   }
   if(of>=3&&p.age===1&&t<110){if(!armyUp||p.gold>250)want([2,1.2,0,0]);return}  // 엘프·드워프 상대: 초반엔 1시대 병력으로 맞섬
   if(of===1&&p.age===1&&own.length<4&&!armyUp){want([2,1,0,0]);return}  // 몬스터 러시 대비: 전투봇·드론을 조금 세워 두고 시대  // 몬스터 러시 대비: 전투봇·드론을 조금 세워 두고 시대
-  if(p.age<3){if(safe&&p.gold>=upCost(p.age))command(side,'age');
-   if(p.age===2&&p.gold>upCost(2)+300)want([1,1,1,0]);return}
+  if(p.age<3){if(!foe.some(u=>dx(u)<W*0.18)&&p.gold>=upCost(p.age)){command(side,'age');return}
+   if(own.length<(p.age===1?3:4)||val(own)<val(foe)*0.9)want(p.age===1?[2,1.3,0,0]:[1,1.2,2,0]);  // 시대를 모으면서도 최소 병력은 유지
+   else if(p.age===2&&p.gold>upCost(2)+300)want([1,1,1,0]);return}
   const main=of===1?[2,3,3,0,1]:[2,2,3,3,1];  // 몬스터 상대는 앞줄 범위 공격을 더
   if(cnt(2)+cnt(3)>=3&&engaged>=2)want([.5,1.5,1.5,2]);
   else if(!wave(main)&&p.gold>2000)want([1,1,2,2]);
@@ -520,6 +537,9 @@ function step(dt){
  for(const u of S.units){
   if(u.hp<=0)continue;
   if(u.d===SKELETON){u.hp-=dt;if(u.hp<=0)continue}
+  if(u.hasteT>0)u.hasteT-=dt;  // 드워프: 공격 후 이동속도 2배
+  if(u.atkT>0)u.atkT-=dt;
+  if(u.d.kind==='dragon'){if(u.flyT>0){u.flyT-=dt;if(u.flyT<=0){u.flyT=0;u.flyCd=5;fxAt('dirt',u.x,22,u.side)}}else if(u.flyCd>0)u.flyCd-=dt}
   if(u.d.wall){u.life-=dt;if(u.life<=0)u.hp=0;continue}   // 바위 방벽: 10초 뒤 무너짐
   if(u.poison>0){u.poison-=dt;
    if(u.pspread)for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&Math.abs(o.x-u.x)<=u.pspread)hurt(o,u.pdps*dt,u.psrc);  // 맹독: 독 구름
@@ -528,6 +548,10 @@ function step(dt){
   if(u.slowT>0)u.slowT-=dt;
   if(u.rootT>0)u.rootT-=dt;
   if(u.stunT>0){u.stunT-=dt;continue}
+  if(u.d.kind==='troll'&&!u.ate){  // 트롤: 소환된 트롤마다 딱 한 번, 사거리 안 체력 20% 이하 적을 잡아먹고 체력 50 회복
+   const v=S.units.find(e=>e.side!==u.side&&hit(e)&&!e.d.wall&&!air(e)&&e.d!==SKELETON&&e.hp<=e.max*.2&&Math.abs(e.x-u.x)-(e.d.size+u.d.size)/2<=u.d.range);
+   if(v){u.ate=1;u.eatT=.6;S.shots.push({k:'eat',a:v.x,b:u.x,r:0,t:FX.eat,side:u.side});hurt(v,1e9,{side:u.side,ui:u.ui});u.hp=Math.min(u.max,u.hp+50);fxAt('heal',u.x,0,u.side);ev('x');u.wait=Math.max(u.wait,.6);continue}}
+  if(u.eatT>0){u.eatT-=dt;continue}
   const A=augOf(u);
   if(A&&A.regen)u.hp=Math.min(u.max,u.hp+u.max*A.regen*dt);
   if(u.shMax)u.sh=Math.min(u.shMax,u.sh+(u.max+u.shMax)*0.03*dt);  // 기계 고유: 보호막 체력만 초당 최대 체력의 3% 회복
@@ -536,7 +560,7 @@ function step(dt){
   if(u.slamT>0){u.slamT-=dt;  // 망치 군주 평타: 0.3초 동안 들어 올린 뒤 내려찍어 바위를 솟게 함 (맞으면 기절 0.5초)
    if(u.slamT<=.25&&!u.slamHit){u.slamHit=1;const qm=A&&A.quakeMul||1,len=90*qm,st=qm>1?1.5:.5,x0=u.x,dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui};
     S.shots.push({k:'quake',a:x0,b:x0+dir*len,r:0,t:.85,d:.85,side:uside});ev('x');
-    for(const e of S.units)if(e.side!==uside&&hit(e)&&!e.d.wall){const q=(e.x-x0)*dir;if(q>=-10&&q<=len+e.d.size/2){if(dodge(e))continue;hurt(e,dm,src);if(!imm(e))e.stunT=Math.max(e.stunT||0,st)}}}
+    for(const e of S.units)if(e.side!==uside&&hit(e)&&!e.d.wall&&!air(e)){const q=(e.x-x0)*dir;if(q>=-10&&q<=len+e.d.size/2){if(dodge(e))continue;hurt(e,dm,src);if(!imm(e))e.stunT=Math.max(e.stunT||0,st)}}}
    if(u.slamT<=0){u.slamT=0;u.slamHit=0}continue}
   // 정령술사: 정령이 모두 쓰러지면 7초 뒤 다시 소환
   if(d.kind==='summoner'&&!S.units.some(e=>e.owner===u.id&&e.hp>0)){u.sumT-=dt;if(u.sumT<=0){u.sumT=7;
@@ -548,7 +572,7 @@ function step(dt){
   //       목표를 처리하면 1.5초 동안 땅을 파고(그동안은 맞음) 다시 땅속으로
   if(d.kind==='miner'){
    if(u.digT>0){u.digT-=dt;if(u.digT<=0){u.under=true;u.lock=undefined;fxAt('dirt',u.x,18,uside)}continue}
-   const foes=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall);
+   const foes=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!air(e));
    if(u.under){
     const near=l=>l.reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null);
     const t=near(foes.filter(e=>e.d.range>60))||near(foes);
@@ -556,13 +580,13 @@ function step(dt){
     gx2=Math.min(W-70,Math.max(70,gx2));
     const mv=40*boost*dt;  // 광부 땅속 이동 속도 40
     if(Math.abs(gx2-u.x)<=mv+.5){u.x=gx2;u.under=false;u.lock=t?t.id:'base';u.wait=Math.max(u.wait,.35);fxAt('dirt',u.x,24,uside);ev('w');
-     if(A&&A.emerge){fxAt('boom',u.x,A.emerge.r,uside);for(const e of S.units)if(e.side!==uside&&hit(e)&&Math.abs(e.x-u.x)<=A.emerge.r&&!dodge(e))hurt(e,A.emerge.dmg*mult(S.p[uside].age),{side:uside,ui:u.ui})}}
+     if(A&&A.emerge){fxAt('boom',u.x,A.emerge.r,uside);for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&Math.abs(e.x-u.x)<=A.emerge.r&&!dodge(e))hurt(e,A.emerge.dmg*mult(S.p[uside].age),{side:uside,ui:u.ui})}}
     else u.x+=Math.sign(gx2-u.x)*mv;
     continue;
    }
    const dig=()=>{u.digT=A&&A.digT||1.5;fxAt('dirt',u.x,14,uside)};
    if(u.lock==='base'){if(foes.length){dig();continue}}   // 기지를 치다가 적 유닛이 나오면 다시 땅속으로
-   else{const lk=S.units.find(e=>e.id===u.lock&&hit(e));
+   else{const lk=S.units.find(e=>e.id===u.lock&&hit(e)&&!air(e));
     if(!lk||Math.abs(lk.x-u.x)-(lk.d.size+d.size)/2>d.range+25){dig();continue}}
   }
   // 장궁수: 적이 바짝 다가오면 뒤로 빠르게 대쉬 (재사용 5초)
@@ -572,7 +596,7 @@ function step(dt){
   if(d.kind==='ranger'){
    u.abT=(u.abT||0)-dt*boost;
    if(u.dash!==undefined){
-    const t=S.units.find(e=>e.id===u.dash&&hit(e));
+    const t=S.units.find(e=>e.id===u.dash&&hit(e)&&!air(e));
     if(!t||rooted)u.dash=undefined;
     else{const gap=Math.abs(t.x-u.x)-(t.d.size+d.size)/2;
      if(gap>d.range){u.x+=Math.sign(t.x-u.x)*Math.min(gap-d.range+1,480*dt);continue}
@@ -582,7 +606,8 @@ function step(dt){
   }
   const range=d.range+(A&&A.rangeAdd||0);
   let target=null,best=1e9;
-  for(const e of S.units)if(e.side!==u.side&&hit(e)){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<best){best=g;target=e}}
+  const melee=d.range<60;
+  for(const e of S.units)if(e.side!==u.side&&hit(e)&&!(melee&&air(e))){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<best){best=g;target=e}}
   if(d.kind==='miner'){if(u.lock==='base'){target=null;best=1e9}else{target=S.units.find(e=>e.id===u.lock);best=Math.abs(target.x-u.x)-(target.d.size+d.size)/2}}  // 광부는 노린 목표만 공격
   const baseGap=(u.side?u.x-60:W-60-u.x)-d.size/2;
   const hitBase=(d.kind!=='miner'||u.lock==='base')&&baseGap<best;
@@ -600,7 +625,7 @@ function step(dt){
    if((u.x-lim)*dir>10){u.stepT=A&&A.stepCd||5;u.back=100;S.shots.push({k:'dash',a:u.x,b:Math.max(70,Math.min(W-70,u.x-dir*100)),r:0,t:FX.dash,side:uside});ev('d');continue}}
   if(Math.min(best,baseGap)<=range){
    if(u.wait<=0){u.wait=(A&&A.blast?8:d.cd)/(d.kind==='axe'&&u.hp<u.max*.5?1.5:1);  // 도끼병: 체력이 절반 아래면 공격 속도 증가 / 폭렬 마법: 8초
-    u.hits++;
+    u.hits++;if(S.p[u.side].f===4&&u.d!==WALL)u.hasteT=7;if(d.kind==='dragon'){if(!hitBase)takeOff(u);u.atkT=.45}
     if(d.kind==='hammer'&&!hitBase){u.slamT=.55;ev('h');continue}  // 망치 군주: 모든 평타가 망치를 들어 올렸다가 내려찍음
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;
@@ -632,7 +657,7 @@ function step(dt){
       if(A&&A.slow){e.slowT=A.slow.dur;e.slowM=A.slow.mul}};
      if(hitBase){S.p[1-side].base-=dmg;return}
      if(splash){const side70=0.5;  // 범위: 메인 타겟 100%, 주변 적 50% (모든 범위 공격)
-      const inR=S.units.filter(e=>e.side!==side&&hit(e)&&Math.abs(e.x-tx)<=splash);
+      const inR=S.units.filter(e=>e.side!==side&&hit(e)&&!(d.range<60&&air(e))&&Math.abs(e.x-tx)<=splash);
       const main=gt?inR.reduce((m,e)=>!m||Math.abs(e.x-tx)<Math.abs(m.x-tx)?e:m,null):tgt;
       for(const e of inR)onHit(e,e===main?1:side70);
       if(gt&&!inR.length)fxAt('miss',tx,0,side);return}
@@ -643,10 +668,13 @@ function step(dt){
     if(d.cast){  // 엘프 마법사: 바닥에 범위 표시가 먼저 뜨고, 잠시 뒤 마법이 터짐
      const bl=A&&A.blast;S.shots.push({k:bl?'runeB':'rune',a:tx,b:tx,r:splash,t:d.cast,d:d.cast,side});fxAt('cast',from,0,side);ev('w');  // 범위 표시: warning
      S.proj.push({t:d.cast,f:()=>{S.shots.push({k:bl?'bigboom':'magic',a:tx,b:tx,r:splash,t:bl?FX.bigboom:FX.magic,side});ev(bl?'B':'m');/* 터질 때: 기본 magic_attack, 폭렬 마법만 explosion_magic */land()}})}
-    else if(fly){const tt=Math.max(.06,Math.abs(tx-from)/fly);S.shots.push({k:d.fx,a:from,b:tx,r:splash,t:tt,d:tt,side});S.proj.push({t:tt,f:land})}
+    else if(fly){const tt=Math.max(.06,Math.abs(tx-from)/fly);S.shots.push({k:d.fx==='fire'&&air(u)?'fireS':d.fx,a:from,b:tx,r:splash,t:tt,d:tt,side});S.proj.push({t:tt,f:land})}
     else{if(d.fx)S.shots.push({k:d.fx,a:u.x,b:tx,r:splash,t:FX[d.fx],side});land()}
    }
-  }else{u.idle=(u.idle||0)+dt;if(!rooted)u.x+=dir*d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*dt}
+  }else{u.idle=(u.idle||0)+dt;if(!rooted){const sp=d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*(u.hasteT>0?2:1);
+   const hl=S.hold&&S.hold[uside],ux=uside?W-u.x:u.x;   // 컴퓨터: 병력을 모으는 중이면 집결선에서 멈추고, 넘어가 있으면 집결선으로 물러남
+   if(hl!=null&&d!==SPIRIT&&d!==SKELETON){if(ux>hl+12)u.x-=dir*sp*.9*dt;else if(ux<hl)u.x+=dir*Math.min(sp*dt,hl-ux)}
+   else u.x+=dir*sp*dt}}
  }
  S.p.forEach((p,i)=>{if(p.f!==4||p.age<2)return;p.tur=(p.tur||0)-dt;if(p.tur>0)return;  // 드워프 고유: 기지 포탑
   const bx=i?W-40:40;let t=null,bd=1e9;for(const e of S.units)if(e.side!==i&&hit(e)){const q=Math.abs(e.x-bx);if(q<bd){bd=q;t=e}}
@@ -679,7 +707,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m);if(mode==='host')for(const c of specs)if(c.open)try{c.send(m)}catch(_){}};  // 방장은 관전자에게도 같은 화면을 보냄
 function snap(){return{t:'s',o:S.over,g:S.gg,w:specs.length,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax),p.eco]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0),u.shMax?Math.round(100*u.sh/u.shMax):-1]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0),u.shMax?Math.round(100*u.sh/u.shMax):-1]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r,t.d?+t.d.toFixed(2):0]),e:S.evq.splice(0)}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -688,7 +716,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;S.gg=m.g;specN=m.w||0;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax,eco])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax,eco}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r,d])=>({a,b,k,side,t,r,d:d||0}));for(const k of m.e||[])sfxEv(k);
  if(was===null&&S.over!==null)finish();
 }
@@ -896,6 +924,8 @@ function ability(d){
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.cast)a.push(`범위 마법: 바닥에 범위 표시가 먼저 뜨고 ${d.cast}초 뒤 마법이 터집니다 (그 사이 피하면 안 맞습니다)`);
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 2마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg})를 부릅니다. 2마리가 모두 쓰러져야 7초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
+ if(d.kind==='troll')a.push('잡아먹기: 트롤마다 딱 한 번, 사거리 안에 체력이 20% 이하인 적이 있으면 잡아먹고 체력을 50 회복합니다');
+ if(d.kind==='dragon')a.push('비행: 공격하거나 공격받으면 5초 동안 하늘로 날아올라 근접 공격을 맞지 않고, 근접 유닛도 노리지 않습니다 (원거리 공격만 맞음). 내려온 뒤 5초가 지나야 다시 날 수 있습니다');
  if(d.kind==='axe')a.push('분노: 체력이 절반 아래로 떨어지면 공격 속도가 1.5배가 됩니다');
  if(d.kind==='xbow')a.push('탱커 사냥: 체력 300 이상인 큰 적에게 피해 +50%');
  if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 40으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
@@ -919,7 +949,7 @@ $('info').onclick=e=>{if(e.target.id==='info')$('info').style.display='none'};
 const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
 const TOX_R=AUG_LIST.find(a=>a[5].spread)[5].spread;
-const FX={crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
+const FX={eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
  g.fillStyle=fill;g.beginPath();g.ellipse(x,ground,Math.max(2,R),Math.max(1,R*.3),0,0,7);g.fill();
@@ -938,6 +968,14 @@ function fx(t,X,ground,s,k){
   pxRot('p_ball',lerp(p),y0-Math.sin(p*Math.PI)*60*s,0,3.4*s);
  }else if(t.k==='dart'){   // 독침
   pxRot('p_dart',lerp(p),y0,bx<ax?Math.PI:0,3*s);
+ }else if(t.k==='fireS'){  // 하늘에서 뿜는 불: 위에서 비스듬히 떨어짐
+  const x=lerp(p),yy=y0-6*s-(1-p)*70*s;for(let i=1;i<5;i++){g.globalAlpha=.55-i*.1;g.fillStyle=i%2?'#f97316':'#facc15';g.fillRect(x-(bx>ax?1:-1)*i*6*s-3*s,yy-i*7*s,7*s,7*s)}g.globalAlpha=1;
+  pxRot('p_fire',x,yy,Math.atan2(70,(bx-ax)||1)*(bx<ax?-1:1)+(bx<ax?Math.PI:0),3.8*s);
+ }else if(t.k==='eat'){  // 트롤이 잡아먹음: 큰 이빨이 위아래로 닫힘
+  const c=Math.min(1,p*2.2),R=16*s,yy=y0-12*s;g.globalAlpha=p<.75?1:(1-p)*4;
+  g.fillStyle='#7f1d1d';g.fillRect(ax-R,yy-R*1.3+c*R*.9,R*2,R*.5);g.fillRect(ax-R,yy+R*.8-c*R*.9,R*2,R*.5);
+  g.fillStyle='#fff';for(let i=0;i<5;i++){const xx=ax-R+i*R*.4+2*s;g.beginPath();g.moveTo(xx,yy-R*.8+c*R*.9);g.lineTo(xx+R*.2,yy-R*.8+c*R*.9);g.lineTo(xx+R*.1,yy-R*.4+c*R*.9);g.fill();g.beginPath();g.moveTo(xx,yy+R*.8-c*R*.9);g.lineTo(xx+R*.2,yy+R*.8-c*R*.9);g.lineTo(xx+R*.1,yy+R*.4-c*R*.9);g.fill()}
+  if(p>.45){g.font=`bold ${13*s}px system-ui`;g.lineWidth=3;g.strokeStyle='#14532d';g.strokeText('냠! +50',bx,yy-R-(p-.45)*30*s);g.fillStyle='#4ade80';g.fillText('냠! +50',bx,yy-R-(p-.45)*30*s);g.lineWidth=1}g.globalAlpha=1;
  }else if(t.k==='fire'){   // 불덩이
   const x=lerp(p);for(let i=1;i<4;i++){g.globalAlpha=.5-i*.12;g.fillStyle=i%2?'#f97316':'#facc15';g.fillRect(x-(bx>ax?1:-1)*i*7*s-3*s,y0-6*s+Math.sin(i+p*20)*2*s,6*s,6*s)}g.globalAlpha=1;
   pxRot('p_fire',x,y0-6*s,bx<ax?Math.PI:0,3.4*s);
@@ -1075,7 +1113,10 @@ cannon:["................","................","................","..............
 goblin:["................","................","....g......g....","....gg.gg.gg....",".....gggggg.....",".....gekgekg....",".....gggggg..n..","......gwwg...nn.",".....vvvvvv.nnn.","....gvvvvvvgnn..","....g.vvvv.gn...","......vvvv......",".....GG..GG.....",".....GG..GG.....","....kGG..GGk....","................"],
 dart:["................","...ttt..........","..tt............",".Tt.............",".t..............",".tt.............","..tt....ttttt...","...tt..ttTtTtt..","....tttttttttTt.",".....tTtttttTett",".....tttttttttt.",".....t.t.t.t.t..","....t.t.t.t.t.t.","................","................","................"],
 troll:["................",".....aaaaa......","....aaaaaaa.....","....aekaeka.....","....aaaaaaa.....","....aawwwaa.....","..aaaaaaaaaaa...",".aaaaaaaaaaaaa..","aaa.aaaaaaa.aaa.","aa..NNNNNNN..aa.","aa..NNNNNNN..aaN","....aaaaaaa..NNN","....aaa.aaa...N.","....aaa.aaa.....","...AAAA.AAAA....","................"],
-dragon:["................","..rr.........rr.","..rRr.......rRr.","...rRr.....rRr..","....rRrrrrrRr...",".....rrrrrrr.rr.","......rrrrrrrrry",".....rrrrrrrrrek","...rrrrrrrryrrrr",".rrrrrrrryyyrrw.","rrr.rrrryyyyrr..","r....rrrrrrrr...",".....rr...rr....",".....rr...rr....","....kRR...RRk...","................"],
+dragon:["..........................", ".................k........", "................kXk.......", ".................kXk......", "............k...krkXkkk...", ".........kkkRk..krrrrrrk..", "......kkkuuRuk..krrrrykrk.", ".....kuuuuRuoukkrrrrrrrrRk", ".....kuuuuoooukkrrRRRRRRrk", "k.....kuuooouuurrrRRRwRwrk", "Rk.....kRuRuRuRrryrrkkkkk.", "RRkkkkkrRrrrrrrryrkk......", "kRrRrRrrrrrrrrrrrrk.......", ".krrrrrrrrrrrrrrrrk.......", "..krrrrrrrdddddrrk........", "...kkkkrryyyyyyyrk........", ".......kRRyyyRRyk.........", ".......kRRkkkRRk..........", ".......kRRk.kRRk..........", "......kwRwkkwRwk..........", ".......kkk..kkk...........", ".........................."],
+dragon_up:["........kkkkRkkkk.........", "....kkkkuuuoRuuuRk........", "...kRuuuooooRuuRRXk.......", "...kRRoooooouuRukkXk......", "....kRuooooRuuRukrkXkkk...", ".....kRuooouuuRukrrrrrrk..", ".....kRuuoouRRukkrrrrykrk.", "......kRuuouRuukrrrrrrrrRk", ".......kRuRRRuukrrRRRRRRrk", "k......kRRRuuukrrrRRRwRwrk", "Rk.....kkRRuRuRrryrrkkkkk.", "RRkkkkkrRrrrrrrryrkk......", "kRrRrRrrrrrrrrrrrrk.......", ".krrrrrrrrrrrrrrrrk.......", "..krrrrrrrdddddrrk........", "...kkkkrryyyyyyyrk........", ".......kRRyyyRRyk.........", ".......kRRkkkRRk..........", ".......kRRk.kRRk..........", "......kwRwkkwRwk..........", ".......kkk..kkk...........", ".........................."],
+dragon_dn:["..........................", ".................k........", "................kXk.......", ".................kXk......", "................krkXkkk...", "................krrrrrrk..", "................krrrrykrk.", "...............krrrrrrrrRk", "...............krrRRRRRRrk", "k.........k.k.krrrRRRwRwrk", "Rk.....kkkRkRkRrryrrkkkkk.", "RRkkkkkrRrrrrrrryrkk......", "kRrRrRrrrrrrrrrrrrk.......", ".krrrrrrrrrrrrrrrrk.......", "..krrrrrrrdddddrrk........", "kkRuuuurryyyyyyyrk........", "RRuuuuoRRRyyyRRyk.........", "kuuuooRoRRuRuRRk..........", "kuuuuRooRRuRuRRk..........", ".kuuuRuwRwuRwRwk..........", ".kuuRuuuuuuRkkk...........", "..kRuuuuuuuRk............."],
+dragon_fire:["........kkkkRkkkk.........", "....kkkkuuuoRuuuRk........", "...kRuuuooooRuuRRXk.......", "...kRRoooooouuRukkXk......", "....kRuooooRuuRukrkXkkk...", ".....kRuooouuuRukrrrrrrk..", ".....kRuuoouRRukkrrrrykrk.", "......kRuuouRuukrrrrrrrrRk", ".......kRuRRRuukrrrrrrrrrk", "k......kRRRuuukrrrrkwkwkkf", "Rk.....kkRRuRuRrryrRRRRRfo", "RRkkkkkrRrrrrrrryrkkkkkkkk", "kRrRrRrrrrrrrrrrrrk.......", ".krrrrrrrrrrrrrrrrk.......", "..krrrrrrrdddddrrk........", "...kkkkrryyyyyyyrk........", ".......kRRyyyRRyk.........", ".......kRRkkkRRk..........", ".......kRRk.kRRk..........", "......kwRwkkwRwk..........", ".......kkk..kkk...........", ".........................."],
 battlebot:["................",".......y........",".......A........",".....aaaaaa.....",".....acaaca.....",".....aaaaaa.....",".....AhhhhA.....","...AAaaaaaaAA...","..AaAaabbaaAaA..","..AaAaabbaaAaA..","..mm.aaaaaa.mm..",".....aaaaaa.....",".....AA..AA.....",".....AA..AA.....","....hhh..hhh....","................"],
 drone:["................","................","..AAAA....AAAA..","....A......A....","....A......A....","...aaaaaaaaaa...","..aamccccccmaa..",".aaaaacccaaaaaa.","AAAAAAAAAAAAAAAA",".aaaaaaaaaaaaaa.","...aaaacaaaaa...",".....hhhhhh.....","......hcch......",".......cc.......","................","................"],
 heavy:["................",".....AAAAAA.....","....AaaaaaaA....","....AaccccaA....","....AaaaaaaA....","..AAAAAAAAAAAA..",".AaaaaaaaaaaaaA.","AamaAaabbaaAamaA","AaaaAaabbaaAaaaA","AaaaAaaaaaaAaaaA",".hh.AaaaaaaA.hh.","....AAA..AAA....","....aaa..aaa....","....aaa..aaa....","...hhhh..hhhh...","................"],
@@ -1143,7 +1184,7 @@ function draw(){
   g.fillStyle=col(i);g.fillRect(x-25*k,ground+6,50*k*Math.max(0,p.base/1000),6);
  });
  for(const u of [...S.units].sort((m,n)=>m.lane-n.lane)){
-  const ag=augOf(u),z=u.d.size*s*(ag&&ag.big||u.big||1),x=X(mode==='guest'?gx(u,now):u.x),y=ground+u.lane*6*s,face=u.side===me?1:-1;
+  const ag=augOf(u),z=u.d.size*s*(ag&&ag.big||u.big||1),x=X(mode==='guest'?gx(u,now):u.x),yg=ground+u.lane*6*s,fl=(u.fly??u.flyT>0)?z*1.5+Math.sin(now/170+u.id)*3*s:0,y=yg-fl,face=u.side===me?1:-1;
   if(ag&&ag.glow){g.globalAlpha=.4+.15*Math.sin(now/250+u.id);g.fillStyle=ag.glow;g.beginPath();g.ellipse(x,y,z*.75,z*.26,0,0,7);g.fill();g.globalAlpha=1}
   if(u.tox??(u.poison>0&&u.pspread)){  // 맹독: 중독된 유닛 주변의 독 구름
    const R=TOX_R*k,pl=.5+.5*Math.sin(now/180+u.id);
@@ -1151,7 +1192,7 @@ function draw(){
    g.globalAlpha=.8;g.strokeStyle='#4d7c0f';g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();g.ellipse(x,y,R,R*.32,0,0,7);g.stroke();g.setLineDash([]);
    g.fillStyle='#65a30d';for(let i=0;i<6;i++){const q=((now/900+i/6+u.id*.37)%1);g.globalAlpha=.85*(1-q);g.beginPath();g.arc(x+Math.sin(i*2.3+u.id)*R*.8,y-q*z*1.3,(3+3*(1-q))*s,0,7);g.fill()}
    g.globalAlpha=1;g.lineWidth=1}
-  g.fillStyle=col(u.side);g.globalAlpha=.25;g.beginPath();g.ellipse(x,y,z*.55,z*.18,0,0,7);g.fill();g.globalAlpha=1;
+  g.fillStyle=col(u.side);g.globalAlpha=fl?.18:.25;g.beginPath();g.ellipse(x,yg,z*.55,z*.18,0,0,7);g.fill();g.globalAlpha=1;
   if(u.under){  // 광부: 땅속을 파고 가는 흙더미
    const bob=Math.sin(now/90+u.id)*1.5*s;g.fillStyle='#6b4423';g.beginPath();g.ellipse(x,y,z*.55,z*.22+bob*.3,0,Math.PI,0);g.fill();
    g.fillStyle='#8b5a2b';for(let i=0;i<4;i++){const q=((now/260+i/4+u.id*.3)%1);g.fillRect(x+(i-1.5)*z*.25-2*s,y-z*.2-q*10*s,4*s,4*s)}
@@ -1166,9 +1207,12 @@ function draw(){
     g.beginPath();g.moveTo(ax2,ay-6*s);g.lineTo(ax2-5*s,ay+1*s);g.lineTo(ax2+5*s,ay+1*s);g.closePath();g.stroke();g.fill();g.fillRect(ax2-2*s,ay,4*s,5*s);g.lineWidth=1}g.globalAlpha=1}
   if(u.d===SPIRIT){g.globalAlpha=.35+.15*Math.sin(now/200+u.id);g.fillStyle='#5eead4';g.beginPath();g.ellipse(x,y-z*.6,z*.55,z*.55,0,0,7);g.fill();g.globalAlpha=1}
   {const fly=u.d.name==='드론'?z*.45+Math.sin(now/300+u.id)*2*s:u.d===SPIRIT?z*.25+Math.sin(now/250+u.id)*2*s:0;  // 드론·정령은 떠 있음
-   const pose=u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
+   const pose=u.d.kind==='dragon'?((u.atk??u.atkT>0)?'dragon_fire':fl?(Math.floor(now/120+u.id)%2?'dragon_up':'dragon_dn'):'dragon'):u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
+   if(u.hst??u.hasteT>0){g.globalAlpha=.55;g.fillStyle='#fff';for(let i=0;i<3;i++){const q=((now/260+i/3+u.id*.2)%1);g.fillRect(x-face*(z*.55+q*z*.5)-4*s,y-z*(.25+i*.25),8*s*(1-q)+2*s,2*s)}g.globalAlpha=1}  // 드워프 가속: 바람 줄
+   if(u.eat??u.eatT>0){g.save();g.translate(x,y);g.scale(1.12,.92);g.translate(-x,-y)}
    if((u.dig??u.digT>0)){g.fillStyle='#6b4423';g.beginPath();g.ellipse(x,y,z*.6,z*.2,0,Math.PI,0);g.fill()}  // 광부가 땅을 파는 중
-   if(!pxDraw(pose,x,y-fly-((u.dig??u.digT>0)?-z*.25*Math.abs(Math.sin(now/80)):0),z*1.15,face<0)){g.font=`${z}px system-ui`;g.fillStyle='#111';g.fillText(u.d.icon,x,y)}}
+   if(!pxDraw(pose,x,y-fly-((u.dig??u.digT>0)?-z*.25*Math.abs(Math.sin(now/80)):0),z*1.15,face<0)){g.font=`${z}px system-ui`;g.fillStyle='#111';g.fillText(u.d.icon,x,y)}
+   if(u.eat??u.eatT>0)g.restore()}
   if(u.rt??u.rootT>0){  // 덩굴에 묶임
    g.strokeStyle='#15803d';g.lineWidth=2.5*s;for(let i=0;i<3;i++){const xx=x+(i-1)*z*.3;g.beginPath();g.moveTo(xx,y+1);g.quadraticCurveTo(xx+z*.3,y-z*.25,xx-z*.1,y-z*.45-i*2*s);g.stroke()}
    g.fillStyle='#4ade80';for(let i=0;i<4;i++)g.fillRect(x+(i-1.5)*z*.28-2*s,y-z*.2-(i%2)*z*.15,4*s,3*s);g.lineWidth=1}
