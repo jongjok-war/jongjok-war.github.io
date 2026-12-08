@@ -149,7 +149,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.33';
+const VERSION='0.34';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -177,7 +177,7 @@ const AUG_LIST=[
  [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 3배가 됩니다 (기본 2배)',{chargeMul:3}],
  [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
  [0,3,'대구경 포탄','💥','폭발 범위가 50% 넓어집니다',{splashMul:1.5,ring:'#f59e0b'}],
- [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다가 생깁니다 (초당 12 피해)',{zone:{dps:12,dur:3}}],
+ [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 불바다가 생깁니다 (초당 10 피해)',{zone:{dps:10,dur:3}}],
  [1,0,'약탈자','💰','공격할 때마다 2골드를 더 얻습니다',{hitGold:2}],
  [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다',{twin:1}],
  [1,1,'맹독','🧪','중독 피해가 2배가 되고, 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받습니다',{poisonMul:2,spread:35,popHit:1}],
