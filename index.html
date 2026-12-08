@@ -57,7 +57,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 </head>
 <body>
 <style>
-#pick{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;z-index:2;overflow:auto}
+#pick{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:12px;z-index:2;overflow:auto}
 #pick .row{display:flex;gap:10px;justify-content:center;align-items:center;width:100%}
 #pick .nav{flex:none;width:46px;height:46px;border-radius:50%;font-size:20px;padding:0}
 #pick .card{display:none;flex-direction:column;gap:6px;width:min(340px,100%)}
@@ -68,6 +68,12 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 #dots{display:flex;gap:6px;justify-content:center}
 #dots i{width:8px;height:8px;border-radius:50%;background:#d1d5db}
 #dots i.on{background:#111}
+#pick>:first-child{margin-top:auto}#pick>:last-child{margin-bottom:auto}
+@media (max-height:430px){#pick{gap:6px;padding:8px}#pick .row button[data-f]{font-size:12.5px;line-height:1.45;padding:9px 12px}#pick .row button[data-f] .big{font-size:17px;margin-bottom:2px}#pick .more{padding:4px}#pick .nav{width:40px;height:40px}}
+#roomRow{display:flex;gap:8px;justify-content:center;align-items:center}
+#roomRow button{flex:none;padding:9px 16px;background:#111;color:#fff}
+#room{width:10em;text-align:center}
+#roomHelp{font-size:11px;color:#777;text-align:center;margin-top:-4px}
 #modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 #modes button{flex:none;padding:9px 14px}
 #code{width:5.5em;text-transform:uppercase;text-align:center;letter-spacing:2px}
@@ -91,6 +97,8 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i></div>
+<div id="roomRow"><input id="room" maxlength="20" placeholder="우리 방 이름" autocomplete="off" aria-label="우리 방 이름"><button id="roomBtn">🏠 우리 방</button></div>
+<div id="roomHelp">친구와 똑같은 방 이름을 정해두고 둘 다 '우리 방'을 누르면 바로 연결돼 (이름은 이 기기에 저장돼)</div>
 <div id="modes">
 <button id="host">방 만들기</button>
 <input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">참가</button>
@@ -120,7 +128,7 @@ select,input{font:600 14px system-ui,sans-serif;border:1.5px solid #111;border-r
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.18';
+const VERSION='0.19';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -332,7 +340,7 @@ function load(m){
 }
 function status(t){$('status').textContent=t}
 function lockLobby(on){
- for(const id of ['host','join','ai','code'])$(id).disabled=on;
+ for(const id of ['host','join','ai','code','room','roomBtn'])$(id).disabled=on;
  for(const id of ['prevF','nextF'])$(id).disabled=on;
  $('cancel').style.display=on?'':'none';
 }
@@ -342,6 +350,7 @@ function onData(m){
   if(m.v!==VERSION){send({t:'bad',v:VERSION});status(`친구 게임 버전(${m.v})이 내 버전(${VERSION})과 달라. 둘 다 새로고침해줘`);return}
   start(mine,m.f,0);send({t:'start',f:[mine,m.f]});
  }
+ else if(m.t==='full'){conn=null;try{peer.destroy()}catch(_){}peer=null;mode=null;lockLobby(false);status('그 방에서는 이미 다른 사람들이 게임 중이야. 다른 이름으로 해줘')}
  else if(m.t==='bad')status(`버전이 달라 (내 버전 ${VERSION}, 방 버전 ${m.v}). 둘 다 새로고침해줘`);
  else if(m.t==='start')start(m.f[0],m.f[1],1);
  else if(m.t==='s'&&mode==='guest')load(m);
@@ -366,13 +375,44 @@ function peerErr(e){
  status(why||'연결 오류: '+e.type);
  if(!running){try{peer.destroy()}catch(_){}peer=null;mode=null;lockLobby(false)}
 }
+function onConn(c){  // 방장: 이미 상대가 있으면 '방이 찼어'를 알리고 끊음
+ if(conn){c.on('open',()=>{try{c.send({t:'full'})}catch(_){}setTimeout(()=>c.close(),500)});return}
+ bind(c);
+}
+// ---- 우리 방: 같은 이름이면 먼저 누른 쪽이 방장, 나중에 누른 쪽이 손님 ----
+let roomName='';
+const roomId=n=>{n=n.trim().toLowerCase();let a=0x811c9dc5,b=0x9e3779b9;for(const ch of n){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0}return 'fwarr-'+a.toString(36)+b.toString(36)};
+function room(){
+ const n=$('room').value.trim();
+ if(!n){status('우리 방 이름을 정해줘. 친구도 똑같은 이름을 써야 해');return}
+ try{localStorage.setItem('fwarRoom',n)}catch(_){}
+ if(!hasPeer())return;roomName=n;lockLobby(true);roomHost(0);
+}
+function roomHost(tries){
+ mode='host';status(`우리 방 '${roomName}' 여는 중...`);
+ peer=new Peer(roomId(roomName));
+ peer.on('open',()=>status(`우리 방 '${roomName}'에서 친구를 기다리는 중 · 친구도 '우리 방'을 누르면 시작돼`));
+ peer.on('connection',onConn);
+ peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){peer.destroy();roomGuest(tries);return}peerErr(e)});
+}
+function roomGuest(tries){
+ mode='guest';status(`우리 방 '${roomName}'에 들어가는 중...`);
+ peer=new Peer();
+ peer.on('open',()=>{
+  const c=peer.connect(roomId(roomName),{reliable:true});bind(c);
+  c.on('open',()=>{status('연결됐어! 시작을 기다리는 중');c.send({t:'hello',v:VERSION,f:mine})});
+  setTimeout(()=>{if(mode==='guest'&&!running&&!(conn&&conn.open))status('연결이 오래 걸려. 한쪽이 와이파이↔데이터를 바꿔서 다시 해봐')},15000);
+ });
+ // 방장이 막 나간 경우: 잠깐 뒤에 내가 방장으로 다시 시도
+ peer.on('error',e=>{if(e.type==='peer-unavailable'&&tries<4){conn=null;peer.destroy();setTimeout(()=>roomHost(tries+1),700);return}peerErr(e)});
+}
 function hasPeer(){if(typeof Peer==='undefined'){status('온라인 연결 도구를 불러오지 못했어. 이 페이지에선 컴퓨터와 연습만 할 수 있어');return false}return true}
 function host(){
  if(!hasPeer())return;mode='host';lockLobby(true);status('방을 만드는 중...');
  const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
  peer=new Peer('fwar-'+code);
  peer.on('open',()=>status(`방 코드: ${code}  ·  친구에게 알려주고 기다려줘`));
- peer.on('connection',c=>{if(conn){c.close();return}bind(c)});
+ peer.on('connection',onConn);
  peer.on('error',peerErr);
 }
 function join(){
@@ -387,7 +427,9 @@ function join(){
  });
  peer.on('error',peerErr);
 }
-$('host').onclick=host;$('join').onclick=join;
+$('host').onclick=host;$('join').onclick=join;$('roomBtn').onclick=room;
+$('room').onkeydown=e=>{if(e.key==='Enter')room()};
+try{$('room').value=localStorage.getItem('fwarRoom')||''}catch(_){}
 $('code').onkeydown=e=>{if(e.key==='Enter')join()};
 $('ai').onclick=()=>{
  const v=$('foeSel').value,others=[0,1,2].filter(i=>i!==mine);
