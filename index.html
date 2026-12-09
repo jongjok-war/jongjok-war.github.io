@@ -307,7 +307,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.73';
+const VERSION='0.74';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -335,7 +335,7 @@ const F=[
   U('삼지창병','🔱',1,65,135,19,24,26,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,140,24,1.4,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,140,170,30,24,22,1.2,26,{kind:'diver'}),
-  U('크라켄','🐙',3,200,330,22,60,12,1.6,58,{kind:'kraken'})]},
+  U('크라켄','🐙',3,200,330,22,80,12,1.6,58,{kind:'kraken'})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
@@ -829,10 +829,11 @@ function step(dt){
   // 장궁수: 적이 바짝 다가오면 다음 화살을 기다리는 동안 뒤로 물러남
   if(d.kind==='longbow'&&!rooted&&u.stepT<=0&&target&&!target.d.wall&&best<45){const lim=uside?W-70:70;
    if((u.x-lim)*dir>10){u.stepT=A&&A.stepCd||5;u.back=100;S.shots.push({k:'dash',a:u.x,b:Math.max(70,Math.min(W-70,u.x-dir*100)),r:0,t:FX.dash,side:uside});ev('d');continue}}
-  if(d.kind==='kraken'&&!(u.grabT>0)){  // 크라켄 공포: 8초마다 사거리 안의 모든 적에게 공포 3초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
-   const fr=A&&A.fear,l=S.units.filter(e=>e.side!==uside&&hit(e)&&!bld(e)&&!e.d.wall&&!imm(e)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=range);
+  if(d.kind==='kraken'&&!(u.grabT>0)){  // 크라켄 공포: 기본 사거리의 1.5배 안의 가장 가까운 적을 중심으로 반경 50 안의 적에게 공포 3초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
+   const fr=A&&A.fear,ok=e=>e.side!==uside&&hit(e)&&!bld(e)&&!e.d.wall&&!imm(e),c=S.units.filter(e=>ok(e)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=range*1.5).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
+   const l=c?S.units.filter(e=>ok(e)&&Math.abs(e.x-c.x)<=50):[];
    if(l.length){const fd=fr?fr.dur:3;u.grabT=fd+(fr?fr.cd:8);/* 재사용 대기는 공포가 끝난 뒤부터 */u.gAnT=.9;for(const e of l){e.fearT=Math.max(e.fearT||0,fd);e.fdT=0}
-    S.shots.push({k:'fear',a:u.x,b:u.x+dir*(range+d.size/2),r:0,t:FX.fear,d:FX.fear,side:uside});ev('h')}}
+    S.shots.push({k:'fear',a:c.x,b:c.x+dir*50,r:0,t:FX.fear,d:FX.fear,side:uside});ev('h')}}
   if(Math.min(best,baseGap)<=range){
    if(hitBase&&S.lane&&S.def===u.side){const rf=Math.round(u.d.cost*REFUND);if(rf){S.p[u.side].gold+=rf;fxAt('gold',u.x,rf,u.side)}u.hp=0;u.gone=1;continue}  // 1대1대1 수비 유닛: 적 기지에 닿으면 비용 일부를 돌려받고 사라짐
    const hm=d.kind==='harpoon'&&Math.min(best,baseGap)<=26;  // 작살병: 붙어 있으면 작살로 찌르기 (공격 간격 0.7배, 피해 1.5배), 떨어져 있으면 작살 던지기
@@ -1177,7 +1178,7 @@ function ability(d){
  if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 70% 피해를 줍니다');
  if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 간격도 0.7배로 빨라집니다<br>끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
  if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 뒤 다시 잠수합니다. 단, 주변에 적 원거리 유닛이 남아 있으면 잠수하지 않고 물 밖에서 그 유닛을 계속 공격합니다<br>기습: 튀어나온 뒤 첫 공격은 크리티컬 (1.5배 피해)');
- if(d.kind==='kraken')a.push('촉수 공격: 사거리(60) 안의 가까운 적 3명을 동시에 때립니다 (하늘 유닛도 닿음)<br>공포 (공포가 끝나고 8초 뒤 다시 사용): 사거리 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕합니다 (건물은 걸리지 않음)');
+ if(d.kind==='kraken')a.push('촉수 공격: 사거리(80) 안의 가까운 적 3명을 동시에 때립니다 (하늘 유닛도 닿음)<br>공포 (공포가 끝나고 8초 뒤 다시 사용): 기본 사거리의 1.5배(120) 안에서 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕합니다 (건물은 걸리지 않음)');
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
