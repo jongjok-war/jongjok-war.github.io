@@ -154,7 +154,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·아군 회복 + 곧바로 밀물)<br>고유: 밀물 부르기 (켜고 끄는 25초 게이지)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 25초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -307,7 +307,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.72';
+const VERSION='0.73';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -331,7 +331,7 @@ const F=[
   U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
- {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:45,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 회복하고(1시대 20%, 2시대 30%, 3시대 40%) 맞은 적은 뒤로 밀려납니다 (피해는 없음). 곧바로 밀물이 10초 동안 일어나고, 그동안 원래 조류(밀물·썰물) 진행은 멈춥니다',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 10% 회복. 밀물 게이지는 최대 25초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 20초 동안 밀물을 부를 수 없습니다(썰물 고정)',units:[
+ {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 10% 회복. 밀물 게이지는 최대 25초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 20초 동안 밀물을 부를 수 없습니다(썰물 고정)',units:[
   U('삼지창병','🔱',1,65,135,19,24,26,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,140,24,1.4,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,140,170,30,24,22,1.2,26,{kind:'diver'}),
@@ -380,7 +380,7 @@ const AUG_LIST=[
  [3,1,'정령 둘','🧚','정령을 2마리씩 소환합니다',{spiritN:2}],
  [3,1,'거대 정령','🌳','훨씬 강한 거대 정령을 소환합니다 (체력 3배, 공격력 2배, 크기 1.4배)',{bigSpirit:1}],
  [3,3,'두터운 축복','🛡️','장로가 주는 보호막 한 겹이 50% 두꺼워집니다',{elderMul:1.5}],
- [3,3,'빠른 축복','✨','보호막이 끝난 뒤 다시 주기까지의 대기 시간이 4초로 줄어듭니다 (기본 8초)',{elderCd:4}],
+ [3,3,'빠른 축복','✨','보호막이 끝난 뒤 다시 주기까지의 대기 시간이 6초로 줄어듭니다 (기본 8초)',{elderCd:6}],
  [4,0,'삼중 찌르기','🔱','삼지창이 뒤의 적 2명까지 꿰뚫습니다 (기본 1명)',{triple:1}],
  [4,0,'물살 흡수','💧','밀물(해일 포함) 동안 삼지창으로 준 피해의 50%만큼 체력을 회복합니다. 꿰뚫은 적에게 준 피해도 포함됩니다',{tideLeech:.5}],
  [4,1,'약점 포착','🎯','작살로 끌어온 적이 3초 동안 받는 피해가 20% 늘어납니다',{pullMark:{dur:3,mul:1.2}}],
@@ -388,7 +388,7 @@ const AUG_LIST=[
  [4,2,'심연의 기습','🌑','물 위로 튀어나온 뒤 첫 공격이 2배 피해를 줍니다 (기본 1.5배 크리티컬)',{ambush:2}],
  [4,2,'재빠른 잠수','💨','다시 물속으로 들어가는 시간이 절반이 됩니다 (1.5초 → 0.75초)',{digT:.75}],
  [4,3,'거대 촉수','🐙','촉수 공격이 가까운 적 5명까지 닿습니다 (기본 3명)',{tent:5}],
- [4,3,'깊은 공포','👁️','공포가 4.5초 동안 이어지고, 6초마다 씁니다 (기본 3초, 8초마다)',{fear:{dur:4.5,cd:6}}],
+ [4,3,'깊은 공포','👁️','공포가 4.5초 동안 이어지고, 공포가 끝난 뒤 6초 만에 다시 씁니다 (기본 3초, 8초)',{fear:{dur:4.5,cd:6}}],
  [5,0,'휠윈드','🌀','전투 중 2초마다 도끼를 휘두르며 회전해 주변(반경 45)의 적에게 공격력만큼 피해를 줍니다 (주 목표 외에는 50%)',{whirl:{cd:2,r:45}}],
  [5,0,'광전사','😤','체력이 절반 아래일 때 준 피해의 15%만큼 체력을 회복합니다',{leech:.15}],
  [5,1,'철갑 볼트','🔩','큰 적(체력 300 이상)에게 주는 추가 피해가 +100%가 됩니다 (기본 +50%)',{bigMul:2}],
@@ -498,11 +498,11 @@ function command(side,cmd){
   else if(p.f===1)p.rage=7;
   else if(p.f===2)p.shield=3;
   else if(p.f===3){for(const e of S.units)if(e.side!==side&&hit(e)&&!imm(e)){e.rootT=3;fxAt('vine',e.x,0,side)}}  // 엘프: 덩굴 속박
-  else if(p.f===4){p.sg=SURGE;const hl=[.2,.3,.4][p.age-1]||.4,dir=side?-1:1,a0=side?W-60:60;  // 해일: 피해 없음. 파도가 지나가는 순서대로 적은 밀어내고 아군은 체력 회복(1시대 20% → 3시대 40%)
+  else if(p.f===4){const hl=.5,dir=side?-1:1,a0=side?W-60:60;  // 해일: 피해 없음. 파도가 지나가는 순서대로 적은 밀어내고 5초 동안 50% 느리게, 아군은 체력 50% 회복
    S.shots.push({k:'wave',a:a0,b:side?60:W-60,r:0,t:1.1,d:1.1,side});ev('x');
    for(const e of S.units){if(!hit(e)||e.d.wall||e.d===SKELETON)continue;const dl=Math.max(0,Math.min(1.1,(e.x-a0)*dir/(W-120)*1.1));
     if(e.side===side)S.proj.push({t:dl,f:()=>{if(e.hp>0){e.hp=Math.min(e.max,e.hp+e.max*hl);fxAt('heal',e.x,0,side)}}});
-    else if(!bld(e)&&!air(e)&&!e.under)S.proj.push({t:dl,f:()=>{if(e.hp>0&&!e.under){e.x=Math.min(W-70,Math.max(70,e.x+dir*55));fxAt('splash',e.x,14,side)}}})}}
+    else if(!bld(e)&&!air(e)&&!e.under)S.proj.push({t:dl,f:()=>{if(e.hp>0&&!e.under){e.x=Math.min(W-70,Math.max(70,e.x+dir*85));e.slowM=e.slowT>0?Math.min(e.slowM||1,.5):.5;e.slowT=Math.max(e.slowT||0,5);fxAt('splash',e.x,14,side)}}})}}
   else{  // 드워프: 바위 방벽을 내 맨 앞 유닛 앞에 세움
    const dir=side?-1:1,mineU=S.units.filter(u=>u.side===side&&hit(u)&&!u.d.wall);
    let x=mineU.length?Math.max(...mineU.map(u=>u.x*dir))*dir+dir*34:(side?W-190:190);
@@ -596,7 +596,7 @@ function think(side){
   else if(f===1){if(engaged>=4||(own.length>=5&&omax>W*0.55)||(foeNear.length>=3&&engaged>=2))command(side,'skill')}
   else if(f===2){if(engaged>=3&&val(foe.filter(u=>own.some(e=>Math.abs(e.x-u.x)<e.d.range+50)))>=250)command(side,'skill')}
   else if(f===3){if(foe.filter(u=>!u.under&&own.some(e=>Math.abs(e.x-u.x)<e.d.range+60)).length>=3||foeNear.length>=3)command(side,'skill')}  // 엘프: 적이 몰려오면 묶기
-  else if(f===4){if(engaged>=3&&!tideHi(p)&&(p.tc??TMAX)<8||foe.filter(u=>!u.under).length>=6)command(side,'skill')}  // 어인족: 싸움이 붙었는데 썰물이면 해일로 밀물을 당겨 옴
+  else if(f===4){if(engaged>=3&&own.some(u=>u.hp<u.max*.55)||foe.filter(u=>!u.under).length>=6)command(side,'skill')}  // 어인족: 싸움이 붙어 아군이 다쳤거나 적이 몰려오면 해일
   if(f===4){const tc=p.tc??TMAX;if(!p.on&&!(p.lk>0)&&engaged>=2&&tc>=6)command(side,'tide');else if(p.on&&(engaged===0||tc<1.5))command(side,'tide')}  // 어인족 밀물: 싸울 때만 켜고, 게이지가 바닥나기 전에 끔
   else if(foeNear.filter(u=>!u.under).length>=2||(engaged>=3&&foe.length>=4))command(side,'skill');  // 드워프: 적이 다가오면 벽
  }
@@ -831,7 +831,7 @@ function step(dt){
    if((u.x-lim)*dir>10){u.stepT=A&&A.stepCd||5;u.back=100;S.shots.push({k:'dash',a:u.x,b:Math.max(70,Math.min(W-70,u.x-dir*100)),r:0,t:FX.dash,side:uside});ev('d');continue}}
   if(d.kind==='kraken'&&!(u.grabT>0)){  // 크라켄 공포: 8초마다 사거리 안의 모든 적에게 공포 3초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
    const fr=A&&A.fear,l=S.units.filter(e=>e.side!==uside&&hit(e)&&!bld(e)&&!e.d.wall&&!imm(e)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=range);
-   if(l.length){const fd=fr?fr.dur:3;u.grabT=fr?fr.cd:8;u.gAnT=.9;for(const e of l){e.fearT=Math.max(e.fearT||0,fd);e.fdT=0}
+   if(l.length){const fd=fr?fr.dur:3;u.grabT=fd+(fr?fr.cd:8);/* 재사용 대기는 공포가 끝난 뒤부터 */u.gAnT=.9;for(const e of l){e.fearT=Math.max(e.fearT||0,fd);e.fdT=0}
     S.shots.push({k:'fear',a:u.x,b:u.x+dir*(range+d.size/2),r:0,t:FX.fear,d:FX.fear,side:uside});ev('h')}}
   if(Math.min(best,baseGap)<=range){
    if(hitBase&&S.lane&&S.def===u.side){const rf=Math.round(u.d.cost*REFUND);if(rf){S.p[u.side].gold+=rf;fxAt('gold',u.x,rf,u.side)}u.hp=0;u.gone=1;continue}  // 1대1대1 수비 유닛: 적 기지에 닿으면 비용 일부를 돌려받고 사라짐
@@ -1177,7 +1177,7 @@ function ability(d){
  if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 70% 피해를 줍니다');
  if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 간격도 0.7배로 빨라집니다<br>끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
  if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 뒤 다시 잠수합니다. 단, 주변에 적 원거리 유닛이 남아 있으면 잠수하지 않고 물 밖에서 그 유닛을 계속 공격합니다<br>기습: 튀어나온 뒤 첫 공격은 크리티컬 (1.5배 피해)');
- if(d.kind==='kraken')a.push('촉수 공격: 사거리(60) 안의 가까운 적 3명을 동시에 때립니다 (하늘 유닛도 닿음)<br>공포 (8초마다): 사거리 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕합니다 (건물은 걸리지 않음)');
+ if(d.kind==='kraken')a.push('촉수 공격: 사거리(60) 안의 가까운 적 3명을 동시에 때립니다 (하늘 유닛도 닿음)<br>공포 (공포가 끝나고 8초 뒤 다시 사용): 사거리 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕합니다 (건물은 걸리지 않음)');
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
