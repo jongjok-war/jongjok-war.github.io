@@ -131,8 +131,8 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #info .tut h3{margin:0 0 6px;font-size:17px;color:#facc15;display:flex;align-items:center;gap:6px}#info .tut h3 small{margin-left:auto;font-size:11px;color:#94a3b8;font-weight:400}
 #info .tut ul{margin:4px 0;padding-left:18px}#info .tut li{margin:4px 0}#info .tut b{color:#fde68a}
 #info .tut .pics{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}#info .tut .pics span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#cbd5e1;background:#1e1b3a;border:1px solid #334155;border-radius:4px;padding:4px 6px}#info .tut .pics img{width:34px;height:34px;image-rendering:pixelated}
-#info .tut .nav{display:flex;align-items:center;gap:8px;margin-top:6px}
-#info .tut .nav button{flex:none;white-space:nowrap;padding:6px 14px;background:#1e1b3a;color:#fff;border:2px solid #facc15;border-radius:4px;font-weight:800;font-size:13px}#info .tut .nav button:disabled{opacity:.35;border-color:#475569}
+#info .tut .tnav{display:flex;align-items:center;gap:8px;margin-top:6px}
+#info .tut .tnav button{flex:none;white-space:nowrap;padding:6px 14px;background:#1e1b3a;color:#fff;border:2px solid #facc15;border-radius:4px;font-weight:800;font-size:13px}#info .tut .tnav button:disabled{opacity:.35;border-color:#475569}
 #info .tut .dots{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}#info .tut .dots i{display:block;flex:none;width:9px;height:9px;border-radius:50%;background:#475569;cursor:pointer}#info .tut .dots i.on{background:#facc15}
 #infoClose{flex:none;width:100%;margin-top:6px;padding:7px;background:#facc15;color:#111;font-weight:900;border:none;border-radius:4px;box-shadow:3px 3px 0 #000}
 </style>
@@ -1196,7 +1196,7 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
   body=`<div class="iu"><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>
 <div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;
  }else{const T=TUT(),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
-  body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="nav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
+  body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
  $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
 <div class="isk" style="${t===4?'display:none':''}"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div><div class="itabs">${tabs}</div>${body}`;
  $('infoBody').querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>{if(+b.dataset.t===4&&t!==4)tutP=0;showInfo(i,+b.dataset.t)});
