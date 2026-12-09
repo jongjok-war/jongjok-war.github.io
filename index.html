@@ -154,7 +154,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 25초 게이지)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 20초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -307,7 +307,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.75';
+const VERSION='0.76';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -331,7 +331,7 @@ const F=[
   U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
- {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 10% 회복. 밀물 게이지는 최대 25초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 20초 동안 밀물을 부를 수 없습니다(썰물 고정)',units:[
+ {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 10% 회복. 밀물 게이지는 최대 20초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 20초 동안 밀물을 부를 수 없고(썰물 고정), 고정이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
   U('삼지창병','🔱',1,65,135,19,24,26,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,140,24,1.4,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,140,170,30,24,22,1.2,26,{kind:'diver'}),
@@ -384,7 +384,7 @@ const AUG_LIST=[
  [4,0,'삼중 찌르기','🔱','삼지창이 뒤의 적 2명까지 꿰뚫습니다 (기본 1명)',{triple:1}],
  [4,0,'물살 흡수','💧','밀물(해일 포함) 동안 삼지창으로 준 피해의 50%만큼 체력을 회복합니다. 꿰뚫은 적에게 준 피해도 포함됩니다',{tideLeech:.5}],
  [4,1,'약점 포착','🎯','작살로 끌어온 적이 3초 동안 받는 피해가 20% 늘어납니다',{pullMark:{dur:3,mul:1.2}}],
- [4,1,'긴 밧줄','🪢','작살 던지기(끌어당기기) 사거리가 1.5배(140 → 210), 적을 끌어오는 거리가 1.5배(60 → 90)가 됩니다',{rangeAdd:70,pullMul:1.5}],
+ [4,1,'긴 밧줄','🪢','작살 던지기(끌어당기기) 사거리가 50 늘고(140 → 190), 적을 끌어오는 거리가 1.5배(60 → 90)가 됩니다',{rangeAdd:50,pullMul:1.5}],
  [4,2,'심연의 기습','🌑','물 위로 튀어나온 뒤 첫 공격이 2배 피해를 줍니다 (기본 1.5배 크리티컬)',{ambush:2}],
  [4,2,'재빠른 잠수','💨','다시 물속으로 들어가는 시간이 절반이 됩니다 (1.5초 → 0.75초)',{digT:.75}],
  [4,3,'거대 촉수','🐙','촉수 공격이 가까운 적 5명까지 닿습니다 (기본 3명)',{tent:5}],
@@ -411,11 +411,11 @@ const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 // 어인족 조류: 평소에는 썰물. '밀물 부르기' 버튼으로 밀물을 켜고 끔
 // p.tc: 밀물 게이지(초, 최대 TMAX). 밀물 동안 1초에 1씩 줄고, 꺼 두면 1초에 1씩 다시 참. 게이지를 다 쓰면 TLOCK초 동안 썰물 고정(p.lk)
 // p.on: 밀물을 켰는지, p.sg: 해일로 일어난 밀물 남은 시간 (그동안 게이지는 줄지 않음)
-const TMAX=25,TLOCK=20,SURGE=10,tideHi=p=>p.sg>0||!!p.on;
+const TMAX=20,TLOCK=20,SURGE=10,tideHi=p=>p.sg>0||!!p.on;
 const tideStep=(p,dt)=>{if(p.f!==4)return;if(p.tc===undefined)p.tc=TMAX;
  if(p.sg>0){p.sg=Math.max(0,p.sg-dt);return}
  if(p.on){p.tc-=dt;if(p.tc<=0){p.tc=0;p.on=0;p.lk=TLOCK}}
- else if(p.lk>0)p.lk=Math.max(0,p.lk-dt);
+ else if(p.lk>0){p.lk=Math.max(0,p.lk-dt);if(p.lk<=0)p.tc=TMAX}  // 썰물 고정이 풀리면 게이지가 가득 찬 채로 돌아옴
  else p.tc=Math.min(TMAX,p.tc+dt)};
 const tideTxt=p=>p.f!==4?'':p.sg>0?` · 🌊 해일 ${Math.ceil(p.sg)}`:p.on?` · 🌊 밀물 ${Math.ceil(p.tc)}`:p.lk>0?` · 🔒 썰물 ${Math.ceil(p.lk)}`:' · 🏖 썰물';
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
