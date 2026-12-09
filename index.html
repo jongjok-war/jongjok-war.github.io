@@ -86,7 +86,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #modes button.live{background:#4ade80;box-shadow:0 4px 0 #15803d;animation:bob 1s ease-in-out infinite}
 #roomEdit{display:none!important;flex:none;padding:3px 10px;font-size:12px;background:#0f0a1ecc;color:#fde68a;border:1px solid #a16207;border-radius:4px}
 #modes #cancel{background:#fff;box-shadow:0 4px 0 #64748b}
-#joinP,#roomP{display:none;flex-direction:column;gap:8px;align-items:center;background:#0f0a1ee6;border:2px solid #facc15;border-radius:4px;padding:10px 12px;box-shadow:4px 4px 0 #0008}
+#oldPanels{display:none;flex-direction:column;gap:8px;align-items:center;background:#0f0a1ee6;border:2px solid #facc15;border-radius:4px;padding:10px 12px;box-shadow:4px 4px 0 #0008}
 #joinP .jr,#roomP .jr{display:flex;gap:8px;align-items:center;justify-content:center}
 #joinP .jr button,#roomP .jr button{flex:none;padding:8px 16px;background:#facc15;color:#1c0a00;border:2px solid #111;border-radius:4px}
 #joinP .lb,#roomP .lb{font-size:12px;color:#fde68a;font-weight:700;width:5.5em;text-align:right}
@@ -145,26 +145,31 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i></div>
-<div id="modeBox"><div class="mt">게임 모드</div><div id="modeSw" role="tablist" aria-label="게임 모드"><button data-m="1" class="on">⚔ 1대1</button><button data-m="3">🔺 1대1대1</button></div><div id="modeDesc">두 진영이 한 줄에서 맞붙는 기본 대전</div></div>
 <div id="modes">
-<button id="host">방 만들기</button>
-<button id="joinT">참가</button>
-<button id="roomT">고정방</button>
+<button id="onl">온라인 대전</button>
 <button id="ai">컴퓨터와 플레이</button>
 <button id="cancel" style="display:none">취소</button>
 </div>
-<div id="joinP">
-<div class="jr"><span class="lb">방 코드</span><input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">입장</button></div>
-<div id="roomHelp">친구가 알려 준 4글자 방 코드를 넣고 입장을 누르세요</div>
-</div>
 <button id="roomEdit">고정방 이름 바꾸기</button>
-<div id="roomP">
-<div class="jr"><span class="lb">고정방 이름</span><input id="room" maxlength="20" placeholder="예: 우리집" autocomplete="off" aria-label="고정방 이름"><button id="roomBtn">입장</button></div>
-<div id="roomState"></div>
-<div id="roomHelp2" style="font-size:11px;color:#cbd5e1;text-align:center;max-width:430px">친구와 똑같은 이름을 정해 두고 둘 다 입장을 누르면 바로 연결됩니다. 먼저 누른 사람이 방을 열고, 친구 화면에는 '친구 대기 중'이 뜹니다 (이름은 이 기기에 저장됩니다). 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
+<div id="lobM"><div class="box">
+<div class="hd">⚔ 온라인 대기실</div>
+<div class="lb">게임 모드</div>
+<div class="msw" role="tablist" aria-label="게임 모드"><button data-m="1" class="on"><b>⚔ 1대1</b><small>한 줄에서 맞붙는 기본 대전</small></button><button data-m="3"><b>🔺 1대1대1</b><small>세 진영 삼각형 순환전</small></button></div>
+<div id="modeDesc">두 진영이 한 줄에서 맞붙는 기본 대전</div>
+<div class="lb">내 종족</div><div class="ch" id="lobMe"></div>
+<div class="opts">
+<div class="opt"><div class="ot">🏠 새 방 만들기</div><div class="od" id="hostHelp">방을 열고 4글자 코드를 친구에게 알려 주세요</div><button id="host" class="big">방 만들기</button></div>
+<div class="opt" id="joinP"><div class="ot">🔑 코드로 참가</div><div class="od" id="roomHelp">친구가 알려 준 4글자 방 코드를 넣으세요</div><div class="jr"><input id="code" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button id="join">입장</button></div></div>
+<div class="opt" id="roomP"><div class="ot">📌 고정방</div><div id="roomState" class="od"></div><div class="jr"><input id="room" maxlength="20" placeholder="예: 우리집" autocomplete="off" aria-label="고정방 이름"><button id="roomBtn">입장</button></div></div>
 </div>
+<div id="roomHelp2" class="od">친구와 똑같은 이름을 정해 두고 둘 다 입장을 누르면 바로 연결됩니다. 먼저 누른 사람이 방을 열고, 친구 화면에는 '친구 대기 중'이 뜹니다 (이름은 이 기기에 저장됩니다). 이미 두 사람이 있는 방에 들어가면 관전합니다</div>
+<div id="lobSt"></div>
+<div class="go"><button id="lobX">닫기</button></div>
+</div></div>
 <div id="aiM"><div class="box">
 <div class="hd" id="aiHd">컴퓨터와 플레이</div>
+<div class="lb">게임 모드</div>
+<div class="msw" role="tablist" aria-label="게임 모드"><button data-m="1" class="on"><b>⚔ 1대1</b><small>컴퓨터 1명</small></button><button data-m="3"><b>🔺 1대1대1</b><small>컴퓨터 2명</small></button></div>
 <div class="lb">내 종족</div><div class="ch" id="aiMe"></div>
 <div class="lb" id="aiFoeL">상대 종족</div><div class="ch" id="aiFoe"></div>
 <div class="lb" id="aiFoe2L" style="display:none">상대 종족 2</div><div class="ch" id="aiFoe2" style="display:none"></div>
@@ -207,14 +212,39 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #volG .vc{grid-template-columns:1.4em 1fr 2.8em;width:150px;gap:4px;background:#fffd;border:1px solid #cbd5e1;border-radius:8px;padding:2px 6px}
 #tur{position:absolute;right:8px;top:44px;z-index:1;display:none;padding:7px 12px;font-size:13px;font-weight:700;background:#1e293be6;color:#fde68a;border:2px solid #f59e0b;border-radius:10px}
 
-#modeBox{position:fixed;top:10px;left:10px;z-index:3;display:flex;flex-direction:column;gap:5px;align-items:stretch;max-width:230px;padding:8px;background:#0f0a1ee6;border:2px solid #facc15;border-radius:6px;box-shadow:4px 4px 0 #0008}
-#modeBox .mt{font-size:11px;font-weight:900;color:#facc15;letter-spacing:.08em}
-#modeSw{flex:none;display:flex;gap:0;border:2px solid #a16207;border-radius:4px;overflow:hidden;background:#1e1b3a}
-#modeSw button{flex:1;min-width:0;padding:8px 10px;font-size:14px;white-space:nowrap;font-weight:900;border:0;border-radius:0;background:transparent;color:#fde68a;letter-spacing:.02em}
-#modeSw button+button{border-left:2px solid #a16207}
-#modeSw button.on{background:linear-gradient(#fde047,#facc15);color:#1c0a00;box-shadow:inset 0 -3px 0 #a16207}
-#modeDesc{font-size:11px;font-weight:600;color:#e2e8f0;line-height:1.35}
-@media (max-width:900px){#modeBox{max-width:190px;padding:6px}#modeSw button{padding:7px 6px;font-size:13px}}
+#lobM{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:3;padding:10px}
+#lobM .box{background:#0f0a1e;color:#fff;border:3px solid #facc15;border-radius:4px;padding:14px 16px;width:min(640px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 #000}
+#lobM .hd{font-size:18px;font-weight:900;text-align:center;color:#facc15;letter-spacing:.04em}
+#lobM .lb{font-size:12px;font-weight:700;color:#fde68a;margin-bottom:-4px}
+#lobM .ch{display:flex;flex-wrap:wrap;gap:6px}
+#lobM .ch button{flex:1 1 0;min-width:4.6em;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;background:#1e1b3a;color:#fff;border:2px solid #475569;border-radius:4px;font-size:12px}
+#lobM .ch button img{width:26px;height:26px}
+#lobM .ch button.sel{border-color:#facc15;background:#3b2f0a;color:#fde68a}
+.msw{flex:none;display:flex;gap:8px}
+.msw button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 8px;border:2px solid #475569;border-radius:4px;background:#1e1b3a;color:#fde68a;box-shadow:0 3px 0 #000}
+.msw button b{font-size:16px;font-weight:900;white-space:nowrap}
+.msw button small{font-size:11px;font-weight:600;color:#cbd5e1;white-space:nowrap}
+.msw button.on{background:linear-gradient(#fde047,#facc15);border-color:#111;color:#1c0a00;box-shadow:0 3px 0 #a16207}
+.msw button.on small{color:#422006}
+.msw button:disabled{opacity:.6}
+#modeDesc{font-size:12px;font-weight:600;color:#e2e8f0;text-align:center;margin-top:-3px}
+#lobM .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lobM .opt{display:flex;flex-direction:column;gap:6px;align-items:stretch;background:#1e1b3a;border:2px solid #a16207;border-radius:4px;padding:9px 9px 10px}
+#lobM .ot{font-size:14px;font-weight:900;color:#facc15;text-align:center}
+#lobM .od{font-size:11px;font-weight:600;color:#cbd5e1;text-align:center;line-height:1.35;flex:1}
+#lobM .opt button,#lobM .jr button{padding:8px 12px;font-size:14px;font-weight:800;background:#facc15;color:#1c0a00;border:2px solid #111;border-radius:4px;box-shadow:0 3px 0 #a16207}
+#lobM .opt button:active{transform:translateY(2px);box-shadow:0 1px 0 #a16207}
+#lobM .jr{display:flex;gap:6px;align-items:center;justify-content:center}
+#lobM .jr input{flex:1;min-width:0;width:auto!important;padding:7px 6px;font-size:14px}
+#lobM #roomState{font-size:11.5px;line-height:1.35;flex:1;font-weight:700;color:#cbd5e1}#lobM #roomState.on{color:#4ade80}
+#lobM #roomP.live{border-color:#4ade80;box-shadow:0 0 0 2px #4ade8055}
+#roomHelp2{font-size:10.5px;color:#94a3b8;flex:none}
+#lobSt{min-height:1.3em;font-size:14px;font-weight:800;text-align:center;color:#fde68a}
+#lobM .go{display:flex;gap:8px}#lobM .go button{flex:1;padding:10px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px}
+#lobX.cx{background:#fff;color:#111}
+#aiM .msw{margin-bottom:2px}
+@media (max-width:640px){#lobM .opts{grid-template-columns:1fr}#lobM .od{flex:none}}
+@media (max-height:430px){#lobM .box{gap:6px;padding:9px 12px}#lobM .ch button{padding:2px}#lobM .ch button img{width:20px;height:20px}.msw button{padding:5px}.msw button b{font-size:14px}#lobM .opt{padding:6px}#roomHelp2{display:none}#lobM .go button{padding:7px}}
 #top3{display:none;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:6px;padding:5px 8px;font-size:12px;font-weight:700;border-bottom:1px solid #e5e7eb;background:linear-gradient(#fff,#f8fafc)}
 body.tri #top{display:none}body.tri #top3{display:grid}
 .p3{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 6px;border-radius:9px;background:#fff;border:1.5px solid #e2e8f0;border-left:5px solid var(--c)}
@@ -258,7 +288,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.62';
+const VERSION='0.63';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -822,12 +852,14 @@ function load(m){
  S.shots=m.s.map(([a,b,k,side,t,r,d])=>({a,b,k,side,t,r,d:d||0}));for(const k of m.e||[])sfxEv(k);
  if(was===null&&S.over!==null)finish();
 }
-function status(t){$('status').textContent=t}
+function status(t){$('status').textContent=t;$('lobSt').textContent=t}
 function lockLobby(on){
- for(const id of ['host','join','joinT','roomT','roomEdit','ai','code','room','roomBtn'])$(id).disabled=on;
- if(on){probeStop();$('roomT').textContent='고정방';$('roomT').classList.remove('live')}
+ for(const id of ['host','join','onl','roomEdit','ai','code','room','roomBtn'])$(id).disabled=on;
+ $('lobMe').querySelectorAll('button').forEach(b=>b.disabled=on);
+ $('lobX').textContent=on?'취소':'닫기';$('lobX').classList.toggle('cx',on);
+ if(on){probeStop();roomLabel()}
  for(const id of ['prevF','nextF'])$(id).disabled=on;
- document.querySelectorAll('#modeSw button').forEach(b=>b.disabled=on);
+ document.querySelectorAll('.msw button').forEach(b=>b.disabled=on);
  $('cancel').style.display=on?'':'none';
 }
 function start(a,b,side){T3=null;document.body.classList.remove('tri');reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];seenEco=[0,0];$('toast').innerHTML=''}
@@ -892,7 +924,6 @@ function room(){
  const n=$('room').value.trim();
  if(!n){status('고정방 이름을 정해 주세요. 친구도 똑같은 이름을 써야 합니다');return}
  try{localStorage.setItem('fwarRoom',n)}catch(_){}
- $('roomP').style.display='none';
  if(!hasPeer())return;roomName=n;lockLobby(true);if(MODE3)room3(0);else roomHost(0);
 }
 function room3(tries){  // 1대1대1 고정방: 먼저 누른 사람이 방장, 나머지 둘은 손님
@@ -904,7 +935,7 @@ function room3(tries){  // 1대1대1 고정방: 먼저 누른 사람이 방장, 
 function roomHost(tries){
  mode='host';status(`고정방 '${roomName}'을(를) 여는 중입니다...`);
  peer=new Peer(roomId(roomName),peerOpts());
- peer.on('open',()=>status(`고정방 '${roomName}'이 열렸습니다! 친구를 기다리는 중입니다 · 친구 화면의 고정방 버튼에 '친구 대기 중'이 뜹니다`));
+ peer.on('open',()=>status(`고정방 '${roomName}'이 열렸습니다! 친구를 기다리는 중입니다 · 친구 화면의 온라인 대전 버튼에 '친구 대기 중'이 뜹니다`));
  peer.on('connection',onConn);
  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){peer.destroy();roomGuest(tries);return}peerErr(e)});
 }
@@ -958,17 +989,18 @@ $('code').onkeydown=e=>{if(e.key==='Enter')join()};
 // 고정방: 이름을 한 번 정해 두면 버튼 한 번으로 바로 연결
 const savedRoom=()=>{try{return localStorage.getItem('fwarRoom')||''}catch(_){return ''}};
 let roomSeen=null;  // 고정방 확인 결과: 'wait'(친구가 방을 열고 기다림) / 'busy'(게임 중) / null
-function roomLabel(){const b=$('roomT');b.textContent=roomSeen==='wait'?'고정방 · 친구 대기 중':roomSeen==='busy'?'고정방 · 게임 중':'고정방';b.classList.toggle('live',roomSeen==='wait');
+function roomLabel(){const b=$('onl');b.textContent=roomSeen==='wait'?'온라인 대전 · 친구 대기 중':'온라인 대전';b.classList.toggle('live',roomSeen==='wait');$('roomP').classList.toggle('live',roomSeen==='wait');
  const n=($('room').value||savedRoom()).trim();$('roomState').textContent=roomSeen==='wait'?`'${n}' 방이 열려 있어요! 입장을 누르면 바로 시작됩니다`:roomSeen==='busy'?`'${n}' 방은 지금 게임 중이에요 (들어가면 관전)`:n?`'${n}' 방은 아직 열리지 않았어요. 입장을 누르면 내가 방을 열고 친구를 기다립니다`:'';$('roomState').className=roomSeen==='wait'?'on':''}
-function openPanel(id){for(const k of ['joinP','roomP'])$(k).style.display=k===id&&$(k).style.display!=='flex'?'flex':'none';
- $('joinT').classList.toggle('on',$('joinP').style.display==='flex');$('roomT').classList.toggle('on',$('roomP').style.display==='flex');
- const p=$(id);if(p.style.display==='flex'){p.querySelector('input').focus();p.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-$('roomT').onclick=()=>{if(!$('room').value)$('room').value=savedRoom();openPanel('roomP');roomLabel();probeRoom()};
+function lobPaint(){$('lobMe').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===mine))}
+function lobOpen(){if(!$('room').value)$('room').value=savedRoom();lobPaint();$('lobM').style.display='flex';roomLabel();probeRoom()}
+$('onl').onclick=()=>{clickSfx();lobOpen()};
+$('lobX').onclick=()=>{if(mode){location.reload();return}$('lobM').style.display='none'};
+$('lobM').onclick=e=>{if(e.target.id==='lobM'&&!mode)$('lobM').style.display='none'};
 // 고정방이 열렸는지 7초마다 몰래 확인 (방장에게 'ping'을 보내고 'pong'을 받으면 열림)
 let probeP=null,probeN='';
 function probeRoom(){
  if(mode||running||typeof Peer==='undefined'||document.hidden)return;
- const n=(($('roomP').style.display==='flex'?$('room').value:'')||savedRoom()).trim();
+ const n=(($('lobM').style.display==='flex'?$('room').value:'')||savedRoom()).trim();
  if(n!==probeN){probeN=n;roomSeen=null;roomLabel()}if(!n)return;
  const go=()=>{if(mode||running)return;let done=false;const c=probeP.connect(roomId(n),{reliable:true});
   const fin=v=>{if(done)return;done=true;try{c.close()}catch(_){}if(n===probeN&&!mode){roomSeen=v;roomLabel()}};
@@ -980,8 +1012,6 @@ function probeStop(){try{probeP&&probeP.destroy()}catch(_){}probeP=null;roomSeen
 setInterval(probeRoom,7000);setTimeout(probeRoom,1200);
 $('room').oninput=()=>{roomSeen=null;roomLabel()};
 roomLabel();
-// 참가: 누르면 코드 입력칸이 열림
-$('joinT').onclick=()=>openPanel('joinP');
 // 컴퓨터와 플레이: 창에서 내 종족·상대 종족·난이도를 고르고 시작
 function aiPaint(){
  $('aiMe').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===mine));
@@ -992,13 +1022,14 @@ function aiPaint(){
 function aiBuild(){
  const mkB=(par,html,v,fn)=>{const b=mk('button','',par);b.innerHTML=html;b.dataset.v=v;b.onclick=()=>{fn(v);aiPaint()}};
  F.slice(0,NF).forEach((f,i)=>mkB($('aiMe'),`${pxH(f.px)}<span>${f.name}</span>`,String(i),v=>showF(+v)));
+ F.slice(0,NF).forEach((f,i)=>{const b=mk('button','',$('lobMe'));b.innerHTML=`${pxH(f.px)}<span>${f.name}</span>`;b.onclick=()=>{clickSfx();showF(i);lobPaint()}});
  mkB($('aiFoe'),`<img class="pxi" src="${pxSrc('fic_r')}" alt=""><span>무작위</span>`,'r',v=>$('foeSel').value=v);
  F.slice(0,NF).forEach((f,i)=>mkB($('aiFoe'),`${pxH(f.px)}<span>${f.name}</span>`,String(i),v=>$('foeSel').value=v));
  mkB($('aiFoe2'),`<img class="pxi" src="${pxSrc('fic_r')}" alt=""><span>무작위</span>`,'r',v=>$('foeSel2').value=v);
  F.slice(0,NF).forEach((f,i)=>mkB($('aiFoe2'),`${pxH(f.px)}<span>${f.name}</span>`,String(i),v=>$('foeSel2').value=v));
  [['0.8','쉬움'],['1','보통'],['1.2','어려움']].forEach(([v,n])=>mkB($('aiLv'),`<span style="font-size:14px;padding:4px 0">${n}</span>`,v,v=>$('lv').value=v));
 }
-$('ai').onclick=()=>{aiPaint();$('aiM').style.display='flex'};
+$('ai').onclick=()=>{aiPaint();setMode3(MODE3);$('aiM').style.display='flex'};
 $('aiX').onclick=()=>$('aiM').style.display='none';
 $('aiM').onclick=e=>{if(e.target.id==='aiM')$('aiM').style.display='none'};
 $('aiGo').onclick=()=>{
@@ -1895,15 +1926,15 @@ btns.forEach((b,i)=>{if(i>4)return;const row=mk('span','h3r',b);b.h3a=mk('span',
 // 메인 화면: 모드 선택 (1대1 / 1대1대1)
 function setMode3(on){
  MODE3=!!on;try{localStorage.setItem('fwarMode',MODE3?'3':'1')}catch(_){}
- document.querySelectorAll('#modeSw button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='3')===MODE3));
+ document.querySelectorAll('.msw button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='3')===MODE3));
  $('modeDesc').textContent=MODE3?'세 진영이 삼각형 전장에서 순환하며 싸웁니다 · 90초마다 공격 방향이 바뀜':'두 진영이 한 줄에서 맞붙는 기본 대전';
- $('host').textContent=MODE3?'3인 방 만들기':'방 만들기';$('ai').textContent=MODE3?'컴퓨터 2명과 플레이':'컴퓨터와 플레이';
+ $('host').textContent=MODE3?'3인 방 만들기':'방 만들기';$('hostHelp').textContent=MODE3?'방을 열고 4글자 코드를 친구 두 명에게 알려 주세요 (세 명이 모이면 시작)':'방을 열고 4글자 코드를 친구에게 알려 주세요';
  $('aiHd').textContent=MODE3?'컴퓨터 2명과 플레이 (1대1대1)':'컴퓨터와 플레이';
  for(const id of ['aiFoe2L','aiFoe2'])$(id).style.display=MODE3?'':'none';$('aiFoeL').textContent=MODE3?'상대 종족 1':'상대 종족';
  $('roomHelp2').textContent=MODE3?'세 사람이 똑같은 고정방 이름을 정해 두고 입장을 누르면 연결됩니다. 먼저 누른 사람이 방을 열고, 세 명이 모이면 바로 시작합니다 (이름은 이 기기에 저장됩니다)':'친구와 똑같은 이름을 정해 두고 둘 다 입장을 누르면 바로 연결됩니다. 먼저 누른 사람이 방을 열고, 친구 화면에는 \'친구 대기 중\'이 뜹니다 (이름은 이 기기에 저장됩니다). 이미 두 사람이 있는 방에 들어가면 관전합니다';
  roomSeen=null;probeN='';roomLabel();
 }
-document.querySelectorAll('#modeSw button').forEach(b=>b.onclick=()=>{clickSfx();setMode3(b.dataset.m==='3')});
+document.querySelectorAll('.msw button').forEach(b=>b.onclick=()=>{clickSfx();setMode3(b.dataset.m==='3');probeRoom()});
 function foes3(m){  // 컴퓨터 두 진영: 고른 값, 무작위면 나·다른 컴퓨터와 겹치지 않게
  const all=F.slice(0,NF).map((_,i)=>i),pk=v=>v==='r'?null:+v;let a=pk($('foeSel').value),b=pk($('foeSel2').value);
  const rnd=ex=>{const c=all.filter(i=>i!==m&&!ex.includes(i));const l=c.length?c:all;return l[Math.floor(Math.random()*l.length)]};
