@@ -134,6 +134,14 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #info .tut .tnav{display:flex;align-items:center;gap:8px;margin-top:6px}
 #info .tut .tnav button{flex:none;white-space:nowrap;padding:6px 14px;background:#1e1b3a;color:#fff;border:2px solid #facc15;border-radius:4px;font-weight:800;font-size:13px}#info .tut .tnav button:disabled{opacity:.35;border-color:#475569}
 #info .tut .dots{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}#info .tut .dots i{display:block;flex:none;width:9px;height:9px;border-radius:50%;background:#475569;cursor:pointer}#info .tut .dots i.on{background:#facc15}
+#tutO{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:4;width:min(580px,94%);background:#0f0a1ef0;color:#fff;border:3px solid #facc15;border-radius:4px;box-shadow:5px 5px 0 #000;padding:9px 13px;display:none;font-size:13.5px;line-height:1.5}
+#tutO h4{margin:0 0 3px;color:#facc15;font-size:16px;display:flex;gap:6px;align-items:center}#tutO h4 small{margin-left:auto;color:#94a3b8;font-weight:400;font-size:11px}
+#tutO .goal{margin-top:4px;color:#86efac;font-weight:800}#tutO .tb{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#tutO .tb button{flex:none;padding:5px 14px;background:#1e1b3a;color:#fff;border:2px solid #facc15;border-radius:4px;font-weight:800;font-size:13px}#tutO .tb #tutQ{border-color:#475569;color:#cbd5e1}
+@media (max-height:430px){#tutO{top:38px;font-size:12px;padding:6px 10px;line-height:1.4}#tutO h4{font-size:14px}}
+.tutHi{outline:3px solid #facc15!important;outline-offset:2px;animation:tutP .8s ease-in-out infinite;position:relative;z-index:3}
+@keyframes tutP{50%{outline-color:#f97316}}
+#info .tut .tplay{flex:none;margin-bottom:6px;padding:8px;background:#22c55e;color:#04210f;font-weight:900;font-size:14px;border:2px solid #111;border-radius:4px;box-shadow:3px 3px 0 #000}
 #infoClose{flex:none;width:100%;margin-top:6px;padding:7px;background:#facc15;color:#111;font-weight:900;border:none;border-radius:4px;box-shadow:3px 3px 0 #000}
 </style>
 <div id="pick">
@@ -141,7 +149,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <canvas id="titleC" role="img" aria-label="종족전쟁"></canvas>
 <div class="row">
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
-<div class="card show"><button data-f="0"><span class="big"><img class="pxi" data-px="fic0" alt=""><b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
+<div class="card show"><button data-f="0"><span class="big"><img class="pxi" data-px="fic0" alt=""><b>인간</b></span>빠른 돈 수급과 적절한 유닛 구성<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 1분마다 세금 100골드</button><button class="more" data-more="0">더보기</button></div>
 <div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
@@ -153,6 +161,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div id="modes">
 <button id="onl">온라인 대전</button>
 <button id="ai">컴퓨터와 플레이</button>
+<button id="tutB">📖 튜토리얼</button>
 <button id="cancel" style="display:none">취소</button>
 </div>
 <button id="roomEdit">고정방 이름 바꾸기</button>
@@ -286,18 +295,18 @@ body.tri #bar button{padding-bottom:6px}
 <div class="p3" id="p32"><span class="who"></span><div class="hp"><i></i><span></span></div><span class="chip"></span><span class="role"></span></div>
 <div class="mid3"><span id="flip3"></span><span id="aug3"></span><span id="gold3"></span></div>
 </div>
-<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><button id="gg">🏳️ 항복</button><button id="tur">🚀 터렛 변신</button><div id="volG"><button class="snd" id="sndG">🔊</button><label class="vc"><span class="vi">🎵</span><input type="range" min="0" max="100" step="5" id="vbGR" data-v="b" aria-label="브금 음량"><b id="vbG"></b></label><label class="vc"><span class="vi">🔔</span><input type="range" min="0" max="100" step="5" id="vsGR" data-v="s" aria-label="효과음 음량"><b id="vsG"></b></label></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0"><img class="pxi" data-px="fic0" alt=""> 인간</button><button data-n="1"><img class="pxi" data-px="fic1" alt=""> 몬스터</button><button data-n="2"><img class="pxi" data-px="fic2" alt=""> 기계</button><button data-n="3"><img class="pxi" data-px="fic3" alt=""> 엘프</button><button data-n="4"><img class="pxi" data-px="fic5" alt=""> 어인족</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="toast"></div><div id="tutO"></div><button id="gg">🏳️ 항복</button><button id="tur">🚀 터렛 변신</button><div id="volG"><button class="snd" id="sndG">🔊</button><label class="vc"><span class="vi">🎵</span><input type="range" min="0" max="100" step="5" id="vbGR" data-v="b" aria-label="브금 음량"><b id="vbG"></b></label><label class="vc"><span class="vi">🔔</span><input type="range" min="0" max="100" step="5" id="vsGR" data-v="s" aria-label="효과음 음량"><b id="vsG"></b></label></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0"><img class="pxi" data-px="fic0" alt=""> 인간</button><button data-n="1"><img class="pxi" data-px="fic1" alt=""> 몬스터</button><button data-n="2"><img class="pxi" data-px="fic2" alt=""> 기계</button><button data-n="3"><img class="pxi" data-px="fic3" alt=""> 엘프</button><button data-n="4"><img class="pxi" data-px="fic5" alt=""> 어인족</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="exit">나가기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.68';
+const VERSION='0.69';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
- {name:'인간',px:'fic0',icon:'🧑',style:'사거리와 화력',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'모든 적 유닛에게 55 피해를 줍니다 (시대가 오를수록 강해집니다)',passive:'2분마다 세금으로 150골드를 얻습니다',units:[
+ {name:'인간',px:'fic0',icon:'🧑',style:'빠른 돈 수급과 적절한 유닛 구성',base:'🏰',skill:'화살비',skillCd:40,skillDesc:'모든 적 유닛에게 55 피해를 줍니다 (시대가 오를수록 강해집니다)',passive:'1분마다 세금으로 100골드를 얻습니다',units:[
   U('민병','🗡️',1,50,110,20,24,28,1,24),
   U('궁수','🏹',1,75,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
@@ -392,7 +401,7 @@ let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mod
 const CAPS={2:8,3:3};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 8마리, 3시대 유닛 3마리
 const capOf=d=>CAPS[d.age]||0;
 const on3=(side,ui)=>T3?cnt3(S.pi[side],ui):S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
-const ECO=[{cost:200,mul:1.1},{cost:250,mul:1.2},{cost:300,mul:1.3},{cost:350,mul:1.4},{cost:400,mul:1.5}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
+const ECO=[{cost:200,mul:1.15},{cost:250,mul:1.3},{cost:300,mul:1.45},{cost:350,mul:1.6},{cost:400,mul:1.75}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 // 어인족 조류: 25초 주기 중 0~10초 썰물, 10~25초 밀물 (p.tc). 해일을 쓰면 곧바로 밀물 시작
 const TIDE=25,TIDE_LOW=10,SURGE=10,tideHi=p=>p.sg>0||(p.tc||0)>=TIDE_LOW;  // p.sg: 해일로 일어난 밀물 남은 시간 (그동안 조류 진행은 멈춤)
@@ -400,7 +409,7 @@ const tideStep=(p,dt)=>{if(p.f!==4)return;if(p.sg>0)p.sg=Math.max(0,p.sg-dt);els
 const tideTxt=p=>p.f!==4?'':p.sg>0?` · 🌊 해일 ${Math.ceil(p.sg)}`:tideHi(p)?` · 🌊 밀물 ${Math.max(0,Math.ceil(TIDE-p.tc))}`:` · 🏖 썰물 ${Math.max(0,Math.ceil(TIDE_LOW-(p.tc||0)))}`;
 const mult=age=>1+(age-1)*0.15, upCost=age=>750;
 function reset(a,b){
- S={units:[],shots:[],zones:[],proj:[],evq:[],over:null,n:0,ai:0,id:0,hold:[null,null],push:[0,0],augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120,eco:0}))};
+ S={units:[],shots:[],zones:[],proj:[],evq:[],over:null,n:0,ai:0,id:0,hold:[null,null],push:[0,0],augT:AUG_EVERY,p:[a,b].map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:60,eco:0}))};
  $('end').style.display='none';
 }
 function spawn(side,d,x){
@@ -675,9 +684,9 @@ function step(dt){
  const lv=mode==='ai'?+$('lv').value:1;
  if(!S.lane){  // 1대1대1의 라인(S.lane)에서는 돈·특수기·증강·AI를 step3가 한 번만 처리
  S.p.forEach((p,i)=>{p.gold+=11*(i?lv:1)*(1+(p.age-1)*0.4)*ecoMul(p)*dt;p.skill-=dt;p.rage-=dt;p.shield-=dt;tideStep(p,dt)});
- S.p.forEach((p,i)=>{if(p.f!==0)return;p.tax-=dt;if(p.tax<=0){p.tax+=120;p.gold+=150;fxAt('gold',i?W-60:60,150,i)}});  // 인간 고유: 세금
+ S.p.forEach((p,i)=>{if(p.f!==0)return;p.tax-=dt;if(p.tax<=0){p.tax+=60;p.gold+=100;fxAt('gold',i?W-60:60,100,i)}});  // 인간 고유: 세금 (1분마다 100골드)
  S.augT-=dt;if(S.augT<=0){S.augT+=AUG_EVERY;S.p.forEach(p=>{if(Object.keys(p.aug).length<4)p.pend++})}
- if(mode==='ai'){S.ai+=dt;if(S.ai>0.6){S.ai=0;think(1)}}}
+ if(mode==='ai'){if(tut)tutStep(dt);else{S.ai+=dt;if(S.ai>0.6){S.ai=0;think(1)}}}}
  for(const u of S.units){
   if(u.hp<=0)continue;
   if(u.d===SKELETON){u.hp-=dt;if(u.hp<=0)continue}
@@ -887,6 +896,8 @@ function finish(){
  if(spec){const w=F[S.p[S.over].f];$('msg').innerHTML=`${pxH(w.px)} ${w.name} (${S.over?'참가자':'방장'}) 승리`;$('msg2').textContent='👀 관전 중';
   $('again').style.display='none';$('endF').style.display=$('endL').style.display='none';
   $('endInfo').textContent=S.gg===undefined||S.gg===null?'두 사람이 다시 하면 바로 이어서 보입니다':`${S.gg?'참가자':'방장'}가 항복했습니다`;$('end').style.display='flex';return}
+ if(tut){tutEnd();$('msg').textContent='🎓 튜토리얼 완료!';$('msg2').textContent='기본은 모두 익혔어요. 이제 컴퓨터와 플레이에서 실전을 해 보세요';
+  $('again').style.display='none';$('endF').style.display=$('endL').style.display='none';$('endInfo').textContent='';$('end').style.display='flex';return}
  const win=S.over===me;$('msg').textContent=win?'승리':'패배';$('msg2').textContent=win?'참 잘했어요':'참 잘했어야죠';
  ready=[false,false];picks=[null,null];$('again').disabled=false;$('again').textContent='다시 하기';$('again').style.display='';
  setNext(S.p[me].f);endFBtns.forEach(b=>b.disabled=false);$('endF').style.display=$('endL').style.display='';
@@ -921,7 +932,7 @@ function lockLobby(on){
  document.querySelectorAll('.msw button').forEach(b=>b.disabled=on);
  $('cancel').style.display=on?'':'none';
 }
-function start(a,b,side){T3=null;document.body.classList.remove('tri');reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];seenEco=[0,0];tPh=null;$('toast').innerHTML=''}
+function start(a,b,side){T3=null;tutEnd();document.body.classList.remove('tri');reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];seenEco=[0,0];tPh=null;$('toast').innerHTML=''}
 // 시대 알림: 나나 상대가 시대를 올리면 화면 위에 잠깐 띄움 (방장·손님 모두 받은 상태로 판단)
 let seenAge=[1,1],seenEco=[0,0];
 function toast(txt,cls,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=txt;else d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
@@ -1089,6 +1100,7 @@ function aiBuild(){
  [['0.8','쉬움'],['1','보통'],['1.2','어려움']].forEach(([v,n])=>mkB($('aiLv'),`<span style="font-size:14px;padding:4px 0">${n}</span>`,v,v=>$('lv').value=v));
 }
 $('ai').onclick=()=>{aiPaint();setMode3(MODE3);$('aiM').style.display='flex'};
+$('tutB').onclick=()=>{clickSfx();startTut()};
 $('aiX').onclick=()=>$('aiM').style.display='none';
 $('aiM').onclick=e=>{if(e.target.id==='aiM')$('aiM').style.display='none'};
 $('aiGo').onclick=()=>{
@@ -1148,6 +1160,31 @@ function ability(d){
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
+// 튜토리얼 게임: 단계별 안내를 따라 직접 해 보기 (인간 vs 몬스터). 컴퓨터는 정해진 때에만 유닛을 보내고, 내 기지는 무너지지 않음
+let tut=null;
+const tg=n=>{S.p[me].gold=Math.max(S.p[me].gold,n)},has=i=>S.units.some(u=>u.side===me&&u.ui===i&&u.hp>0),foes=()=>S.units.some(u=>u.side!==me&&u.hp>0&&!u.d.wall);
+const tFoe=l=>{for(const i of l){S.p[1].gold=9999;command(1,i)}S.p[1].gold=0};
+const TSTEP=[
+ {ic:'🎯',t:'게임의 목표',x:'왼쪽이 내 성(인간), 오른쪽이 상대 동굴(몬스터)입니다. 유닛을 뽑으면 알아서 앞으로 걸어가 싸우고, 상대 기지 체력을 0으로 만들면 이깁니다. 튜토리얼에서는 내 기지가 무너지지 않으니 편하게 따라 해 보세요.',info:1},
+ {ic:'🗡️',t:'유닛 뽑기',x:'아래 버튼의 막대가 다 차면 그 유닛을 뽑을 수 있습니다. 골드는 시간이 지나면 저절로 들어옵니다.',g:'민병을 1명 뽑아 보세요 (버튼 또는 키보드 1)',hi:()=>btns[0],enter:()=>tg(60),ok:()=>has(0)},
+ {ic:'🏹',t:'원거리 유닛',x:'근접 유닛이 앞에서 막는 동안 원거리 유닛은 뒤에서 쏩니다. 앞줄과 뒷줄을 알맞게 섞는 것이 기본입니다.',g:'궁수를 1명 뽑아 보세요 (키보드 2)',hi:()=>btns[1],enter:()=>tg(80),ok:()=>has(1)},
+ {ic:'⚔️',t:'첫 전투',x:'상대가 고블린을 보냈습니다! 내 유닛이 싸우는 모습을 지켜보세요. 적 유닛을 쓰러뜨리면 그 비용의 35%를 골드로 받습니다. 모자라면 더 뽑아도 됩니다.',g:'적 고블린을 모두 쓰러뜨리세요',enter:()=>tFoe([0,0]),ok:()=>tut.t>3&&!foes()},
+ {ic:'📈',t:'수입 증가',x:'수입 증가를 사면 초당 들어오는 골드가 늘어납니다 (×1.15, ×1.30 … 최대 5단계). 일찍 살수록 오래 이득이지만, 그만큼 유닛이 적어집니다.',g:'수입 증가를 1번 사 보세요 (키보드 7)',hi:()=>btns[6],enter:()=>tg(220),ok:()=>S.p[me].eco>=1},
+ {ic:'💰',t:'인간 고유 능력: 세금',x:'인간은 1분마다 세금으로 100골드를 받습니다. 위쪽 골드 옆의 시간이 다음 세금까지 남은 시간입니다. 이번에는 곧바로 들어오게 해 둘게요.',g:'세금이 들어올 때까지 기다리세요',hi:()=>$('meG'),enter:()=>{S.p[me].tax=Math.min(S.p[me].tax,4)},ok:()=>S.p[me].tax>30},
+ {ic:'⬆️',t:'시대 발전',x:'750골드로 다음 시대로 올라가면 새 유닛이 열리고, 그 뒤에 뽑는 유닛이 15% 강해집니다. 2시대 유닛은 8마리, 3시대 유닛은 3마리까지 둘 수 있습니다.',g:'시대 발전 버튼을 눌러 2시대로 올라가세요 (키보드 6)',hi:()=>btns[5],enter:()=>tg(760),ok:()=>S.p[me].age>=2},
+ {ic:'🐎',t:'2시대 유닛',x:'기사가 열렸습니다. 기사는 잠시 달려오면 돌격 강타로 큰 피해를 줍니다.',g:'기사를 1명 뽑아 보세요 (키보드 3)',hi:()=>btns[2],enter:()=>tg(170),ok:()=>has(2)},
+ {ic:'✨',t:'특수기',x:'종족마다 특수기가 하나씩 있습니다. 인간의 화살비는 모든 적 유닛에게 피해를 줍니다. 적이 몰려올 때 쓰면 가장 좋습니다.',g:'적 무리가 다가오면 화살비를 쓰세요 (키보드 5)',hi:()=>btns[4],enter:()=>{S.p[me].skill=0;tFoe([0,0,1,1])},ok:()=>S.p[me].skill>1},
+ {ic:'🎁',t:'증강',x:'게임 중 2분마다 증강을 하나 고를 수 있습니다. 유닛마다 후보가 2개씩 있고, 그중 하나만 고릅니다. 이번에는 바로 고를 수 있게 해 둘게요.',g:'유닛 버튼 위의 ▼ 증강을 눌러 증강을 하나 고르세요',hi:()=>augBar,enter:()=>{S.p[me].pend=Math.max(1,S.p[me].pend)},ok:()=>Object.keys(S.p[me].aug).length>=1},
+ {ic:'🏰',t:'마무리',x:'이제 실전처럼 해 보세요. 상대 기지가 많이 약해졌습니다. 근접과 원거리를 섞어 밀어붙이세요.',g:'상대 기지를 무너뜨리세요',enter:()=>{tg(500);S.p[1].base=Math.min(S.p[1].base,300);tut.free=1},ok:()=>false}];
+function startTut(){$('info').style.display='none';mode='ai';start(0,1,0);tut={i:-1,t:0,free:0};tutGo(0)}
+function tutEnd(){if(tut&&tut.hiEl)tut.hiEl.classList.remove('tutHi');tut=null;const o=$('tutO');if(o)o.style.display='none'}
+function tutStep(dt){const T=TSTEP[tut.i];tut.t+=dt;S.p[1].gold=0;S.augT=AUG_EVERY;S.p[me].base=Math.max(S.p[me].base,250);if(!tut.free)S.p[1].base=Math.max(S.p[1].base,400);
+ if(T&&!T.info&&tut.t>.6&&T.ok())tutGo(tut.i+1)}
+function tutGo(i){if(tut.hiEl)tut.hiEl.classList.remove('tutHi');tut.hiEl=null;tut.i=i;tut.t=0;const T=TSTEP[i],o=$('tutO');if(!T){o.style.display='none';return}
+ if(T.enter)T.enter();if(i>0)sfx('ui_button_click2',.7);
+ o.innerHTML=`<h4>${T.ic} ${T.t}<small>${i+1} / ${TSTEP.length}</small></h4><div>${T.x}</div>${T.g?`<div class="goal">👉 ${T.g}</div>`:''}<div class="tb"><button id="tutQ">나가기</button>${T.info?'<button id="tutN">다음 ▶</button>':''}</div>`;
+ o.style.display='block';$('tutQ').onclick=()=>location.reload();if($('tutN'))$('tutN').onclick=()=>tutGo(i+1);
+ if(T.hi){tut.hiEl=T.hi();if(tut.hiEl)tut.hiEl.classList.add('tutHi')}}
 // 튜토리얼: 게임 규칙과 진행 방식을 한 장씩 넘겨 보며 설명
 const TUT=()=>[
  ['🎯','게임의 목표',`<div class="pics">${[0,1,2,3,4].map(i=>`<span>${pxH(F[i].px)}${F[i].name}</span>`).join('')}</div><ul>
@@ -1158,7 +1195,7 @@ const TUT=()=>[
 <li>골드는 시간이 지나면 저절로 들어옵니다. 시대가 오를수록 더 빨리 들어옵니다.</li>
 <li>아래 버튼(키보드 <b>1~4</b>)을 누르면 골드를 내고 유닛을 뽑습니다. 버튼의 막대가 다 차면 뽑을 수 있습니다.</li>
 <li>적 유닛을 쓰러뜨리면 그 유닛 비용의 35%를 골드로 받습니다.</li>
-<li>📈 <b>수입 증가</b>: 200골드부터 단계마다 50골드씩 비싸지고, 최대 5단계까지 초당 수입이 ×1.1 → ×1.5가 됩니다. 일찍 사면 길게 이득이지만, 그동안 유닛이 적어집니다.</li></ul>`],
+<li>📈 <b>수입 증가</b>: 200골드부터 단계마다 50골드씩 비싸지고, 최대 5단계까지 초당 수입이 단계마다 15%씩 늘어 ×1.15 → ×1.75가 됩니다. 일찍 사면 길게 이득이지만, 그동안 유닛이 적어집니다.</li></ul>`],
  ['⬆️','시대 발전',`<ul>
 <li>2시대, 3시대로 올리는 데 각각 <b>750골드</b>가 듭니다.</li>
 <li>시대를 올리면 새 유닛이 열리고, 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).</li>
@@ -1203,11 +1240,11 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
   body=`<div class="iu"><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>
 <div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;
  }else{const T=TUT(),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
-  body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
+  body=`<div class="tut"><button class="tplay" id="tplay">▶ 튜토리얼 게임 시작 (직접 해 보며 배우기)</button><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
  $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
 <div class="isk" style="${t===4?'display:none':''}"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div><div class="itabs">${tabs}</div>${body}`;
  $('infoBody').querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>{if(+b.dataset.t===4&&t!==4)tutP=0;showInfo(i,+b.dataset.t)});
- $('infoBody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{tutP=+b.dataset.tp;showInfo(i,4)});
+ $('infoBody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{tutP=+b.dataset.tp;showInfo(i,4)});if($('tplay'))$('tplay').onclick=startTut;
  $('info').style.display='flex';
 }
 document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.more));
@@ -1789,7 +1826,7 @@ const cnt3=(pi,ui)=>{let n=0;if(!T3)return 0;for(const L of T3.lanes){const sd=L
 function laneNew(k,pl){return{lane:true,li:k,pi:[k,(k+1)%3],units:[],shots:[],zones:[],proj:[],evq:[],over:null,n:0,ai:0,id:k*10000000+1,augT:AUG_EVERY,clock:0,p:[pl[k],pl[(k+1)%3]],open:true,def:1}}
 function setDef(){const two=T3.alive.filter(Boolean).length===2;for(const L of T3.lanes)L.def=two?-1:(T3.dir>0?1:0)}
 function reset3(fs){
- const pl=fs.map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:120,eco:0}));
+ const pl=fs.map(f=>({f,gold:150,base:1000,age:1,skill:20,rage:0,shield:0,aug:{},pend:0,tax:60,eco:0}));
  T3={p:pl,lanes:[0,1,2].map(k=>laneNew(k,pl)),dir:1,flipT:FLIP,alive:[1,1,1],rank:[],over:null,augT:AUG_EVERY,clock:0,ai:0,evq:[],plan:[null,null,null],flips:0};
  setDef();S=T3.lanes[0];$('end').style.display='none';
 }
@@ -1826,7 +1863,7 @@ function step3(dt){
  T3.clock+=dt;
  const lv=mode==='ai'?+$('lv').value:1;
  T3.p.forEach((p,i)=>{if(!T3.alive[i])return;p.gold+=11*(mode==='ai'&&i!==me?lv:1)*(1+(p.age-1)*0.4)*ecoMul(p)*dt;p.skill-=dt;p.rage-=dt;p.shield-=dt;tideStep(p,dt);
-  if(p.f===0){p.tax-=dt;if(p.tax<=0){p.tax+=120;p.gold+=150}}});
+  if(p.f===0){p.tax-=dt;if(p.tax<=0){p.tax+=60;p.gold+=100}}});
  T3.augT-=dt;if(T3.augT<=0){T3.augT+=AUG_EVERY;T3.p.forEach(p=>{if(Object.keys(p.aug).length<4)p.pend++})}
  if(T3.alive.filter(Boolean).length===3){const was=T3.flipT;T3.flipT-=dt;if(was>10&&T3.flipT<=10)ev3('warn');
   if(T3.flipT<=0){T3.flipT=FLIP;T3.dir*=-1;T3.flips++;setDef();ev3('flip')}}
