@@ -140,7 +140,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card show"><button data-f="0"><span class="big"><img class="pxi" data-px="fic0" alt=""><b>인간</b></span>사거리와 화력<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 2분마다 세금 150골드</button><button class="more" data-more="0">더보기</button></div>
 <div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
-<div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 2겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
+<div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
@@ -218,7 +218,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.58';
+const VERSION='0.59';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -241,7 +241,7 @@ const F=[
   U('장궁수','🏹',1,60,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
   U('정령술사','🌿',1,90,70,14,130,20,1.6,36,{kind:'summoner',fx:'wisp'}),
   U('엘프 마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
-  U('엘프 장로','🧙',3,300,300,20,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
+  U('엘프 장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
@@ -250,7 +250,8 @@ const F=[
 const NF=4;  // 드워프(4)는 재설계 중이라 선택 목록에서 숨김
 // 소환·설치물: 정령(정령술사가 부름), 바위 방벽(드워프 특수기)
 const SPIRIT=U('정령','🧚',1,0,70,12,22,42,1,22,{kind:'spirit'});
-const ELDER_SH=40,ELDER_CD=6;  // 엘프 장로: 보호막 한 겹(시대 배율 적용), 부여 주기(초). 최대 2겹
+const ELDER_SH=40,ELDER_CD=6,esL=u=>u.esh>0?Math.min(3,Math.ceil(u.esh/u.eshL-.01)):0;  // 남은 보호막 겹 수
+  // 엘프 장로: 보호막 한 겹(시대 배율 적용), 부여 주기(초). 최대 3겹
 const WALL=U('바위 방벽','🪨',1,0,600,0,0,0,99,34,{wall:true});
 // 증강: [진영, 유닛 번호, 이름, 아이콘, 설명, 효과]
 const AUG_LIST=[
@@ -432,6 +433,11 @@ const AI_DEF=[
  [[[0,0,1],[0,1]],[[0,1],[1,1]],[[1,1],[0,1,1]]],        // 몬스터: 기계 상대는 독침꾼 위주(전투봇 근접 범위를 피해서 공격)
  [[[0,1],[1,1]],[[0,1,1],[0,0,1]],[[0,1],[1,1]]]];       // 기계: 몬스터 상대는 전투봇1+드론2 또는 전투봇2+드론1
 const AI_NAME=['인간','몬스터','기계'];
+// 적응형 AI(인간·기계·엘프) 자료
+const AI_ROLE=[[[0,2],[1],[3],[]],[[0,2],[1],[3],[]],[[0,2],[1,3],[0,2,3],[]],[[1],[0],[2],[3]],[[0,2],[1],[3],[]]];   // [앞줄, 원거리, 범위, 보조] 유닛 번호
+const AI_BASE=[[[1,1.6,0,0],[.5,1.3,1.3,0],[.3,1.1,1.2,1]],0,[[1.4,1,0,0],[.6,1,1.5,0],[.4,.9,1.3,1.2]],[[1.5,1,0,0],[1.2,.9,1.2,0],[1.2,.9,1.2,.6]],[[1.5,1,0,0],[1.5,1,.6,0],[1.5,1,.6,1]]];  // 시대별 기본 비율
+const AI_RUSH=[[.7,0,0,.5],0,[.3,0,0,.2],[.6,.3,.6,.5]];   // 1시대 러시를 고를 확률 [내 진영][상대 진영]: 상대가 초반 범위 공격(기계)이나 물량(몬스터)이면 낮음
+const AI_RUSHPACK=[[[0,1,1],[1,1]],0,[[0,1],[0,0]],[[1,0],[0,0]]];  // 러시 때 보내는 묶음
 function think(side){
  const p=S.p[side],f=p.f,U=F[f].units,o=S.p[1-side],of=o.f,t=S.clock||0;
  const lvEl=$('lv'),lv=lvEl?+lvEl.value||1:1;
@@ -457,6 +463,8 @@ function think(side){
  const want=w=>{const i=pick(w);if(i>=0&&p.gold>=costOf(side,i))buy(i)};
  const fMelee=foe.filter(u=>u.d.range<60).length,fRanged=foe.length-fMelee;
  const armyUp=val(own)>val(foe)*1.25+100;  // 병력이 확실히 앞섬
+ const fRng=foe.filter(u=>u.d.range>=60),myRng=Math.max(0,...U.filter((d,i)=>d.range>=60&&p.age>=d.age).map(d=>d.range));
+ const outR=f===2&&fRng.length>=2&&fRng.length>=foe.length*.5&&myRng>fRng.reduce((a,u)=>a+u.d.range,0)/fRng.length+15;  // 내 원거리가 상대 원거리보다 확실히 멀리 쏨
  if(f===2&&own.some(u=>u.d.kind==='msl'&&!u.tm&&!(u.turCd>0)&&foe.some(e=>!e.under&&Math.abs(e.x-u.x)<=u.d.range+110)))command(side,'turret');  // 기계: 적이 사거리 근처에 오면 미사일 터렛 변신
  // 특수기
  if(p.skill<=0){
@@ -467,6 +475,37 @@ function think(side){
   else if(foeNear.filter(u=>!u.under).length>=2||(engaged>=3&&foe.length>=4))command(side,'skill');  // 드워프: 적이 다가오면 벽
  }
  // ---- 수비: 적이 기지 앞으로 오면 매치업에 맞는 묶음을 한 번에 ----
+ const adW=()=>{  // 적응형 AI의 유닛 비율: 상대 구성을 보고 정함
+  const fv=val(foe);
+  // 상대 구성 분석
+  const fMass=foe.length>=6||(foe.length>=3&&fv/foe.length<75*mult(o.age)),fBig=foe.filter(u=>u.max+(u.shMax||0)>=300).length;
+  const fRangedShare=foe.length?fRanged/foe.length:0;
+  const R=AI_ROLE[f]||AI_ROLE[0];  // [앞줄, 원거리, 범위, 보조]
+  const is=(i,k)=>R[k].includes(i);
+  let w=((AI_BASE[f]||AI_BASE[0])[p.age-1]).slice();
+  w=w.map((x,i)=>{if(!x)return 0;
+   if(fMass&&is(i,2))x*=1.9;                 // 물량에는 범위 공격
+   if(outR&&is(i,1))x*=2;                    // 상대 원거리보다 멀리 쏘면 원거리로 받아침
+   else if(fRangedShare>.55&&is(i,0))x*=1.6; // 원거리 위주에는 앞줄을 두껍게 (기사 돌격 등)
+   if(fBig>=2&&is(i,1))x*=1.4;               // 큰 적에게는 꾸준한 원거리 화력
+   if(fRangedShare<.3&&foe.length>=3&&is(i,1))x*=1.3; // 근접 위주면 원거리로 받아침
+   return x});
+  const frontN=own.filter(u=>is(u.ui,0)||u.d===SPIRIT).length,backN=own.length-frontN;
+  if(frontN<Math.max(1,backN/(outR?4:2)))w=w.map((x,i)=>is(i,0)?x*2:x);   // 앞줄이 모자라면 앞줄부터
+  if(f===3&&cnt(3)>=2)w[3]=0;                                   // 엘프 장로는 두 명이면 충분
+  return w};
+ const pickN=(w,ex)=>{let best=-1,bv=-1e9;const tot=own.length+ex.length+1,sw=w.reduce((a,b)=>a+b,0);w.forEach((x,i)=>{if(!x||!open(i)||(capOf(U[i])&&cnt(i)+ex.filter(j=>j===i).length>=capOf(U[i])))return;const v=x/sw*tot-cnt(i)-ex.filter(j=>j===i).length;if(v>bv){bv=v;best=i}});return best};
+ const packN=(w,n)=>{const l=[];for(let k=0;k<n;k++){const i=pickN(w,l);if(i<0)break;l.push(i)}return l};
+ if(f===0||f===2||f===3){  // ---- 적응형 AI 수비: 적이 기지 쪽으로 오면 돈을 모아 두었다가 기지 앞에서 한꺼번에 맞섬 ----
+  const fn=foeNear.filter(u=>!u.under);
+  if(fn.length){const close=Math.min(...fn.map(dx)),need=val(fn)*1.3-val(ownNear);
+   if(need>0){
+    const st=S.st&&S.st[side];
+    if(p.age<3&&p.gold>=upCost(p.age)&&close>W*0.22&&((st&&st.mode==='tech')||p.age<o.age)){command(side,'age');if(st){st.mode='army';st.ageT=t}return}  // 시대 돈이 모였으면 먼저 올림
+    if(close>W*0.3)return;
+    const w=adW();let v=0,ex=[];while(v<need&&ex.length<12){const i=pickN(w,ex);if(i<0||p.gold<costOf(side,i))break;buy(i);ex.push(i);v+=U[i].cost*mult(p.age)}
+    return}}
+ }
  const threat=val(foeNear)*1.15-val(ownNear);
  if(foeNear.length&&threat>0){
   const ageDue=f!==1&&p.age<3&&(p.age<o.age||t>(p.age===1?(f===4?90:95):250));  // 몬스터 제외: 시대를 올릴 때가 되면 수비 중에도 돈을 모음
@@ -475,6 +514,7 @@ function think(side){
   const front=ownNear.filter(u=>u.d.range<60).length,ranged=ownNear.length-front;
   let packs=((AI_DEF[f]||[])[of]||(f===4?[[0,1],[0,0,1]]:[[0,1],[1,1]])).map(k=>k.slice());
   if(front>ranged+1||fMelee>fRanged*2)packs.sort((a,b)=>b.filter(i=>i===1).length-a.filter(i=>i===1).length);  // 앞줄이 충분하거나 적이 근접 위주면 원거리 많은 묶음
+  else if(outR)packs.sort((a,b)=>b.filter(i=>i===1).length-a.filter(i=>i===1).length);  // 사거리가 더 길면 원거리로 받아침
   else if(ranged>front+1||fRanged>fMelee)packs.sort((a,b)=>b.filter(i=>i===0).length-a.filter(i=>i===0).length);  // 앞을 막을 근접이 모자라면 근접 많은 묶음
   if(p.age>=2&&f<3)packs=packs.map(k=>{const q=k.slice(),z=q.indexOf(0);if(z>=0)q[z]=2;return q});    // 2시대부터는 앞줄을 탱커로
   // 크게 밀려오면 매치업 묶음을 한 번에, 아니면 지금 줄에 모자란 유닛을 하나씩 보충
@@ -489,23 +529,7 @@ function think(side){
  if(f===1){if(!(p.eco>=ECO.length)&&safe&&!foeNear.length&&t>30&&!(plan==='러시'&&p.age<2)&&p.gold>=ECO[p.eco||0].cost+60){command(side,'eco');return}}  // 수입 증가
  else if((p.eco||0)<Math.min(ECO.length,p.age+(f===4?0:1))&&safe&&!foeNear.length&&t>8&&val(own)>=val(foe)*.8){if(p.gold>=ECO[p.eco||0].cost)command(side,'eco');return}  // 수입 증가: 시대마다 한 단계씩, 안전하고 병력이 밀리지 않을 때 돈을 모아서
  if(f!==1&&o.base<300){want([1,1,1,1]);return}  // 상대 기지가 거의 무너지면 시대 대신 병력을 계속 보내 마무리
- if(f===0){  // ---- 인간 ----
-  const t1=plan==='압박'?150:plan==='수비'?85:100,t2=plan==='수비'?250:230;
-  const goAge=p.age<3&&(p.age===1?t>t1:t>t2)&&!(plan==='압박'&&armyUp&&p.age===1&&t<200);
-  if(goAge){if(p.gold>=upCost(p.age)&&!foe.some(u=>dx(u)<W*0.18))command(side,'age');return}  // 시대 올릴 돈 모으기 (막는 건 수비가 함)
-  if(p.age===1){
-   if(plan==='압박')wave([0,1,1]);                        // 민병 1 + 궁수 2를 계속 보내 견제
-   else if(plan==='수비'){if(cnt(1)<2||(!armyUp&&p.gold>230))want([1,2,0,0])}   // 궁수 라인만 유지하고 돈은 시대에
-   else{if(!armyUp||p.gold>200)want([1,2,0,0])}
-  }else if(p.age===2){
-   const k=of===1?[2,1,1]:of===2?[2,1,1,1]:[2,1,1];   // 기사가 앞에서 막고 궁수가 뒤에서
-   if(!armyUp||p.gold>400)wave(cnt(2)<=cnt(1)/3?k:[1,1])
-  }else{
-   const cannons=of===1?2:1;                           // 몬스터 물량엔 대포 2, 그 외엔 1
-   if(cnt(3)<cannons&&cnt(2)>=1)wave([3]);
-   else if(!armyUp||p.gold>450)wave(cnt(2)<=cnt(1)/3?[2,1,1]:[1,1,1]);
-  }
- }else if(f===1){  // ---- 몬스터 ----
+ if(f===1){  // ---- 몬스터 ----
   const tech=plan==='테크';
   const stuck=o.base>880&&of!==2;
   const saveAge=p.age===1?(t>(tech?75:stuck?95:160)||(o.age>1&&t>80)):p.age===2&&(t>(tech?230:stuck?260:360)||o.age>2);
@@ -519,35 +543,31 @@ function think(side){
    if(!tech||armyUp||p.gold>350)wave(k);
   }else wave(cnt(3)<2?[3,2,1]:of===2?[3,1,1]:[2,2,0,1,1]);
   if(p.gold>900)want([3,2,1.2,.8]);
- }else if(f===3){  // ---- 엘프: 정령이 앞을 막고 장궁수·마법사가 뒤에서, 3시대엔 장로 ----
-  const goAge=p.age<3&&(p.age===1?t>100:t>260);
-  if(goAge){if(p.gold>=upCost(p.age)&&!foe.some(u=>!u.under&&dx(u)<W*0.2))command(side,'age');return}  // 시대 올릴 돈 모으기 (막는 건 수비가 함)
-  if(p.age===1){if(!armyUp||p.gold>220)want([1.3,1,0,0])}
-  else if(p.age===2){if(!armyUp||p.gold>380)want([1.2,1,1.2,0])}
-  else{if(cnt(3)<1)wave([3]);else if(!armyUp||p.gold>450)want([1.2,1,1.2,.5])}
- }else if(f===4){  // ---- 드워프: 포탑을 믿고 버티다 시대를 올림. 적 원거리가 있으면 광부 ----
-  const goAge=p.age<3&&(p.age===1?t>90:t>230);
-  if(goAge){if(p.gold>=upCost(p.age)&&!foe.some(u=>!u.under&&dx(u)<W*0.15))command(side,'age');return}  // 포탑이 있어서 조금 밀려도 시대를 올림
-  if(p.age===1){if(!armyUp||p.gold>220)want([1.5,1,0,0])}
-  else if(p.age===2){if(!armyUp||p.gold>380)want([1.5,1,fRanged>=2?1.2:.2,0])}
-  else{if(cnt(3)<2)wave([3]);else if(!armyUp||p.gold>450)want([1.5,1,fRanged>=2?1.2:.3,1])}
- }else{  // ---- 기계 ----
-  if(plan==='중장갑'){  // 2시대에 중장갑봇+드론으로 일찍 밀기
-   if(p.age===1){if(!foe.some(u=>dx(u)<W*0.18)&&p.gold>=upCost(1))command(side,'age');else if(own.length<3||val(own)<val(foe)*0.9)want([2,1.3,0,0]);return}
-   if(p.age===2){if(t>300&&safe&&p.gold>=upCost(2)){command(side,'age');return}
-    if(t>300&&!armyUp)return;
-    wave(of===1?[2,0,1]:of===0?[2,1,1]:[2,1,1]);return}
-   if(cnt(2)+cnt(3)>=3&&engaged>=2)want([.5,1.5,1.5,2]);else wave([2,3,1]);return;
+ }else{  // ---- 인간·기계·엘프: 상대 진영과 지금 전장 상황을 보고 작전을 바꾸는 AI ----
+  // 작전: rush(1시대 병력으로 계속 압박) → 막히면 tech(돈을 모아 시대 올리기) → 시대를 올리면 army(새 조합으로 병력 쌓기) → 다시 tech
+  if(!S.st)S.st=[null,null];
+  let st=S.st[side];
+  if(!st){const r=(AI_RUSH[f]||[])[of]||0;st=S.st[side]={mode:Math.random()<r?'rush':'tech',t0:t,b0:o.base,v0:0,ageT:0}}
+  const ov=val(own),fv=val(foe),w=adW();
+  const fMass=foe.length>=6||(foe.length>=3&&fv/foe.length<75*mult(o.age));
+  // 러시 평가: 45초마다 상대 기지에 준 피해를 보고, 막혔으면 테크로 전환
+  if(st.mode==='rush'){
+   if(t-st.t0>=45){if(st.b0-o.base<80&&ov<fv*1.3)st.mode='tech';st.t0=t;st.b0=o.base}
+   if(t>200)st.mode='tech';
+  }else if(st.mode==='army'&&p.age<3){
+   if(t-st.ageT>(p.age===1?60:110)&&!(armyUp&&o.base<700))st.mode='tech';   // 새 조합을 충분히 쌓았으면 다음 시대 준비 (밀고 있으면 계속 밀기)
   }
-  if(of>=3&&p.age===1&&t<110){if(!armyUp||p.gold>250)want([2,1.2,0,0]);return}  // 엘프·드워프 상대: 초반엔 1시대 병력으로 맞섬
-  if(of===1&&p.age===1&&own.length<4&&!armyUp){want([2,1,0,0]);return}  // 몬스터 러시 대비: 전투봇·드론을 조금 세워 두고 시대  // 몬스터 러시 대비: 전투봇·드론을 조금 세워 두고 시대
-  if(p.age<3){if(!foe.some(u=>dx(u)<W*0.18)&&p.gold>=upCost(p.age)){command(side,'age');return}
-   if(own.length<(p.age===1?3:4)||val(own)<val(foe)*0.9)want(p.age===1?[2,1.3,0,0]:[1,1.2,2,0]);  // 시대를 모으면서도 최소 병력은 유지
-   else if(p.age===2&&p.gold>upCost(2)+300)want([1,1,1,0]);return}
-  const main=of===1?[2,3,3,0,1]:[2,2,3,3,1];  // 몬스터 상대는 앞줄 범위 공격을 더
-  if(cnt(2)+cnt(3)>=3&&engaged>=2)want([.5,1.5,1.5,2]);
-  else if(!wave(main)&&p.gold>2000)want([1,1,2,2]);
+  if(st.mode==='tech'&&p.age<3){
+   if(p.gold>=upCost(p.age)&&!foe.some(u=>!u.under&&dx(u)<W*0.2)){command(side,'age');st.mode='army';st.ageT=t;return}
+   return;  // 병력은 적이 다가올 때 수비에서 한꺼번에 뽑음
+  }
+  if(st.mode==='rush'&&p.age===1){const k=(AI_RUSHPACK[f]||[0,1])[cnt(0)<=cnt(1)?0:1];if(!wave(k))return;return}
+  if(p.age===3&&f===2&&cnt(3)<2&&cnt(2)+cnt(0)>=2){wave([3]);return}  // 기계: 앞줄이 있으면 미사일봇을 꼭 섞음
+  if(p.age===3&&f===0&&fMass&&cnt(3)<2&&cnt(2)>=1){wave([3]);return} // 인간: 물량 상대로는 대포 2문
+  if(p.age===3&&f===3&&cnt(3)<1&&own.length>=3){wave([3]);return}   // 엘프: 병력이 모이면 장로부터
+  const pk=packN(w,p.age===1?3:p.age===2?3:3);if(pk.length&&p.gold>=cost(pk))for(const i of pk)buy(i);  // 서너 마리씩 묶어서 함께 보냄
  }
+
 }
 function step(dt){
  if(S.over!==null)return;
@@ -591,9 +611,10 @@ function step(dt){
     S.shots.push({k:'quake',a:x0,b:x0+dir*len,r:0,t:.85,d:.85,side:uside});ev('x');
     for(const e of S.units)if(e.side!==uside&&hit(e)&&!e.d.wall&&!air(e)){const q=(e.x-x0)*dir;if(q>=-10&&q<=len+e.d.size/2){if(dodge(e))continue;hurt(e,dm,src);if(!imm(e))e.stunT=Math.max(e.stunT||0,st)}}}
    if(u.slamT<=0){u.slamT=0;u.slamHit=0}continue}
-  // 엘프 장로: 주기마다 모든 아군 엘프 유닛(정령 포함)에게 보호막 한 겹. 여러 장로가 있어도 최대 2겹까지만
+  // 엘프 장로: 주기마다 모든 아군 엘프 유닛(정령 포함)에게 보호막 한 겹. 여러 장로가 있어도 최대 3겹까지만
   if(d.kind==='elder'){u.blessT=(u.blessT||0)-dt;if(u.blessT<=0){u.blessT=A&&A.elderCd||ELDER_CD;const L=ELDER_SH*mult(S.p[uside].age)*(A&&A.elderMul||1);
-   for(const e of S.units)if(e.side===uside&&e.hp>0&&!e.d.wall&&e.d!==SKELETON){e.eshL=Math.max(e.eshL||0,L);e.esh=Math.min(2*e.eshL,(e.esh||0)+L)}fxAt('bless',u.x,0,uside);ev('m')}}
+   for(const e of S.units)if(e.side===uside&&e.hp>0&&!e.d.wall&&e.d!==SKELETON){e.eshL=Math.max(e.eshL||0,L);e.esh=Math.min(3*e.eshL,(e.esh||0)+L)}u.castT=.8;fxAt('bless',u.x,0,uside);ev('m')}}
+  if(u.castT>0)u.castT-=dt;
   // 정령술사: 정령이 모두 쓰러지면 5초 뒤 다시 소환
   if(d.kind==='summoner'&&!S.units.some(e=>e.owner===u.id&&e.hp>0)){u.sumT-=dt;if(u.sumT<=0){u.sumT=5;
    const big=A&&A.bigSpirit,n=A&&A.spiritN||1;
@@ -744,7 +765,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m);if(mode==='host')for(const c of specs)if(c.open)try{c.send(m)}catch(_){}};  // 방장은 관전자에게도 같은 화면을 보냄
 function snap(){return{t:'s',o:S.over,g:S.gg,w:specs.length,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax),p.eco]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(u.esh>0?8388608:0)|(u.esh>0&&u.esh>u.eshL+.5?16777216:0),u.shMax?Math.round(100*u.sh/u.shMax):-1]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r,t.d?+t.d.toFixed(2):0]),e:S.evq.splice(0)}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -753,7 +774,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;S.gg=m.g;specN=m.w||0;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax,eco])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax,eco}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:fx&16777216?2:fx&8388608?1:0,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r,d])=>({a,b,k,side,t,r,d:d||0}));for(const k of m.e||[])sfxEv(k);
  if(was===null&&S.over!==null)finish();
 }
@@ -958,7 +979,7 @@ function ability(d){
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
  if(d.kind==='ranger')a.push('단검 던지기 (5초마다): 목표가 중거리(40~150)에 있을 때 단검을 던져 피해를 주고, 맞힌 적 앞으로 빠르게 돌진해 공격력 1.5배로 벱니다. 유닛·소환물뿐 아니라 건물과 기지에도 던지며, 건물·기지에는 2배 피해를 줍니다');
- if(d.kind==='elder')a.push(`축복의 보호막 (${ELDER_CD}초마다): 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 2겹까지만 쌓입니다`);
+ if(d.kind==='elder')a.push(`축복의 보호막 (${ELDER_CD}초마다): 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 3겹까지만 쌓입니다`);
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.cast)a.push(`범위 마법: 바닥에 범위 표시가 먼저 뜨고 ${d.cast}초 뒤 마법이 터집니다 (그 사이 피하면 안 맞습니다)`);
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 1마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg}, 공격 간격 ${SPIRIT.cd}초)를 부릅니다. 정령이 쓰러지면 5초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
@@ -1206,6 +1227,7 @@ ranger:["................", "......LLL.......", ".....LgggL......", "....LgggggL
 longbow:["............nn..", "......dddd..w.n.", ".....dddddd.w..n", ".....dsksk..w..n", "....sdssss..w..n", ".....dssSs..w..n", "......SsS...w..n", "....LLgggg..w..n", "...LgLggggggsssn", "...LggggggL.w..n", "....ggMgggL.w..n", "....gggggg..w..n", ".....nn..nn.w..n", ".....nn..nn.w.n.", ".....NN..NN.nn..", "....NNN..NNN...."],
 elfmage:[".............jj.", "......ddd...jIIj", ".....dddddd..jj.", ".....dsksks..n..", "....sdsssss..n..", ".....dssSs...n..", "......SsS....n..", "....ZzzzzzZ.sn..", "...ZzzMzzzzzsn..", "...Zzzzzzzzz.n..", "...zzzzMzzzz.n..", "...zzzzzzzzz.n..", "..zzzzzzzzzzzn..", "..zzzzzzzzzzz...", "..ZZZZZZZZZZZ...", "....NN...NN....."],
 summoner:["..i.........i...", ".iIi..LgLgL.iIi.", "..i...ggggg..i..", "......ddddd.....", ".....dsksksd....", ".....dsssssd....", ".....ddsSsdd....", "....wwwSsSwww...", "...wwIwwwwwIww..", "..swwwIwwwIwwws.", "..s.wwwwMwwww.s.", "....wwwwwwwww...", "...wwwwwwwwwww..", "...wIwwwwwwwIw..", "..wwwwwwwwwwwww.", "..IIIIIIIIIIIII."],
+elder_cast:["............iji.", "......mmmm..jcj.", ".....mmmmmm.iji.", ".....mssksk..n..", "....mmsssss.sn..", "....mmwwwww.sn..", ".....wwwwwwg.n..", "....LgwwwwgL.n..", "...LggwwwggL.n..", "...LgggdgggL.n..", "...LgggdgggL.n..", "...LggggggggLn..", "..LgggggggggLn..", "..LdddddddddL...", "...NN....NN.....", "..NNN...NNN....."],
 elder:["............iji.", "......mmmm..jcj.", ".....mmmmmm..i..", ".....mssksk..n..", "....mmsssss..n..", "....mmwwwww..n..", ".....wwwwwws.n..", "....LgwwwwgLsn..", "...LggwwwggL.n..", "...LgggdgggL.n..", "...LgggdgggL.n..", "...LggggggggLn..", "..LgggggggggLn..", "..LdddddddddLn..", "...NN....NN..n..", "..NNN...NNN..N.."],
 spirit:["................", ".......ii.......", "......iIIi......", ".....iIiiIi.....", "....iIiiiiIi....", "....iIkiikIi....", "....iIiiiiIi....", ".....iIIIIi.....", "...ii.iIIi.ii...", "..iI..iIIi..Ii..", "......iIIi......", ".......iIi......", "........ii......", ".........i......", "................", "................"],
 axe:["................", "..a.........mm..", "..aaAAAAa..mmm..", "...AaaaaA..mmmm.", "...AAAAAA..mmN..", "...sksksS....N..", "...uuuuuuu...N..", "..uuuuuuuu..sN..", ".nnuuuuuunnsN...", "nnnnuuuunnnnN...", "snnnnMMnnnn.....", ".nnnnnnnnnn.....", "..NNNNNNNN......", "...NN..NN.......", "..NNN..NNN......", "..kkk..kkk......"],
@@ -1289,7 +1311,10 @@ function draw(){
   if(u.d===SPIRIT){g.globalAlpha=.35+.15*Math.sin(now/200+u.id);g.fillStyle='#5eead4';g.beginPath();g.ellipse(x,y-z*.6,z*.55,z*.55,0,0,7);g.fill();g.globalAlpha=1}
   {const fly=u.d.name==='드론'?z*.45+Math.sin(now/300+u.id)*2*s:u.d===SPIRIT?z*.25+Math.sin(now/250+u.id)*2*s:0;  // 드론·정령은 떠 있음
    let tp=0;if(tIn||tOut){const ag2=augOf(u),dur=ag2&&ag2.turFast?1:2.5;tp=u.tmD?1-u.turT/u.tmD:Math.min(1,(now-(u.tS||now))/(dur*1000));if(tOut)tp=1-tp}  // 변신 진행도 (해제는 거꾸로)
-   const pose=u.d.kind==='msl'?(tOn?'msl_tur':(tIn||tOut)?['missilebot','msl_t1','msl_t2','msl_tur'][Math.min(3,Math.floor(tp*4))]:'missilebot'):u.d.kind==='dragon'?((u.atk??u.atkT>0)?'dragon_fire':fl?(Math.floor(now/120+u.id)%2?'dragon_up':'dragon_dn'):'dragon'):(u.d.charge&&(u.chg??(u.idle>=2)))?(Math.floor(now/90+u.id)%2?'knight_r1':'knight_r2'):u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
+   const pose=u.d.kind==='msl'?(tOn?'msl_tur':(tIn||tOut)?['missilebot','msl_t1','msl_t2','msl_tur'][Math.min(3,Math.floor(tp*4))]:'missilebot'):u.d.kind==='dragon'?((u.atk??u.atkT>0)?'dragon_fire':fl?(Math.floor(now/120+u.id)%2?'dragon_up':'dragon_dn'):'dragon'):(u.d.charge&&(u.chg??(u.idle>=2)))?(Math.floor(now/90+u.id)%2?'knight_r1':'knight_r2'):u.d.kind==='elder'&&(u.cst??u.castT>0)?'elder_cast':u.d.kind==='hammer'?((u.slU??u.slamT>.25)?'hammer_up':(u.slD??(u.slamT>0&&u.slamT<=.25))?'hammer_slam':'hammer'):PXU[u.d.name];
+   if(u.d.kind==='elder'&&(u.cst??u.castT>0)){const gx2=x+face*z*.31,gy2=y-z*.98,q=(now/700+u.id*.13)%1;g.save();  // 장로 축복 시전: 지팡이 끝에서 빛이 퍼지고 빛줄기가 솟음
+    const gr=g.createRadialGradient(gx2,gy2,0,gx2,gy2,z*.7);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.35,'rgba(147,197,253,.6)');gr.addColorStop(1,'rgba(96,165,250,0)');g.fillStyle=gr;g.beginPath();g.arc(gx2,gy2,z*.7,0,7);g.fill();
+    g.globalAlpha=.5;g.fillStyle='#bfdbfe';g.fillRect(gx2-2*s,gy2-z*1.4,4*s,z*1.4);g.globalAlpha=1;g.fillStyle='#fff';for(let i=0;i<6;i++){const an=i*Math.PI/3+now/300,rr=z*(.25+.35*q);g.fillRect(gx2+Math.cos(an)*rr-1.2*s,gy2+Math.sin(an)*rr-1.2*s,2.4*s,2.4*s)}g.restore()}
    if(u.hst??u.hasteT>0){g.globalAlpha=.55;g.fillStyle='#fff';for(let i=0;i<3;i++){const q=((now/260+i/3+u.id*.2)%1);g.fillRect(x-face*(z*.55+q*z*.5)-4*s,y-z*(.25+i*.25),8*s*(1-q)+2*s,2*s)}g.globalAlpha=1}  // 드워프 가속: 바람 줄
    if(u.eat??u.eatT>0){g.save();g.translate(x,y);g.scale(1.12,.92);g.translate(-x,-y)}
    const spin=u.spin??u.spinT>0;if(spin){g.save();g.translate(x,y);g.scale(Math.cos(now/35)||.1,1);g.translate(-x,-y)}  // 휠윈드: 빙글빙글 회전
@@ -1308,11 +1333,17 @@ function draw(){
    g.arc(x+face*z*.15,y-z*.5,z*.62,face>0?-.9:Math.PI-.9,face>0?.9:Math.PI+.9);g.stroke();g.lineWidth=1}
   if(ag&&ag.regen&&u.hp<u.max){g.font=`${10*s}px system-ui`;g.globalAlpha=.8;g.fillText('💚',x-z*.4,y-z*.4-((now/20+u.id*13)%18)*s);g.globalAlpha=1}
   const psn=u.psn??u.poison>0,chg=u.chg??(u.d.charge&&u.idle>=2);
-  const sf=u.shp!==undefined?(u.shp<0?null:u.shp/100):(u.shMax?u.sh/u.shMax:null);  // 기계: 보호막 체력 비율
-  g.fillStyle=psn?'#15803d':sf!==null?'#22c55e':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),sf!==null?4:3);
-  if(sf!==null){g.fillStyle='#dbeafe';g.fillRect(x-z/2,y-z-11,z,2);g.fillStyle='#2563eb';g.fillRect(x-z/2,y-z-11,z*Math.max(0,sf),2)}  // 초록 체력바 위, 2px 띄운 얇은 파란 보호막 체력
-  {const es=u.es??(u.esh>0?(u.esh>u.eshL+.5?2:1):0);if(es){g.globalAlpha=.1+.05*es;g.fillStyle='#fde68a';g.beginPath();g.arc(x,y-z*.45,z*.62,0,7);g.fill();g.globalAlpha=.7;g.strokeStyle='#facc15';g.lineWidth=1.5*s;g.beginPath();g.arc(x,y-z*.45,z*.62,0,7);g.stroke();
-   if(es>1){g.strokeStyle='#fff7d6';g.lineWidth=1.2*s;g.beginPath();g.arc(x,y-z*.45,z*.62+3*s,0,7);g.stroke()}g.globalAlpha=1;g.lineWidth=1}}  // 엘프 장로의 보호막 (2겹이면 테두리 두 줄)
+  const es=u.es??esL(u),mech=S.p[u.side].f===2&&u.d!==SKELETON;
+  const sf=u.shp!==undefined?(u.shp<0?null:u.shp/100):(u.shMax?u.sh/u.shMax:u.esh>0?u.esh/(3*u.eshL):null);  // 보호막 체력 비율 (기계 보호막 / 엘프 장로 보호막)
+  if(sf>0){  // 보호막: 반투명한 파란 구체가 유닛을 감쌈 (기계·엘프 공통). 엘프는 겹 수만큼 테두리
+   const R=z*.68,cy=y-z*.48,pu=1+.03*Math.sin(now/260+u.id);g.save();g.globalAlpha=.16+.16*Math.min(1,sf);
+   const gr=g.createRadialGradient(x-R*.3,cy-R*.35,R*.1,x,cy,R*pu);gr.addColorStop(0,'#e0f2fe');gr.addColorStop(.6,'#60a5fa');gr.addColorStop(1,'#1d4ed8');
+   g.fillStyle=gr;g.beginPath();g.arc(x,cy,R*pu,0,7);g.fill();g.globalAlpha=.55+.3*Math.min(1,sf);g.strokeStyle='#93c5fd';g.lineWidth=1.5*s;g.beginPath();g.arc(x,cy,R*pu,0,7);g.stroke();
+   for(let i=1;i<es;i++){g.globalAlpha=.45;g.strokeStyle='#bfdbfe';g.lineWidth=1*s;g.beginPath();g.arc(x,cy,R*pu+i*2.6*s,0,7);g.stroke()}
+   g.globalAlpha=.7;g.fillStyle='#fff';g.beginPath();g.ellipse(x-R*.38,cy-R*.42,R*.16,R*.09,-.6,0,7);g.fill();g.restore()}
+  g.fillStyle=psn?'#15803d':sf!==null&&mech?'#22c55e':col(u.side);g.fillRect(x-z/2,y-z-7,z*Math.max(0,u.hp/u.max),sf!==null&&mech?4:3);
+  if(sf!==null&&(mech||sf>0)){g.fillStyle='#dbeafe';g.fillRect(x-z/2,y-z-12,z,3);g.fillStyle='#2563eb';g.fillRect(x-z/2,y-z-12,z*Math.max(0,sf),3);  // 체력바 위 파란 보호막 체력
+   if(es>1){g.fillStyle='#fff';for(let i=1;i<3;i++)g.fillRect(x-z/2+z*i/3-.5,y-z-12,1,3)}}  // 초록 체력바 위, 2px 띄운 얇은 파란 보호막 체력
   if(psn){g.font='12px system-ui';g.fillText('☠️',x-z/2-4,y-z-4)}
   const slw=u.slw??u.slowT>0,brn=u.brn??u.burn>0,stn=u.stn??u.stunT>0;
   if(stn){g.font=`${13*s}px system-ui`;g.fillText('💫',x+Math.sin(now/120)*6*s,y-z-14*s)}
