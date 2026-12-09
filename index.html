@@ -218,7 +218,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.59';
+const VERSION='0.60';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -238,8 +238,8 @@ const F=[
   U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock',kind:'guard'}),
   U('미사일봇','🚀',3,300,240,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
-  U('장궁수','🏹',1,60,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
-  U('정령술사','🌿',1,90,70,14,130,20,1.6,36,{kind:'summoner',fx:'wisp'}),
+  U('장궁수','🏹',1,70,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
+  U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('엘프 마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('엘프 장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
@@ -250,7 +250,7 @@ const F=[
 const NF=4;  // 드워프(4)는 재설계 중이라 선택 목록에서 숨김
 // 소환·설치물: 정령(정령술사가 부름), 바위 방벽(드워프 특수기)
 const SPIRIT=U('정령','🧚',1,0,70,12,22,42,1,22,{kind:'spirit'});
-const ELDER_SH=40,ELDER_CD=6,esL=u=>u.esh>0?Math.min(3,Math.ceil(u.esh/u.eshL-.01)):0;  // 남은 보호막 겹 수
+const ELDER_SH=40,ELDER_CD=6,ELDER_DUR=2,esL=u=>u.esh>0?Math.min(3,Math.ceil(u.esh/u.eshL-.01)):0;  // 남은 보호막 겹 수
   // 엘프 장로: 보호막 한 겹(시대 배율 적용), 부여 주기(초). 최대 3겹
 const WALL=U('바위 방벽','🪨',1,0,600,0,0,0,99,34,{wall:true});
 // 증강: [진영, 유닛 번호, 이름, 아이콘, 설명, 효과]
@@ -580,6 +580,7 @@ function step(dt){
  for(const u of S.units){
   if(u.hp<=0)continue;
   if(u.d===SKELETON){u.hp-=dt;if(u.hp<=0)continue}
+  if(u.esh>0){u.esT-=dt;if(u.esT<=0)u.esh=0}  // 엘프 장로의 보호막은 마지막으로 받은 뒤 2초 동안만 유지
   if(u.hasteT>0)u.hasteT-=dt;  // 드워프: 공격 후 이동속도 2배
   if(u.gfxT>0)u.gfxT-=dt;if(u.spinT>0)u.spinT-=dt;
   if(u.d.kind==='msl'){  // 미사일봇 터렛: 1 변신 중 → 2 터렛(5초) → 3 해제 중 → 재사용 대기 5초
@@ -613,7 +614,7 @@ function step(dt){
    if(u.slamT<=0){u.slamT=0;u.slamHit=0}continue}
   // 엘프 장로: 주기마다 모든 아군 엘프 유닛(정령 포함)에게 보호막 한 겹. 여러 장로가 있어도 최대 3겹까지만
   if(d.kind==='elder'){u.blessT=(u.blessT||0)-dt;if(u.blessT<=0){u.blessT=A&&A.elderCd||ELDER_CD;const L=ELDER_SH*mult(S.p[uside].age)*(A&&A.elderMul||1);
-   for(const e of S.units)if(e.side===uside&&e.hp>0&&!e.d.wall&&e.d!==SKELETON){e.eshL=Math.max(e.eshL||0,L);e.esh=Math.min(3*e.eshL,(e.esh||0)+L)}u.castT=.8;fxAt('bless',u.x,0,uside);ev('m')}}
+   for(const e of S.units)if(e.side===uside&&e.hp>0&&!e.d.wall&&e.d!==SKELETON){e.eshL=Math.max(e.eshL||0,L);e.esh=Math.min(3*e.eshL,(e.esh||0)+L);e.esT=ELDER_DUR}u.castT=.8;fxAt('bless',u.x,0,uside);ev('m')}}
   if(u.castT>0)u.castT-=dt;
   // 정령술사: 정령이 모두 쓰러지면 5초 뒤 다시 소환
   if(d.kind==='summoner'&&!S.units.some(e=>e.owner===u.id&&e.hp>0)){u.sumT-=dt;if(u.sumT<=0){u.sumT=5;
@@ -979,7 +980,7 @@ function ability(d){
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
  if(d.kind==='ranger')a.push('단검 던지기 (5초마다): 목표가 중거리(40~150)에 있을 때 단검을 던져 피해를 주고, 맞힌 적 앞으로 빠르게 돌진해 공격력 1.5배로 벱니다. 유닛·소환물뿐 아니라 건물과 기지에도 던지며, 건물·기지에는 2배 피해를 줍니다');
- if(d.kind==='elder')a.push(`축복의 보호막 (${ELDER_CD}초마다): 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 3겹까지만 쌓입니다`);
+ if(d.kind==='elder')a.push(`축복의 보호막 (${ELDER_CD}초마다): 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 ${ELDER_DUR}초 동안 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 3겹까지만 쌓입니다`);
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.cast)a.push(`범위 마법: 바닥에 범위 표시가 먼저 뜨고 ${d.cast}초 뒤 마법이 터집니다 (그 사이 피하면 안 맞습니다)`);
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 1마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg}, 공격 간격 ${SPIRIT.cd}초)를 부릅니다. 정령이 쓰러지면 5초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
@@ -1227,8 +1228,8 @@ ranger:["................", "......LLL.......", ".....LgggL......", "....LgggggL
 longbow:["............nn..", "......dddd..w.n.", ".....dddddd.w..n", ".....dsksk..w..n", "....sdssss..w..n", ".....dssSs..w..n", "......SsS...w..n", "....LLgggg..w..n", "...LgLggggggsssn", "...LggggggL.w..n", "....ggMgggL.w..n", "....gggggg..w..n", ".....nn..nn.w..n", ".....nn..nn.w.n.", ".....NN..NN.nn..", "....NNN..NNN...."],
 elfmage:[".............jj.", "......ddd...jIIj", ".....dddddd..jj.", ".....dsksks..n..", "....sdsssss..n..", ".....dssSs...n..", "......SsS....n..", "....ZzzzzzZ.sn..", "...ZzzMzzzzzsn..", "...Zzzzzzzzz.n..", "...zzzzMzzzz.n..", "...zzzzzzzzz.n..", "..zzzzzzzzzzzn..", "..zzzzzzzzzzz...", "..ZZZZZZZZZZZ...", "....NN...NN....."],
 summoner:["..i.........i...", ".iIi..LgLgL.iIi.", "..i...ggggg..i..", "......ddddd.....", ".....dsksksd....", ".....dsssssd....", ".....ddsSsdd....", "....wwwSsSwww...", "...wwIwwwwwIww..", "..swwwIwwwIwwws.", "..s.wwwwMwwww.s.", "....wwwwwwwww...", "...wwwwwwwwwww..", "...wIwwwwwwwIw..", "..wwwwwwwwwwwww.", "..IIIIIIIIIIIII."],
-elder_cast:["............iji.", "......mmmm..jcj.", ".....mmmmmm.iji.", ".....mssksk..n..", "....mmsssss.sn..", "....mmwwwww.sn..", ".....wwwwwwg.n..", "....LgwwwwgL.n..", "...LggwwwggL.n..", "...LgggdgggL.n..", "...LgggdgggL.n..", "...LggggggggLn..", "..LgggggggggLn..", "..LdddddddddL...", "...NN....NN.....", "..NNN...NNN....."],
-elder:["............iji.", "......mmmm..jcj.", ".....mmmmmm..i..", ".....mssksk..n..", "....mmsssss..n..", "....mmwwwww..n..", ".....wwwwwws.n..", "....LgwwwwgLsn..", "...LggwwwggL.n..", "...LgggdgggL.n..", "...LgggdgggL.n..", "...LggggggggLn..", "..LgggggggggLn..", "..LdddddddddLn..", "...NN....NN..n..", "..NNN...NNN..N.."],
+elder_cast:["............iji.", "......mmmm..jcj.", ".....mmmmmm.iji.", ".....mssksk..n..", "....mmsssss.sn..", "....mmwwwww.sn..", ".....wwwwwwg.n..", "....LgwwwwgL.n..", "...LggwwwggL.n..", "...LgggdgggL.n..", "...LgggdgggL.n..", "...LggggggggLn..", "..LgggggggggLn..", "..LdddddddddL...", "...NN....NN.....", "...NNN...NNN...."],
+elder:["............iji.", "......mmmm..jcj.", ".....mmmmmm..i..", ".....mssksk..n..", "....mmsssss..n..", "....mmwwwww..n..", ".....wwwwwws.n..", "....LgwwwwgLsn..", "...LggwwwggL.n..", "...LgggdgggL.n..", "...LgggdgggL.n..", "...LggggggggLn..", "..LgggggggggLn..", "..LdddddddddLn..", "...NN....NN..n..", "...NNN...NNN.N.."],
 spirit:["................", ".......ii.......", "......iIIi......", ".....iIiiIi.....", "....iIiiiiIi....", "....iIkiikIi....", "....iIiiiiIi....", ".....iIIIIi.....", "...ii.iIIi.ii...", "..iI..iIIi..Ii..", "......iIIi......", ".......iIi......", "........ii......", ".........i......", "................", "................"],
 axe:["................", "..a.........mm..", "..aaAAAAa..mmm..", "...AaaaaA..mmmm.", "...AAAAAA..mmN..", "...sksksS....N..", "...uuuuuuu...N..", "..uuuuuuuu..sN..", ".nnuuuuuunnsN...", "nnnnuuuunnnnN...", "snnnnMMnnnn.....", ".nnnnnnnnnn.....", "..NNNNNNNN......", "...NN..NN.......", "..NNN..NNN......", "..kkk..kkk......"],
 xbow:["................", "................", "...AAAAA........", "..AaaaaaA.......", "..AAAAAAA.......", "..sksksS........", "..uuuuuu.....a..", ".uuuuuuuu....a..", ".nnuuuunnsnnnNa.", "nnnnuunnnsANNNNa", "nnnnnnnnn.N..a..", ".nnnnnnnn....a..", ".NNNNNNNN.......", "..NN..NN........", ".NNN..NNN.......", ".kkk..kkk......."],
