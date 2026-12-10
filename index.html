@@ -154,7 +154,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 20초 게이지)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 10초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -307,7 +307,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.76';
+const VERSION='0.77';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -331,7 +331,7 @@ const F=[
   U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
- {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 10% 회복. 밀물 게이지는 최대 20초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 20초 동안 밀물을 부를 수 없고(썰물 고정), 고정이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
+ {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 10% 회복. 밀물 게이지는 최대 10초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 20초 동안 밀물을 부를 수 없고(썰물 고정), 고정이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
   U('삼지창병','🔱',1,65,135,19,24,26,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,140,24,1.4,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,140,170,30,24,22,1.2,26,{kind:'diver'}),
@@ -378,7 +378,7 @@ const AUG_LIST=[
  [3,2,'폭렬 마법','🔥','마법 피해가 공격력의 2.5배가 되고 크게 폭발합니다. 대신 공격 간격이 8초가 됩니다',{blast:1,dmgMul:2.5}],
  [3,2,'마력 폭주','💥','마법 범위가 75% 넓어집니다',{splashMul:1.75,ring:'#a855f7'}],
  [3,1,'정령 둘','🧚','정령을 2마리씩 소환합니다',{spiritN:2}],
- [3,1,'거대 정령','🌳','훨씬 강한 거대 정령을 소환합니다 (체력 3배, 공격력 2배, 크기 1.4배)',{bigSpirit:1}],
+ [3,1,'거대 정령','🌳','훨씬 강한 거대 정령을 소환합니다 (체력 2배, 공격력 1.5배, 크기 1.4배)',{bigSpirit:1}],
  [3,3,'두터운 축복','🛡️','장로가 주는 보호막 한 겹이 50% 두꺼워집니다',{elderMul:1.5}],
  [3,3,'빠른 축복','✨','보호막이 끝난 뒤 다시 주기까지의 대기 시간이 6초로 줄어듭니다 (기본 8초)',{elderCd:6}],
  [4,0,'삼중 찌르기','🔱','삼지창이 뒤의 적 2명까지 꿰뚫습니다 (기본 1명)',{triple:1}],
@@ -411,7 +411,7 @@ const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 // 어인족 조류: 평소에는 썰물. '밀물 부르기' 버튼으로 밀물을 켜고 끔
 // p.tc: 밀물 게이지(초, 최대 TMAX). 밀물 동안 1초에 1씩 줄고, 꺼 두면 1초에 1씩 다시 참. 게이지를 다 쓰면 TLOCK초 동안 썰물 고정(p.lk)
 // p.on: 밀물을 켰는지, p.sg: 해일로 일어난 밀물 남은 시간 (그동안 게이지는 줄지 않음)
-const TMAX=20,TLOCK=20,SURGE=10,tideHi=p=>p.sg>0||!!p.on;
+const TMAX=10,TLOCK=20,SURGE=10,tideHi=p=>p.sg>0||!!p.on;
 const tideStep=(p,dt)=>{if(p.f!==4)return;if(p.tc===undefined)p.tc=TMAX;
  if(p.sg>0){p.sg=Math.max(0,p.sg-dt);return}
  if(p.on){p.tc-=dt;if(p.tc<=0){p.tc=0;p.on=0;p.lk=TLOCK}}
@@ -754,7 +754,7 @@ function step(dt){
   if(d.kind==='summoner'&&!S.units.some(e=>e.owner===u.id&&e.hp>0)){u.sumT-=dt;if(u.sumT<=0){u.sumT=5;
    const big=A&&A.bigSpirit,n=A&&A.spiritN||1;
    for(let i=0;i<n;i++){const sp=spawn(uside,SPIRIT,Math.min(W-70,Math.max(70,u.x+dir*(16+i*12))));sp.owner=u.id;sp.lane=(u.lane+1+i)%4;
-    if(big){sp.hp*=3;sp.max*=3;sp.dmg*=2;sp.big=1.4}fxAt('summon',sp.x,big?1:0,uside)}ev('m')}}
+    if(big){sp.hp*=2;sp.max*=2;sp.dmg*=1.5;sp.big=1.4}fxAt('summon',sp.x,big?1:0,uside)}ev('m')}}
   // 광부: 땅속(무적)으로 적 원거리 유닛 앞까지 가서 튀어나와 공격하고, 처리하면 다시 땅속으로
   // 광부: 땅속(무적)으로 1순위 원거리 → 2순위 근접 → 없으면 적 기지 앞까지 가서 튀어나와 공격.
   //       목표를 처리하면 1.5초 동안 땅을 파고(그동안은 맞음) 다시 땅속으로
@@ -1252,17 +1252,46 @@ const TUT=()=>[
 <li>초반엔 싼 1시대 유닛으로 버티면서 수입 증가를 1~2단계 사 두면 편합니다.</li>
 <li>상대 종족과 유닛을 보고 맞춰 뽑으세요. 원거리가 많으면 빠른 근접으로, 근접이 많으면 범위 공격으로 맞섭니다.</li>
 <li>특수기는 싸움이 크게 붙었을 때 쓰면 가장 효과가 큽니다.</li></ul>`]];
+// 더보기 › 종족 가이드: 종족마다 한눈에 보기 → 유닛 역할 → 운영 순서 → 특수기·고유 능력 → 상대별 요령
+const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}</b>`,pc=`<div class="pics">${f.units.map(d=>`<span>${pxH(uPx(d))}${d.name}</span>`).join('')}</div>`,vs=k=>`${pxH(F[k].px)} <b>${F[k].name}</b>`;
+ const G={
+ 0:[['🧑','한눈에 보기',`${pc}<ul><li><b>돈이 가장 빨리 모이는 종족</b>입니다. 1분마다 세금 100골드가 들어오고, 수입 증가와 함께 쓰면 골드가 넉넉합니다.</li><li>앞에서 민병·기사가 막고, 뒤에서 궁수·대포가 쏘는 <b>정석 조합</b>이 강합니다.</li><li>👍 강점: 넉넉한 골드, 앞뒤가 고른 유닛 구성</li><li>👎 약점: 1시대 유닛이 평범해서 초반 물량 러시에 밀릴 수 있습니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (50골드): 싸고 단단한 앞줄. 초반 내내 뽑아도 손해가 없습니다.</li><li>${u(1)} (75골드): 사거리 150. 앞줄 뒤에서 꾸준히 피해를 넣습니다. 앞줄 없이 혼자 두면 금방 쓰러집니다.</li><li>${u(2)} (160골드, 2시대): 2초 동안 싸우지 않으면 돌격 상태가 되어 다음 공격이 2배입니다. 앞줄이 비었을 때 밀어 넣으면 강합니다.</li><li>${u(3)} (200골드, 3시대): 사거리 160, 범위 35. 건물·기지에 1.5배 피해를 줘서 마무리에 좋습니다.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>초반</b>: 민병 2 + 궁수 1~2로 버티면서 수입 증가를 1~2단계 사 둡니다.</li><li><b>중반</b>: 세금이 들어오는 때에 맞춰 2시대로 올리고, 기사로 앞줄을 바꿉니다.</li><li><b>후반</b>: 3시대에 대포 3대를 뒤에 두고 기사·민병으로 앞을 지키며 밀어붙입니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>화살비</b> (40초): 모든 적 유닛에게 55 피해(시대 배율). 체력이 낮은 적이 많을 때(고블린, 독침꾼, 장궁수 떼) 쓰면 한 번에 정리됩니다.</li><li><b>세금</b>: 1분마다 100골드. 위쪽 세금 타이머를 보고, 곧 들어올 때 시대 발전이나 수입 증가를 미리 계획하세요.</li></ul>`],
+  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 초반 고블린 러시를 민병 앞줄과 화살비로 막으면, 그다음은 골드 차이로 이깁니다.</li><li>${vs(2)}: 보호막 체력이 단단하니 대포의 범위 피해로 깎으세요. 적이 보호막 특수기를 쓰면 3초 기다렸다 싸웁니다.</li><li>${vs(3)}: 장궁수 사거리(200)가 궁수보다 기니, 기사 돌격으로 파고드세요.</li><li>${vs(4)}: 밀물을 켰을 때는 무리하지 말고, 게이지를 다 써서 썰물이 고정됐을 때 밀어붙이세요.</li></ul>`]],
+ 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>쓰러진 유닛이 25% 확률로 해골이 되어 3초 더 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (30골드): 빠른 소모품 앞줄. 쉬지 않고 계속 보내 상대를 바쁘게 만듭니다.</li><li>${u(1)} (60골드): 사거리 115. 맞은 적은 2초 동안 초당 8 독 피해를 받습니다.</li><li>${u(2)} (150골드, 2시대): 체력 400의 든든한 앞줄. 체력 20% 이하 적을 한 번 잡아먹고 회복합니다.</li><li>${u(3)} (220골드, 3시대): 범위 50 불을 뿜고, 싸우는 중 5초씩 날아올라 근접 공격을 피합니다. 건물·기지에 1.5배.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>초반</b>: 시작부터 고블린과 독침꾼을 계속 보내 상대가 수입 증가나 시대 발전을 못 하게 압박합니다.</li><li><b>중반</b>: 상대가 버티면 2시대로 올려 트롤을 앞줄로 세웁니다.</li><li><b>후반</b>: 드래곤으로 뒷줄과 기지를 태웁니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 해골은 피해를 받지 않으니, 앞줄이 무너질 때 시간을 벌어 줍니다.</li></ul>`],
+  ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비를 쓴 직후 40초가 기회입니다. 그때 몰아치세요.</li><li>${vs(2)}: 전투봇·중장갑봇의 범위 피해에 고블린이 녹으니, 트롤을 앞세우세요.</li><li>${vs(3)}: 마법사 범위를 조심하고, 빠른 고블린으로 장궁수를 덮치세요.</li><li>${vs(4)}: 크라켄은 느리니 독침꾼으로 멀리서 깎고, 공포가 끝난 뒤 다시 들어가세요.</li></ul>`]],
+ 2:[['🤖','한눈에 보기',`${pc}<ul><li><b>비싸고 단단한 정예</b> 종족입니다.</li><li>모든 유닛 체력의 절반이 보호막 체력(파란색)이라 싸움 사이에 다시 차오릅니다. 대신 일반 체력은 회복되지 않습니다.</li><li>👍 강점: 오래 버티는 앞줄, 범위 피해가 많음</li><li>👎 약점: 비싸서 숫자가 적고, 한 번 깎인 일반 체력은 돌아오지 않습니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (80골드): 근접 범위 공격(35). 고블린 같은 물량을 잘 지웁니다.</li><li>${u(1)} (95골드): 사거리 140의 원거리 딜러.</li><li>${u(2)} (210골드, 2시대): 주변 50 안 아군이 받을 피해를 대신 맞는 방패. 범위 55 공격도 합니다.</li><li>${u(3)} (250골드, 3시대): 사거리 170, 범위 40. 🚀 터렛 변신(T)을 하면 사거리가 50 늘고 건물로 취급됩니다.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>초반</b>: 전투봇 1 + 드론 1로 시작합니다. 싸움을 끊어 가며 보호막 체력이 다시 찰 시간을 법니다.</li><li><b>중반</b>: 2시대에 중장갑봇을 앞에 세워 뒷줄을 지킵니다.</li><li><b>후반</b>: 미사일봇을 뒤에 두고, 적이 다가오면 터렛으로 바꿔 멀리서 쏩니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>보호막</b> (50초): 3초 동안 받는 피해 55% 감소. 적의 화살비·광폭화·큰 범위 공격에 맞춰 쓰세요.</li><li><b>재생 보호막</b>: 초당 최대 체력의 3%씩 다시 찹니다. 무리한 돌격보다 끊어서 싸우는 편이 유리합니다.</li></ul>`],
+  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 범위 공격이 많아 유리하지만, 초반 러시를 먼저 버텨야 합니다.</li><li>${vs(0)}: 터렛은 건물이라 대포에게 1.5배 피해를 받습니다. 대포가 보이면 터렛을 아끼세요.</li><li>${vs(3)}: 장궁수 사거리에 드론이 밀리니, 중장갑봇으로 앞을 막고 전진하세요.</li><li>${vs(4)}: 심해 사냥꾼이 드론·미사일봇을 노리니, 뒷줄 근처에 전투봇을 두세요.</li></ul>`]],
+ 3:[['🧝','한눈에 보기',`${pc}<ul><li><b>회피와 긴 사거리</b>의 원거리 종족입니다. 모든 유닛이 15% 확률로 공격을 피합니다.</li><li>정령이 앞줄을 맡고, 장궁수·마법사가 뒤에서 쏩니다.</li><li>👍 강점: 강한 원거리 화력, 덩굴 속박</li><li>👎 약점: 체력이 낮아 앞줄(정령)이 무너지면 한꺼번에 위험해집니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (70골드): 사거리 200. 적이 바짝 붙으면 뒤로 빠르게 물러납니다.</li><li>${u(1)} (90골드): 정령을 불러 앞줄을 맡깁니다. 정령이 쓰러지면 5초 뒤 다시 소환합니다.</li><li>${u(2)} (150골드, 2시대): 0.6초 뒤 범위 45에 40 피해 폭발. 뭉친 적에게 강합니다.</li><li>${u(3)} (170골드, 3시대): 모든 아군에게 보호막(40×시대 배율)을 1.5초 동안 주고, 끝나면 8초 뒤 다시 줍니다.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>초반</b>: 정령술사로 앞줄을 먼저 만들고, 장궁수를 뒤에 쌓습니다.</li><li><b>중반</b>: 2시대에 마법사를 더해 뭉친 적을 범위로 지웁니다.</li><li><b>후반</b>: 장로로 보호막을 돌리며 큰 싸움을 이깁니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>덩굴 속박</b> (45초): 모든 적이 3초 동안 움직이지 못합니다 (공격은 함). 적이 장궁수 사거리 안에 막 들어왔을 때, 또는 돌격하는 기사·고블린 떼에 쓰세요.</li><li><b>회피 15%</b>: 운에 따라 다르니 믿고 무리하지는 마세요.</li></ul>`],
+  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 고블린 러시는 속박 + 장궁수로 막습니다.</li><li>${vs(0)}: 기사 돌격은 속박으로 끊으세요.</li><li>${vs(2)}: 단단한 기계는 마법사 범위로 보호막 체력을 깎으세요.</li><li>${vs(4)}: 작살병이 장궁수를 끌어가니, 정령을 앞에 두어 막으세요.</li></ul>`]],
+ 4:[['🧜','한눈에 보기',`${pc}<ul><li><b>밀물을 직접 켜고 끄는</b> 바다 종족입니다.</li><li>평소에는 썰물(이동 -20%, 받는 피해 -20%)로 버티다가, 🌊 밀물 부르기(T)로 밀물(공격 속도 +50%, 이동 +30%, 초당 10% 회복)을 켭니다.</li><li>👍 강점: 짧고 강한 한타, 회복</li><li>👎 약점: 밀물 게이지(10초)를 다 쓰면 20초 동안 썰물로 고정됩니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (65골드): 삼지창이 뒤의 적까지 꿰뚫는 앞줄.</li><li>${u(1)} (80골드): 멀리서 작살을 던지고, 8초마다 맞힌 적을 끌어옵니다. 적이 붙으면 작살로 찔러 1.5배 피해에 공격 속도 2배.</li><li>${u(2)} (140골드, 2시대): 물속에서는 무적으로 헤엄쳐 적 원거리 유닛 앞에서 튀어나옵니다. 첫 공격 1.5배. 주변에 원거리가 남아 있으면 물 위에서 계속 싸웁니다.</li><li>${u(3)} (200골드, 3시대): 촉수로 3명을 동시에 때리고, 공포로 반경 50 안의 적을 3초 동안 우왕좌왕하게 만듭니다.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>초반</b>: 삼지창병 앞 + 작살병 뒤. 썰물의 피해 감소로 버티다가 싸움이 붙으면 밀물을 켭니다.</li><li><b>중반</b>: 2시대 심해 사냥꾼으로 상대 원거리 유닛을 사냥합니다.</li><li><b>후반</b>: 크라켄의 공포로 적 앞줄을 무너뜨리고 밀어붙입니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>밀물 부르기</b>: 큰 싸움이 시작될 때 켜고, 끝나면 바로 끄세요. 꺼 두면 게이지가 1초에 1초씩 찹니다. 다 쓰면 20초 동안 썰물 고정이지만, 풀릴 때 게이지가 가득 찬 채로 돌아옵니다.</li><li><b>해일</b> (50초): 아군 체력 50% 회복 + 적을 밀어내고 5초 동안 50% 감속. 밀물 회복과 겹치면 버티는 힘이 아주 커집니다.</li></ul>`],
+  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 물량은 썰물 피해 감소로 받아내고, 크라켄 공포로 흩으세요.</li><li>${vs(0)}: 뒤쪽 궁수·대포를 심해 사냥꾼이 노립니다.</li><li>${vs(2)}: 적이 보호막 특수기를 쓰면 밀물을 끄고 3초 기다렸다 다시 켜세요.</li><li>${vs(3)}: 작살병으로 장궁수를 끌어오고, 심해 사냥꾼으로 뒷줄을 노리세요.</li></ul>`]]};
+ return G[i]||[[f.icon,'한눈에 보기',`${pc}<p>${f.style}</p>`]]};
 let tutP=0;
-function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 한 유닛) + 튜토리얼 탭. 옆으로 밀 필요 없음
+function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 한 유닛) + 종족 가이드 탭. 옆으로 밀 필요 없음
  const f=F[i];
- const tabs=f.units.map((d,j)=>`<button data-t="${j}" class="${t===j?'on':''}">${pxH(uPx(d))}${d.name}</button>`).join('')+`<button data-t="4" class="${t===4?'on':''}">📖 튜토리얼</button>`;
+ const tabs=f.units.map((d,j)=>`<button data-t="${j}" class="${t===j?'on':''}">${pxH(uPx(d))}${d.name}</button>`).join('')+`<button data-t="4" class="${t===4?'on':''}">📖 종족 가이드</button>`;
  let body;
  if(t<4){const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
   const st=[['형태',kind(d)],['시대',d.age+'시대'],['비용',d.cost+'골드'],['체력',d.hp],['공격력',d.dmg],['공격 간격',d.cd+'초'],['사거리',d.range],['이동속도',d.speed]];
   body=`<div class="iu"><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>
 <div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;
- }else{const T=TUT(),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
-  body=`<div class="tut"><button class="tplay" id="tplay">▶ 튜토리얼 게임 시작 (직접 해 보며 배우기)</button><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
+ }else{const T=GUIDE(i),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
+  body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
  $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
 <div class="isk" style="${t===4?'display:none':''}"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div><div class="itabs">${tabs}</div>${body}`;
  $('infoBody').querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>{if(+b.dataset.t===4&&t!==4)tutP=0;showInfo(i,+b.dataset.t)});
@@ -1588,7 +1617,7 @@ function draw(){
   if(!pxDraw(PXB[p.f],x,ground,58*s,x>r.width/2)){g.font=`${54*s}px system-ui`;g.fillStyle='#111';g.fillText(F[p.f].base,x,ground)}
   if(p.eco){const tx2=`×${ECO[p.eco-1].mul} 💰`;g.font=`bold ${13*s}px system-ui`;g.lineWidth=3;g.strokeStyle='#3b2a00';const ex=Math.min(r.width-34*s,Math.max(34*s,x));g.strokeText(tx2,ex,ground-62*s);g.fillStyle='#facc15';g.fillText(tx2,ex,ground-62*s);g.lineWidth=1}  // 수입 증가 표시
   g.fillStyle=col(i);g.fillRect(x-25*k,ground+6,50*k*Math.max(0,p.base/1000),6);
-  if(p.f===4)tideGauge(p,Math.min(r.width-48*s,Math.max(48*s,x)),ground-90*s,84*s,13*s,s,now);
+  if(p.f===4)tideGauge(p,Math.min(r.width-48*s,Math.max(48*s,x)),ground-(p.eco?100:90)*s,84*s,13*s,s,now);  // 수입 증가 표시(💰)와 겹치지 않게 그 위에
  });
  for(const u of [...S.units].sort((m,n)=>m.lane-n.lane))drawUnit(u,X(mode==='guest'?gx(u,now):u.x),ground+u.lane*6*s,u.side===me?1:-1,col,s,k,now);
  S.p.forEach((p,i)=>water1(i,X,ground,s,now,1));
