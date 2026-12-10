@@ -308,7 +308,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.86';
+const VERSION='0.87';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -1152,9 +1152,9 @@ const endFBtns=[...document.querySelectorAll('#endF button')];
 function setNext(f){nextF=f;endFBtns.forEach((b,i)=>b.classList.toggle('sel',i===f))}
 endFBtns.forEach((b,i)=>b.onclick=()=>setNext(i));
 $('again').onclick=()=>{
- if(T3){$('end').style.display='none';if(mode==='ai'){start3(foes3(T3.p[me].f),0);return}
-  if(mode==='host'){ready3[0]=true;$('again').disabled=true;$('again').textContent='다른 두 사람을 기다리는 중입니다';$('end').style.display='flex';again3();return}
-  send({t:'3again',f:T3.p[me].f});$('again').disabled=true;$('again').textContent='방장을 기다리는 중입니다';$('end').style.display='flex';return}
+ if(T3){$('end').style.display='none';endFBtns.forEach(b=>b.disabled=true);if(mode==='ai'){start3(foes3(nextF),0);return}
+  if(mode==='host'){mine=nextF;ready3[0]=true;$('again').disabled=true;$('again').textContent='다른 두 사람을 기다리는 중입니다';$('end').style.display='flex';again3();return}
+  send({t:'3again',f:nextF});$('again').disabled=true;$('again').textContent='방장을 기다리는 중입니다';$('end').style.display='flex';return}
  showF(nextF);$('end').style.display='none';
  if(mode==='ai'){const v=$('foeSel').value,others=F.slice(0,NF).map((_,i)=>i).filter(i=>i!==nextF);start(nextF,v==='r'?others[Math.floor(Math.random()*others.length)]:+v,0);return}
  $('end').style.display='flex';
@@ -1982,10 +1982,9 @@ function step3(dt){
 function finish3(){
  const rk=T3.rank.indexOf(me)+1,win=T3.over===me;
  $('msg').textContent=win?'🏆 승리!':`${rk}위`;$('msg2').textContent=win?'세 진영 중 최후의 승자':rk===2?'아깝게 2위':'다음엔 더 잘할 수 있어요';
- $('endF').style.display=$('endL').style.display='none';
+ setNext(T3.p[me].f);endFBtns.forEach(b=>b.disabled=false);$('endF').style.display=$('endL').style.display='';  // 1대1대1도 다음 판 종족을 다시 고를 수 있음
  $('endInfo').innerHTML=T3.rank.map((i,n)=>`${n+1}위 ${pxH(F[T3.p[i].f].px)} ${who3(i)}`).join(' · ');
  $('again').disabled=false;$('again').textContent='다시 하기';$('again').style.display='';
- if(mode==='host'){$('again').textContent='같은 진영으로 다시 하기'}
  $('end').style.display='flex';
 }
 // ---- 1대1대1 컴퓨터: 수비 라인에 적 공격이 오면 기지 앞에서 한꺼번에 막고, 여유가 있으면 공격 라인으로 묶음을 보낸다 ----
@@ -2211,7 +2210,9 @@ function draw3(){
   g.fillStyle='#334155';g.fillRect(bx,by,bw,9*s);const hp=Math.max(0,p.base/1000);const hg=g.createLinearGradient(0,by,0,by+9*s);hg.addColorStop(0,col);hg.addColorStop(1,'#0f172a');g.fillStyle=col;g.fillRect(bx,by,bw*hp,9*s);
   g.fillStyle='rgba(255,255,255,.35)';g.fillRect(bx,by,bw*hp,3*s);g.fillStyle='#fff';g.font=`bold ${8*s}px system-ui`;g.textBaseline='middle';g.fillText(Math.ceil(p.base),v.x,by+4.8*s);g.textBaseline='bottom';
   g.font=`bold ${9*s}px system-ui`;g.lineWidth=3;g.strokeStyle='#0f172a';const nm=`${i===me?'나':who3(i)} · ${F[p.f].name}`;g.strokeText(nm,v.x,v.y-48*s);g.fillStyle='#fff';g.fillText(nm,v.x,v.y-48*s);
-  if(p.f===4&&!dead)tideGauge(p,v.x,v.y+23*s,70*s,11*s,s,now)});
+  const eco=i!==me&&!dead&&p.eco?`💰 수입 ×${ECO[p.eco-1].mul}`:'';  // 다른 진영의 수입 증가 배율: 체력바 바로 아래 (밀물 게이지는 그 아래로)
+  if(eco){g.font=`900 ${10*s}px system-ui`;g.textBaseline='top';g.lineWidth=3;g.strokeStyle='#3b2a00';g.strokeText(eco,v.x,by+9*s+4*s);g.fillStyle='#facc15';g.fillText(eco,v.x,by+9*s+4*s);g.textBaseline='bottom';g.lineWidth=1}
+  if(p.f===4&&!dead)tideGauge(p,v.x,v.y+(eco?37:23)*s,70*s,11*s,s,now)});
  // 유닛: 모든 라인의 유닛을 화면 높이 순으로
  const list=[];
  T3.lanes.forEach(L=>{if(!L.open)return;const A=V[L.pi[0]],B=V[L.pi[1]],len=Math.hypot(B.x-A.x,B.y-A.y),dirx=B.x>=A.x?1:-1;
