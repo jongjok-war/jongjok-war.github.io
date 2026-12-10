@@ -283,6 +283,7 @@ body.tri #bar button:disabled .h3{opacity:.6}
 body.tri #bar button{padding-bottom:6px}
 @media (max-width:900px){.p3 .role{font-size:0;padding:2px 4px}.p3 .role::first-letter{font-size:11px}.mid3 #aug3{display:none}.p3 .chip{display:none}}
 #tur:disabled{opacity:.6;border-color:#64748b;color:#cbd5e1}
+body.tri #tur,body.tri #tdb{top:auto;bottom:10px;right:10px}  /* 1대1대1: 오른쪽 위 기지 이름과 겹치지 않게 오른쪽 아래로 */
 #tdb{position:absolute;right:8px;top:44px;z-index:1;display:none;padding:8px 14px 11px;font-size:13px;font-weight:800;background:#0c2a4de6;color:#e0f2fe;border:2px solid #38bdf8;border-radius:10px;overflow:hidden;min-width:150px}
 #tdb #tdbG{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#0284c7,#7dd3fc);transition:width .2s}
 #tdb.on{background:#0369a1e6;border-color:#facc15;box-shadow:0 0 12px #38bdf8}
@@ -308,7 +309,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.87';
+const VERSION='0.89';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -316,7 +317,7 @@ const F=[
   U('민병','🗡️',1,50,110,20,24,28,1,24),
   U('궁수','🏹',1,75,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
-  U('대포','💣',3,200,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
+  U('대포','💣',3,200,200,45,160,15,2.6,36,{splash:35,fx:'cannon'})]},
  {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골(하위 유닛)이 되어 다시 싸웁니다 (해골 체력은 고블린의 60%, 공격력은 고블린과 같음)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
@@ -356,7 +357,7 @@ const AUG_LIST=[
  [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (경로의 모든 적에게 피해)',{pierce:{n:5,len:300}}],
  [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 3배가 됩니다 (기본 2배)',{chargeMul:3}],
  [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
- [0,3,'대구경 포탄','💥','폭발 범위가 50% 넓어집니다',{splashMul:1.5,ring:'#f59e0b'}],
+ [0,3,'군수공장','🏭','대포를 전장에 최대 8개까지 소환할 수 있습니다 (기본 3개)',{cap:8}],
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 반경 30의 불바다가 생깁니다 (초당 6 피해)',{zone:{dps:6,dur:3,r:30}}],
  [1,0,'약탈자','💰','공격할 때마다 4골드를 더 얻습니다',{hitGold:4}],
  [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다 (추가 고블린은 체력·공격력이 2/3)',{twin:1}],
@@ -405,7 +406,7 @@ const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===u
 const SKELETON=U('해골','💀',1,0,Math.round(F[1].units[0].hp*.6),F[1].units[0].dmg,22,30,.9,20);  // 해골: 체력은 고블린의 60%, 공격력은 고블린과 같음 (시대 배율 적용)
 let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
 const CAPS={2:8,3:3};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 8마리, 3시대 유닛 3마리
-const capOf=d=>CAPS[d.age]||0;
+const capOf=(d,p)=>{const a=p&&AUG[p.aug[F[p.f].units.indexOf(d)]];return a&&a.cap||CAPS[d.age]||0};  // 증강(군수공장)이 수 제한을 바꿀 수 있음
 const on3=(side,ui)=>T3?cnt3(S.pi[side],ui):S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
 const GHOST_DUR=1.5,GHOST_NEAR=80;  // 심해 사냥꾼 물귀신: 붙잡는 시간, 물 밖에서 계속 싸우는 주변 거리
 const ECO=[{cost:250,mul:1.15},{cost:300,mul:1.3},{cost:350,mul:1.45},{cost:400,mul:1.6},{cost:450,mul:1.75}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
@@ -514,7 +515,7 @@ function command(side,cmd){
   sweep();return true;
  }
  const d=F[p.f].units[cmd],cost=costOf(side,cmd);if(p.age<d.age||p.gold<cost)return false;
- if(capOf(d)&&on3(side,cmd)>=capOf(d))return false;  // 2·3시대 유닛 수 제한
+ if(capOf(d,p)&&on3(side,cmd)>=capOf(d,p))return false;  // 2·3시대 유닛 수 제한
  p.gold-=cost;const x0=side?W-70:70;spawn(side,d,x0);
  const a=AUG[p.aug[cmd]];
  if(a&&a.costSub)fxAt('pop',x0,a.id,side);
@@ -543,7 +544,7 @@ function sweep(){
 // 컴퓨터: 밀리면 막고, 여유가 있으면 저축해 시대를 올리고, 특수기는 적이 몰리면 쓴다
 // ---- 컴퓨터 AI: 상대 진영에 맞춘 전략 ----
 // 판이 시작되면 매치업에 맞는 작전 하나를 골라(판마다 달라짐) 그 작전대로 수비·공격한다.
-const AI_AUG=[['폭발 화살','기사도','방패벽','불폭탄','관통 화살','징집','기병 돌격','대구경 포탄'],
+const AI_AUG=[['폭발 화살','기사도','방패벽','불폭탄','관통 화살','징집','기병 돌격','군수공장'],
  ['쌍둥이','맹독','재생','지옥불','약탈자','꼬리 강화','거대화','긴 숨결'],
  ['증강 장갑','과충전','포탑 화력','강화 장갑','중력장','충격파','장거리 유도','자폭 장치'],
  ['저격','두터운 축복','정령 둘','마력 폭주','빠른 발놀림','빠른 축복','거대 정령','폭렬 마법'],
@@ -581,7 +582,7 @@ function think(side){
  const omax=own.length?Math.max(...own.map(dx)):0;
  const engaged=own.filter(u=>foe.some(e=>Math.abs(e.x-u.x)<u.d.range+50)).length;
  const cnt=i=>own.filter(u=>u.d===U[i]).length;
- const open=i=>p.age>=U[i].age&&!(capOf(U[i])&&cnt(i)>=capOf(U[i]));
+ const open=i=>p.age>=U[i].age&&!(capOf(U[i],p)&&cnt(i)>=capOf(U[i],p));
  const buy=i=>command(side,i);
  const cost=l=>l.reduce((s,i)=>s+costOf(side,i),0);
  const wave=l=>{l=l.filter(open);if(!l.length||p.gold<cost(l))return false;for(const i of l)buy(i);return true};
@@ -623,7 +624,7 @@ function think(side){
   if(frontN<Math.max(1,backN/(outR?4:2)))w=w.map((x,i)=>is(i,0)?x*2:x);   // 앞줄이 모자라면 앞줄부터
   if(f===3&&cnt(3)>=2)w[3]=0;                                   // 엘프 장로는 두 명이면 충분
   return w};
- const pickN=(w,ex)=>{let best=-1,bv=-1e9;const tot=own.length+ex.length+1,sw=w.reduce((a,b)=>a+b,0);w.forEach((x,i)=>{if(!x||!open(i)||(capOf(U[i])&&cnt(i)+ex.filter(j=>j===i).length>=capOf(U[i])))return;const v=x/sw*tot-cnt(i)-ex.filter(j=>j===i).length;if(v>bv){bv=v;best=i}});return best};
+ const pickN=(w,ex)=>{let best=-1,bv=-1e9;const tot=own.length+ex.length+1,sw=w.reduce((a,b)=>a+b,0);w.forEach((x,i)=>{if(!x||!open(i)||(capOf(U[i],p)&&cnt(i)+ex.filter(j=>j===i).length>=capOf(U[i],p)))return;const v=x/sw*tot-cnt(i)-ex.filter(j=>j===i).length;if(v>bv){bv=v;best=i}});return best};
  const packN=(w,n)=>{const l=[];for(let k=0;k<n;k++){const i=pickN(w,l);if(i<0)break;l.push(i)}return l};
  if(f===0||f===2||f===3||f===4){  // ---- 적응형 AI 수비: 적이 기지 쪽으로 오면 돈을 모아 두었다가 기지 앞에서 한꺼번에 맞섬 ----
   const fn=foeNear.filter(u=>!u.under);
@@ -1780,7 +1781,7 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
 const bar=$('bar'),btns=[],CMDS=[0,1,2,3,'skill','age','eco'];
 function act(id){if(T3){act3(id,'atk');return}
  if(spec||!running||S.over!==null)return;
- const unit=typeof id==='number',ud=unit&&F[S.p[me].f].units[id],ok=unit?S.p[me].gold>=costOf(me,id)&&S.p[me].age>=ud.age&&!(capOf(ud)&&on3(me,id)>=capOf(ud)):true;
+ const unit=typeof id==='number',ud=unit&&F[S.p[me].f].units[id],ok=unit?S.p[me].gold>=costOf(me,id)&&S.p[me].age>=ud.age&&!(capOf(ud,S.p[me])&&on3(me,id)>=capOf(ud,S.p[me])):true;
  if(mode==='guest')send({t:'c',c:id});else if(!command(me,id)&&unit)return;
  if(unit){if(ok)sfx('spawn_unit',.8)}else clickSfx();  // 유닛 소환은 소환음만, 다른 버튼은 클릭음
 }
@@ -1832,7 +1833,7 @@ function ui(){
  $('augT').className=choosing&&!spec?'on':'';
  f.units.forEach((d,i)=>{const lock=a.age<d.age,ag=AUG[a.aug[i]],c=costOf(me,i),p=btns[i].p;
   setT(p.l1,lock?`🔒 ${d.name}`:` ${d.name}`);{const src=lock?'':pxSrc(uPx(d));if(p.im._s!==src){p.im._s=src;p.im.src=src;p.im.style.display=lock?'none':''}}
-  const cap=capOf(d),n3=cap?on3(me,i):-1,full=cap&&n3>=cap;
+  const cap=capOf(d,a),n3=cap?on3(me,i):-1,full=cap&&n3>=cap;
   setT(p.l2,lock?`${d.age}시대에 열림`:full?`최대 ${cap}마리 (${n3}/${cap})`:cap?`💰${c} · ${n3}/${cap} · ${kind(d)}`:`💰${c} · ${kind(d)}`);  // 좁은 화면에서도 마리 수가 먼저 보이게
   setT(p.ag,ag?ag.icon:'');
   p.pg.style.width=lock?'0':Math.min(100,a.gold/c*100)+'%';p.pg.style.background=a.gold>=c?'#22c55e':'#facc15';
@@ -1943,11 +1944,12 @@ function cmd3(pi,cmd,which){
  const [L,sd]=r,keep=S;let ok=false;S=L;
  try{
   ok=command(sd,cmd);
-  if(ok&&typeof cmd==='string'){  // 증강·터렛은 다른 라인의 내 유닛에도 적용
+  if(cmd==='turret'){const o=laneOf(pi,which==='def'?'atk':'def');if(o&&o[0]!==L){S=o[0];ok=command(o[1],'turret')||ok}}  // 터렛: 두 라인의 내 미사일봇을 모두 변신 (한쪽 라인에만 있어도 됨)
+  else if(ok&&typeof cmd==='string'){  // 증강·터렛은 다른 라인의 내 유닛에도 적용
    const o=laneOf(pi,which==='def'?'atk':'def');
    if(o&&o[0]!==L){const [L2,s2]=o;S=L2;
     if(cmd.startsWith('aug:')){const a=AUG[+cmd.slice(4)];for(const u of L2.units)if(u.side===s2&&u.ui===a.u){if(a.hpMul){u.hp*=a.hpMul;u.max*=a.hpMul;u.sh*=a.hpMul;u.shMax*=a.hpMul}if(a.dmgMul)u.dmg*=a.dmgMul;fxAt('aura',u.x,0,s2)}}
-    else if(cmd==='turret')command(s2,'turret')}}
+}}
  }finally{S=keep}
  return ok;
 }
@@ -1999,14 +2001,14 @@ function think3(pi){
   const v=l=>l.reduce((s,u)=>s+u.d.cost*(u.hp+(u.sh||0))/(u.max+(u.shMax||0)),0);
   const near=foe.filter(u=>dx(u)<W*.5),close=foe.length?Math.min(...foe.map(dx)):1e9;return{mine,foe,near,close,mv:v(mine),fv:v(foe),nv:v(near),mnv:v(mine.filter(u=>dx(u)<W*.6))}};
  const a=info(A),d=duel?a:info(D);
- const open=i=>p.age>=U[i].age&&!(capOf(U[i])&&cnt3(pi,i)>=capOf(U[i]));
+ const open=i=>p.age>=U[i].age&&!(capOf(U[i],p)&&cnt3(pi,i)>=capOf(U[i],p));
  const cost=i=>{const ag=AUG[p.aug[i]];return U[i].cost-(ag&&ag.costSub||0)};
  let w=(AI3_W[f]||AI3_W[0])[p.age-1].slice();
  const foeAll=[...a.foe,...(duel?[]:d.foe)],fMass=foeAll.length>=6;
  if(fMass)w=w.map((x,i)=>x&&U[i].splash?x*1.8:x);
  if(f===3&&cnt3(pi,3)>=2)w[3]=0;
  const pick=(ex)=>{let best=-1,bv=-1e9;const tot=a.mine.length+d.mine.length+ex.length+1,sw=w.reduce((x,y)=>x+y,0)||1;
-  w.forEach((x,i)=>{if(!x||!open(i))return;const c=cnt3(pi,i)+ex.filter(j=>j===i).length;if(capOf(U[i])&&c>=capOf(U[i]))return;const v=x/sw*tot-c;if(v>bv){bv=v;best=i}});return best};
+  w.forEach((x,i)=>{if(!x||!open(i))return;const c=cnt3(pi,i)+ex.filter(j=>j===i).length;if(capOf(U[i],p)&&c>=capOf(U[i],p))return;const v=x/sw*tot-c;if(v>bv){bv=v;best=i}});return best};
  const buyN=(which,need,max)=>{let v=0,ex=[];while(v<need&&ex.length<max){const i=pick(ex);if(i<0||p.gold<cost(i))break;if(!cmd3(pi,i,which))break;ex.push(i);v+=cost(i)}return ex.length};
  // 특수기: 적이 가장 많이 몰린 라인에
  if(p.skill<=0){const best=[['atk',a],['def',d]].sort((x,y)=>y[1].near.length-x[1].near.length)[0];
@@ -2271,7 +2273,7 @@ function ui3(){
 function act3(id,which){
  if(!running||!T3||T3.over!==null||!T3.alive[me])return;
  const unit=typeof id==='number',p=T3.p[me],ud=unit&&F[p.f].units[id];
- const ok=unit?p.gold>=(ud.cost-((AUG[p.aug[id]]||{}).costSub||0))&&p.age>=ud.age&&!(capOf(ud)&&cnt3(me,id)>=capOf(ud)):true;
+ const ok=unit?p.gold>=(ud.cost-((AUG[p.aug[id]]||{}).costSub||0))&&p.age>=ud.age&&!(capOf(ud,p)&&cnt3(me,id)>=capOf(ud,p)):true;
  if(mode==='guest')send({t:'3c',c:id,w:which});else if(!cmd3(me,id,which)&&unit)return;
  if(unit){if(ok)sfx('spawn_unit',.8)}else clickSfx();
 }
