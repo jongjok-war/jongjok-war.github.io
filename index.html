@@ -155,7 +155,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 잠수 기습<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 7초 게이지)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 물귀신<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 7초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -308,7 +308,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.81';
+const VERSION='0.82';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -334,7 +334,7 @@ const F=[
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'})]},
  {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 5% 회복. 밀물 게이지는 최대 7초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 7초 동안 밀물을 부를 수 없고(썰물 고정), 고정이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
   U('삼지창병','🔱',1,65,135,20,24,26,1.1,24,{kind:'trident'}),
-  U('작살병','🎣',1,80,80,18,140,24,1,24,{kind:'harpoon',fx:'harp'}),
+  U('작살병','🎣',1,80,80,18,100,24,1,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,130,170,30,24,22,1.2,26,{kind:'diver'}),
   U('크라켄','🐙',3,200,330,22,80,12,1.6,58,{kind:'kraken'})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
@@ -385,8 +385,8 @@ const AUG_LIST=[
  [4,0,'삼중 찌르기','🔱','삼지창이 뒤의 적 2명까지 꿰뚫습니다 (기본 1명)',{triple:1}],
  [4,0,'물살 흡수','💧','밀물(해일 포함) 동안 삼지창으로 준 피해의 50%만큼 체력을 회복합니다. 꿰뚫은 적에게 준 피해도 포함됩니다',{tideLeech:.5}],
  [4,1,'약점 포착','🎯','작살로 끌어온 적이 3초 동안 받는 피해가 20% 늘어납니다',{pullMark:{dur:3,mul:1.2}}],
- [4,1,'긴 밧줄','🪢','작살 던지기(끌어당기기) 사거리가 50 늘고(140 → 190), 적을 끌어오는 거리가 1.5배(60 → 90)가 됩니다',{rangeAdd:50,pullMul:1.5}],
- [4,2,'심연의 기습','🌑','물 위로 튀어나온 뒤 첫 공격이 2배 피해를 줍니다 (기본 1.5배 크리티컬)',{ambush:2}],
+ [4,1,'긴 밧줄','🪢','작살 던지기(끌어당기기) 사거리가 50 늘고(100 → 150), 적을 끌어오는 거리가 1.5배(60 → 90)가 됩니다',{rangeAdd:50,pullMul:1.5}],
+ [4,2,'깊은 물귀신','🌑','물귀신으로 적을 물속에 붙잡아 두는 시간이 2.5초가 됩니다 (기본 1.5초)',{ghostDur:2.5}],
  [4,2,'재빠른 잠수','💨','다시 물속으로 들어가는 시간이 절반이 됩니다 (1.5초 → 0.75초)',{digT:.75}],
  [4,3,'거대 촉수','🐙','촉수 공격이 가까운 적 5명까지 닿습니다 (기본 3명)',{tent:5}],
  [4,3,'깊은 공포','👁️','공포가 4.5초 동안 이어지고, 공포가 끝난 뒤 6초 만에 다시 씁니다 (기본 3초, 8초)',{fear:{dur:4.5,cd:6}}],
@@ -407,7 +407,8 @@ let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mod
 const CAPS={2:8,3:3};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 8마리, 3시대 유닛 3마리
 const capOf=d=>CAPS[d.age]||0;
 const on3=(side,ui)=>T3?cnt3(S.pi[side],ui):S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
-const ECO=[{cost:200,mul:1.15},{cost:250,mul:1.3},{cost:300,mul:1.45},{cost:350,mul:1.6},{cost:400,mul:1.75}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
+const GHOST_DUR=1.5,GHOST_NEAR=80;  // 심해 사냥꾼 물귀신: 붙잡는 시간, 물 밖에서 계속 싸우는 주변 거리
+const ECO=[{cost:250,mul:1.15},{cost:300,mul:1.3},{cost:350,mul:1.45},{cost:400,mul:1.6},{cost:450,mul:1.75}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 // 어인족 조류: 평소에는 썰물. '밀물 부르기' 버튼으로 밀물을 켜고 끔
 // p.tc: 밀물 게이지(초, 최대 TMAX). 밀물 동안 1초에 1씩 줄고, 꺼 두면 1초에 1씩 다시 참. 게이지를 다 쓰면 TLOCK초 동안 썰물 고정(p.lk)
@@ -430,7 +431,7 @@ function spawn(side,d,x){
  const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
  const mech=S.p[side].f===2&&d!==SKELETON;  // 기계 고유: 최대 체력의 50%는 재생되는 보호막 체력
  const u={id:S.id++,side,d,ui,x,hp:mech?hp*.5:hp,max:mech?hp*.5:hp,sh:mech?hp*.5:0,shMax:mech?hp*.5:0,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4};
- if(d.kind==='miner'||d.kind==='diver')u.under=true;            // 광부: 땅속에서 출발, 심해 사냥꾼: 물속에서 출발
+ if(d.kind==='miner'||d.kind==='diver'){u.under=true;u.gh=1}            // 광부: 땅속에서 출발, 심해 사냥꾼: 물속에서 출발
  if(d.kind==='summoner')u.sumT=1;             // 정령술사: 1초 뒤 첫 소환
  if(d.wall){u.life=10;u.lane=1}
  S.units.push(u);return u;
@@ -546,7 +547,7 @@ const AI_AUG=[['폭발 화살','기사도','방패벽','불폭탄','관통 화�
  ['쌍둥이','맹독','재생','지옥불','약탈자','꼬리 강화','거대화','긴 숨결'],
  ['증강 장갑','과충전','포탑 화력','강화 장갑','중력장','충격파','장거리 유도','자폭 장치'],
  ['저격','두터운 축복','정령 둘','마력 폭주','빠른 발놀림','빠른 축복','거대 정령','폭렬 마법'],
- ['삼중 찌르기','거대 촉수','심연의 기습','약점 포착','물살 흡수','재빠른 잠수','깊은 공포','긴 밧줄'],
+ ['삼중 찌르기','거대 촉수','깊은 물귀신','약점 포착','물살 흡수','재빠른 잠수','깊은 공포','긴 밧줄'],
  ['휠윈드','치명적 일격','전투의 함성','빠른 곡괭이질','광전사','대지 분쇄','철갑 볼트','다이너마이트']];
 // 작전 후보 [내 진영][상대 진영]
 const AI_PLANS=[
@@ -726,6 +727,7 @@ function step(dt){
   if(u.burn>0){u.burn-=dt;hurt(u,u.bdps*dt,u.bsrc);if(u.hp<=0)continue}
   if(u.slowT>0)u.slowT-=dt;
   if(u.rootT>0)u.rootT-=dt;
+  if(u.drgT>0){u.drgT-=dt;if(u.drgT<=0){u.drgT=0;u.under=false}}  // 물귀신에 끌려간 적: 시간이 지나면 반드시 물 밖으로
   if(u.stunT>0){u.stunT-=dt;continue}
   if(u.fearT>0){u.fearT-=dt;  // 공포: 공격하지 못하고, 빨라진 채로 앞뒤로 왔다 갔다 함
    if(!bld(u)&&!(u.rootT>0)){u.fdT=(u.fdT||0)-dt;if(u.fdT<=0){u.fdT=.4+Math.random()*.5;u.fdir=Math.random()<.5?-1:1}u.x=Math.min(W-70,Math.max(70,u.x+u.fdir*u.d.speed*1.6*dt))}continue}
@@ -762,7 +764,13 @@ function step(dt){
   //       목표를 처리하면 1.5초 동안 땅을 파고(그동안은 맞음) 다시 땅속으로
   if(d.kind==='miner'||d.kind==='diver'){
    const wet=d.kind==='diver';
-   if(u.digT>0){u.digT-=dt;if(u.digT<=0){u.under=true;u.lock=undefined;fxAt(wet?'splash':'dirt',u.x,18,uside)}continue}
+   if(u.ghT>0){  // 물귀신: 물속에서 끌고 들어간 적을 공격 속도 50% 빠르게 때림 (심해 사냥꾼과 적 모두 물속이라 다른 적은 못 때림)
+    u.ghT-=dt;const e=S.units.find(o=>o.id===u.ghE&&o.hp>0);
+    if(e){u.gw-=dt*1.5*(tide>0?1.5:1);if(u.gw<=0){u.gw=d.cd;e.under=false;if(!dodge(e))hurt(e,u.dmg*cryOf(u),{side:uside,ui:u.ui});e.under=e.hp>0;fxAt('splash',e.x,8,uside);ev('a')}}
+    if(!e||u.ghT<=0){u.ghT=0;u.under=false;u.wait=Math.max(u.wait,.3);fxAt('splash',u.x,24,uside);ev('w');  // 물귀신이 끝나면 시전한 자리에서 함께 물 밖으로
+     if(e){e.under=false;e.drgT=0;e.stunT=0;fxAt('splash',e.x,24,uside);u.lock=e.id}else u.lock=undefined}
+    continue}
+   if(u.digT>0){u.digT-=dt;if(u.digT<=0){u.under=true;u.gh=1;u.lock=undefined;fxAt(wet?'splash':'dirt',u.x,18,uside)}continue}
    const foes=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!air(e));
    if(u.under){
     const near=l=>l.reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null);
@@ -770,15 +778,20 @@ function step(dt){
     let gx2=t?t.x-dir*((t.d.size+d.size)/2+2):(uside?60+d.size/2+10:W-60-d.size/2-10);  // 목표 바로 앞(내 쪽), 없으면 적 기지 앞
     gx2=Math.min(W-70,Math.max(70,gx2));
     const mv=40*(wet?(tide>0?2:tide<0?.8:1):boost)*dt;  // 광부 땅속 이동 속도 40 (심해 사냥꾼은 밀물이면 2배)
+    if(Math.abs(gx2-u.x)<=mv+.5&&wet&&u.gh&&t&&!bld(t)){  // 물귀신: 튀어나오며 적을 물속으로 끌고 들어가 기절시킴
+     const gd=A&&A.ghostDur||GHOST_DUR;u.x=gx2;u.gh=0;u.ghT=gd;u.ghE=t.id;u.gw=.25;t.under=true;t.drgT=gd+.15;t.stunT=Math.max(t.stunT||0,gd);t.fearT=0;t.dash=undefined;fxAt('splash',t.x,24,uside);ev('w');continue}
     if(Math.abs(gx2-u.x)<=mv+.5){u.x=gx2;u.under=false;u.lock=t?t.id:'base';u.wait=Math.max(u.wait,.35);fxAt(wet?'splash':'dirt',u.x,24,uside);ev('w');
-     if(wet)u.amb=A&&A.ambush||1.5;  // 심해 사냥꾼 기습: 튀어나온 뒤 첫 공격 크리티컬 1.5배
      if(A&&A.emerge){fxAt('boom',u.x,A.emerge.r,uside);for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&Math.abs(e.x-u.x)<=A.emerge.r&&!dodge(e))hurt(e,A.emerge.dmg*mult(S.p[uside].age),{side:uside,ui:u.ui})}}
     else u.x+=Math.sign(gx2-u.x)*mv;
     continue;
    }
    const dig=()=>{u.digT=A&&A.digT||1.5;fxAt(wet?'splash':'dirt',u.x,14,uside)};
-   // 심해 사냥꾼: 바로 가까이(간격 30 이내)에 적 원거리 유닛이 있으면 잠수하지 않고 물 밖에서 그 유닛과 계속 싸움. 멀리 있으면 다시 잠수해 헤엄쳐 감
-   const rn=wet?foes.filter(e=>e.d.range>60&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=30).reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null):null;
+   // 심해 사냥꾼: 물귀신을 쓴 뒤 물 밖에서는 주변(간격 GHOST_NEAR)에 적이 있으면 잠수하지 않고 계속 싸움. 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됨
+   const gp=e=>Math.abs(e.x-u.x)-(e.d.size+d.size)/2;
+   if(wet&&!u.gh){const lk=u.lock!=='base'&&S.units.find(e=>e.id===u.lock&&hit(e)&&!air(e));
+    if(!lk||gp(lk)>d.range+25){const nf=foes.filter(e=>gp(e)<=GHOST_NEAR).reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null);if(nf)u.lock=nf.id;else{dig();continue}}}
+   const rn=null;
+   if(wet&&!u.gh){}else
    if(u.lock==='base'){if(foes.length){if(rn)u.lock=rn.id;else{dig();continue}}}   // 기지를 치다가 적 유닛이 나오면 다시 땅속으로
    else{const lk=S.units.find(e=>e.id===u.lock&&hit(e)&&!air(e));
     if(!lk||Math.abs(lk.x-u.x)-(lk.d.size+d.size)/2>d.range+25){if(rn)u.lock=rn.id;else{dig();continue}}}
@@ -933,7 +946,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m);if(mode==='host')for(const c of specs)if(c.open)try{c.send(m)}catch(_){}};  // 방장은 관전자에게도 같은 화면을 보냄
 function snap(){return{t:'s',o:S.over,g:S.gg,w:specs.length,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax),p.eco,+(p.tc??TMAX).toFixed(1),+(p.sg||0).toFixed(1),p.on?1:0,+(p.lk||0).toFixed(1)]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0)|(u.vulT>0?268435456:0)|(u.fearT>0?1024:0)|((u.gAnT>0?3:u.throwT>0?1:u.harpT>0?2:0)<<26),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.drgT>0?536870912:0)|(u.ghT>0?1073741824:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0)|(u.vulT>0?268435456:0)|(u.fearT>0?1024:0)|((u.gAnT>0?3:u.throwT>0?1:u.harpT>0?2:0)<<26),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r,t.d?+t.d.toFixed(2):0]),e:S.evq.splice(0)}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -942,7 +955,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;S.gg=m.g;specN=m.w||0;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax,eco,tc,sg,on,lk])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax,eco,tc,sg,on,lk}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),held:!!(fx&1024),vul:!!(fx&268435456),an:(fx>>26)&3,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp])=>({shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),held:!!(fx&1024),vul:!!(fx&268435456),drg:!!(fx&536870912),gho:!!(fx&1073741824),an:(fx>>26)&3,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r,d])=>({a,b,k,side,t,r,d:d||0}));for(const k of m.e||[])sfxEv(k);
  if(was===null&&S.over!==null)finish();
 }
@@ -1179,7 +1192,7 @@ function ability(d){
  if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 40으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
  if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 70% 피해를 줍니다');
  if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 속도도 원거리의 2배로 빨라집니다<br>끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
- if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 뒤 다시 잠수합니다. 단, 바로 가까이(간격 30 이내)에 적 원거리 유닛이 있으면 잠수하지 않고 물 밖에서 그 유닛을 공격합니다<br>기습: 튀어나온 뒤 첫 공격은 크리티컬 (1.5배 피해)');
+ if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나오고, 적 유닛이 없으면 적 기지를 공격합니다<br>물귀신: 튀어나올 때 그 적을 물속으로 끌고 들어가 1.5초 동안 기절시키고, 물속에서 공격 속도 50% 빨라진 채로 때립니다 (그동안 둘 다 다른 유닛에게 공격받지 않음). 적이 살아남으면 그 자리에서 함께 물 밖으로 나옵니다<br>물귀신 뒤에는 주변(간격 80)에 적이 있으면 잠수하지 않고 계속 싸우고, 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됩니다');
  if(d.kind==='kraken')a.push('촉수 공격: 사거리(80) 안의 가까운 적 3명을 동시에 때립니다 (하늘 유닛도 닿음)<br>공포 (공포가 끝나고 8초 뒤 다시 사용): 기본 사거리의 1.5배(120) 안에서 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
@@ -1219,7 +1232,7 @@ const TUT=()=>[
 <li>골드는 시간이 지나면 저절로 들어옵니다. 시대가 오를수록 더 빨리 들어옵니다.</li>
 <li>아래 버튼(키보드 <b>1~4</b>)을 누르면 골드를 내고 유닛을 뽑습니다. 버튼의 막대가 다 차면 뽑을 수 있습니다.</li>
 <li>적 유닛을 쓰러뜨리면 그 유닛 비용의 35%를 골드로 받습니다.</li>
-<li>📈 <b>수입 증가</b>: 200골드부터 단계마다 50골드씩 비싸지고, 최대 5단계까지 초당 수입이 단계마다 15%씩 늘어 ×1.15 → ×1.75가 됩니다. 일찍 사면 길게 이득이지만, 그동안 유닛이 적어집니다.</li></ul>`],
+<li>📈 <b>수입 증가</b>: 250골드부터 단계마다 50골드씩 비싸지고, 최대 5단계까지 초당 수입이 단계마다 15%씩 늘어 ×1.15 → ×1.75가 됩니다. 일찍 사면 길게 이득이지만, 그동안 유닛이 적어집니다.</li></ul>`],
  ['⬆️','시대 발전',`<ul>
 <li>2시대, 3시대로 올리는 데 각각 <b>750골드</b>가 듭니다.</li>
 <li>시대를 올리면 새 유닛이 열리고, 그 뒤에 뽑는 유닛의 체력과 공격력이 15%씩 늘어납니다 (2시대 115%, 3시대 130%).</li>
@@ -1278,7 +1291,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['✨','특수기 · 고유 능력',`<ul><li><b>덩굴 속박</b> (45초): 모든 적이 3초 동안 움직이지 못합니다 (공격은 함). 적이 장궁수 사거리 안에 막 들어왔을 때, 또는 돌격하는 기사·고블린 떼에 쓰세요.</li><li><b>회피 15%</b>: 운에 따라 다르니 믿고 무리하지는 마세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 고블린 러시는 속박 + 장궁수로 막습니다.</li><li>${vs(0)}: 기사 돌격은 속박으로 끊으세요.</li><li>${vs(2)}: 단단한 기계는 마법사 범위로 보호막 체력을 깎으세요.</li><li>${vs(4)}: 작살병이 장궁수를 끌어가니, 정령을 앞에 두어 막으세요.</li></ul>`]],
  4:[['🧜','한눈에 보기',`${pc}<ul><li><b>밀물을 직접 켜고 끄는</b> 바다 종족입니다.</li><li>평소에는 썰물(이동 -20%, 받는 피해 -20%)로 버티다가, 🌊 밀물 부르기(T)로 밀물(공격 속도 +50%, 이동 +30%, 초당 5% 회복)을 켭니다.</li><li>👍 강점: 짧고 강한 한타, 회복</li><li>👎 약점: 밀물 게이지(7초)를 다 쓰면 7초 동안 썰물로 고정됩니다.</li></ul>`],
-  ['🗡️','유닛 역할',`<ul><li>${u(0)} (65골드): 삼지창이 뒤의 적까지 꿰뚫는 앞줄.</li><li>${u(1)} (80골드): 멀리서 작살을 던지고, 8초마다 맞힌 적을 끌어옵니다. 적이 붙으면 작살로 찔러 1.5배 피해에 공격 속도 2배.</li><li>${u(2)} (140골드, 2시대): 물속에서는 무적으로 헤엄쳐 적 원거리 유닛 앞에서 튀어나옵니다. 첫 공격 1.5배. 주변에 원거리가 남아 있으면 물 위에서 계속 싸웁니다.</li><li>${u(3)} (200골드, 3시대): 촉수로 3명을 동시에 때리고, 공포로 반경 50 안의 적을 3초 동안 우왕좌왕하게 만듭니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (65골드): 삼지창이 뒤의 적까지 꿰뚫는 앞줄.</li><li>${u(1)} (80골드): 멀리서 작살을 던지고, 8초마다 맞힌 적을 끌어옵니다. 적이 붙으면 작살로 찔러 1.5배 피해에 공격 속도 2배.</li><li>${u(2)} (140골드, 2시대): 물속에서는 무적으로 헤엄쳐 적 원거리 유닛 앞에서 튀어나와, 물귀신으로 그 적을 물속에 끌고 들어가 1.5초 기절시키고 빠르게 때립니다. 주변에 적이 남아 있으면 물 위에서 계속 싸우고, 다시 잠수하면 물귀신이 다시 준비됩니다.</li><li>${u(3)} (200골드, 3시대): 촉수로 3명을 동시에 때리고, 공포로 반경 50 안의 적을 3초 동안 우왕좌왕하게 만듭니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 삼지창병 앞 + 작살병 뒤. 썰물의 피해 감소로 버티다가 싸움이 붙으면 밀물을 켭니다.</li><li><b>중반</b>: 2시대 심해 사냥꾼으로 상대 원거리 유닛을 사냥합니다.</li><li><b>후반</b>: 크라켄의 공포로 적 앞줄을 무너뜨리고 밀어붙입니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>밀물 부르기</b>: 큰 싸움이 시작될 때 켜고, 끝나면 바로 끄세요. 꺼 두면 게이지가 1초에 1초씩 찹니다. 다 쓰면 7초 동안 썰물 고정이지만, 풀릴 때 게이지가 가득 찬 채로 돌아옵니다.</li><li><b>해일</b> (50초): 아군 체력 50% 회복 + 적을 밀어내고 5초 동안 50% 감속. 밀물 회복과 겹치면 버티는 힘이 아주 커집니다.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 물량은 썰물 피해 감소로 받아내고, 크라켄 공포로 흩으세요.</li><li>${vs(0)}: 뒤쪽 궁수·대포를 심해 사냥꾼이 노립니다.</li><li>${vs(2)}: 적이 보호막 특수기를 쓰면 밀물을 끄고 3초 기다렸다 다시 켜세요.</li><li>${vs(3)}: 작살병으로 장궁수를 끌어오고, 심해 사냥꾼으로 뒷줄을 노리세요.</li></ul>`]]};
@@ -1662,7 +1675,14 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
    g.globalAlpha=.8;g.strokeStyle='#6b21a8';g.setLineDash([5,4]);g.lineWidth=2;g.beginPath();g.ellipse(x,y,R,R*.32,0,0,7);g.stroke();g.setLineDash([]);
    g.fillStyle='#9333ea';for(let i=0;i<6;i++){const q=((now/900+i/6+u.id*.37)%1);g.globalAlpha=.85*(1-q);g.beginPath();g.arc(x+Math.sin(i*2.3+u.id)*R*.8,y-q*z*1.3,(3+3*(1-q))*s,0,7);g.fill()}
    g.globalAlpha=1;g.lineWidth=1}
+  if(u.gho??u.ghT>0)return;  // 물귀신 중인 심해 사냥꾼: 적과 함께 물속 (소용돌이로 표시)
   g.fillStyle=col(u.side);g.globalAlpha=fl?.18:.25;g.beginPath();g.ellipse(x,yg,z*.55,z*.18,0,0,7);g.fill();g.globalAlpha=1;
+  if(u.drg??u.drgT>0){  // 물귀신에 끌려간 적: 소용돌이, 거품, 주위를 도는 지느러미
+   g.save();g.translate(x,y);const R=z*.95;g.fillStyle='rgba(14,116,144,.55)';g.beginPath();g.ellipse(0,0,R,R*.3,0,0,7);g.fill();
+   g.strokeStyle='#bae6fd';g.lineWidth=1.6*s;for(let i=0;i<3;i++){const a0=now/160+i*2.1;g.globalAlpha=.85;g.beginPath();g.ellipse(0,0,R*(.35+i*.22),R*(.1+i*.065),0,a0,a0+3.4);g.stroke()}
+   g.globalAlpha=1;g.fillStyle='#e0f2fe';for(let i=0;i<5;i++){const q=((now/700+i/5+u.id*.3)%1);g.globalAlpha=1-q;g.beginPath();g.arc(Math.sin(i*2.7+u.id)*R*.5,-q*z*.9,(1.5+2*(1-q))*s,0,7);g.fill()}
+   const fa=now/260,fx2=Math.cos(fa)*R*.7,fy=Math.sin(fa)*R*.2,fd=Math.sin(fa)>0?1:-1;g.globalAlpha=1;g.fillStyle='#1e3a5f';g.beginPath();g.moveTo(fx2-fd*z*.16,fy);g.lineTo(fx2,fy-z*.32);g.lineTo(fx2+fd*z*.14,fy);g.closePath();g.fill();
+   g.fillStyle='#fde047';g.beginPath();g.arc(-z*.12,-z*.05,1.6*s,0,7);g.arc(z*.12,-z*.05,1.6*s,0,7);g.fill();g.restore();g.lineWidth=1;return}
   if(u.under&&u.d.kind==='diver'){  // 심해 사냥꾼: 물속을 헤엄치는 등지느러미와 물결
    const bob=Math.sin(now/110+u.id)*1.2*s,f2=face>0?1:-1;g.fillStyle='rgba(56,189,248,.45)';g.beginPath();g.ellipse(x,y,z*.6,z*.16,0,0,7);g.fill();
    g.strokeStyle='#e0f2fe';g.lineWidth=1.2*s;for(let i=0;i<3;i++){const q=((now/400+i/3)%1);g.globalAlpha=1-q;g.beginPath();g.ellipse(x-f2*q*z*.6,y,z*(.25+q*.35),z*(.07+q*.08),0,0,7);g.stroke()}g.globalAlpha=1;g.lineWidth=1;
@@ -2279,7 +2299,7 @@ function drawPickBg(){
  const spr=(k,cx,bottom,h,left)=>{const c2=PXC[k];if(!c2||!c2.r)return;const w=Math.round(c2.w*h/c2.h);x.drawImage(left?c2.l:c2.r,Math.round(cx-w/2),Math.round(bottom-h),w,h)};
  // 메인 배경: 왼쪽 인간·엘프·어인족, 오른쪽 몬스터·기계. 새 종족이 추가되면 그 종족의 기지와 유닛도 여기에 함께 그려 넣음
  spr('grove',42,gy+1,40,false);spr('castle',18,gy+2,48,false);spr('reef',64,gy+2,30,false);
- spr('factory',214,gy+1,40,true);spr('lair',236,gy+2,48,true);
+ spr('factory',214,gy+4,40,true);spr('lair',236,gy+8,48,true);
  const L=[['kraken',122,30],['knight',104,16],['merman',112,16],['militia',94,16],['harpoon',82,16],['longbow',88,16],['archer',74,16],['elfmage',100,16],['cannon',62,14]],
   R=[['troll',140,20],['battlebot',152,16],['goblin',164,16],['heavy',176,18],['dart',184,16],['goblin',146,16],['missilebot',190,16],['skeleton',170,16]];
  L.forEach(([k,cx,h],i)=>spr(k,cx,gy+2+(i%2?-2:1),h,false));R.forEach(([k,cx,h],i)=>spr(k,cx,gy+2+(i%2?-2:1),h,true));
