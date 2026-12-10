@@ -308,7 +308,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.85';
+const VERSION='0.86';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -336,7 +336,7 @@ const F=[
   U('삼지창병','🔱',1,65,135,20,24,26,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,100,24,1,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,130,170,30,24,22,1.2,26,{kind:'diver'}),
-  U('크라켄','🐙',3,200,330,22,80,12,1.6,58,{kind:'kraken'})]},
+  U('크라켄','🐙',3,200,330,22,100,12,1.6,58,{kind:'kraken',reach:150})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
@@ -814,7 +814,8 @@ function step(dt){
   const range=d.range+(A&&A.rangeAdd||0)+(u.tm===2?50:0);  // 미사일 터렛: 사거리 +50
   let target=null,best=1e9;
   const melee=d.range<60;
-  for(const e of S.units)if(e.side!==u.side&&hit(e)&&!(melee&&air(e))){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<best){best=g;target=e}}
+  const fwd=d.kind==='kraken'?e=>(e.x-u.x)*dir>-(e.d.size+d.size)/2:null;  // 크라켄: 자기 뒤의 적은 노리지 않음
+  for(const e of S.units)if(e.side!==u.side&&hit(e)&&!(melee&&air(e))&&!(fwd&&!fwd(e))){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<best){best=g;target=e}}
   if(d.kind==='miner'||d.kind==='diver'){if(u.lock==='base'){target=null;best=1e9}else{target=S.units.find(e=>e.id===u.lock);best=Math.abs(target.x-u.x)-(target.d.size+d.size)/2}}  // 광부는 노린 목표만 공격
   const baseGap=(u.side?u.x-60:W-60-u.x)-d.size/2;
   const hitBase=(d.kind!=='miner'&&d.kind!=='diver'||u.lock==='base')&&baseGap<best;
@@ -844,7 +845,7 @@ function step(dt){
   if(d.kind==='longbow'&&!rooted&&u.stepT<=0&&target&&!target.d.wall&&best<45){const lim=uside?W-70:70;
    if((u.x-lim)*dir>10){u.stepT=A&&A.stepCd||5;u.back=100;S.shots.push({k:'dash',a:u.x,b:Math.max(70,Math.min(W-70,u.x-dir*100)),r:0,t:FX.dash,side:uside});ev('d');continue}}
   if(d.kind==='kraken'&&!(u.grabT>0)){  // 크라켄 공포: 기본 사거리의 1.5배 안의 가장 가까운 적을 중심으로 반경 50 안의 적에게 공포 3초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
-   const fr=A&&A.fear,ok=e=>e.side!==uside&&hit(e)&&!bld(e)&&!e.d.wall&&!imm(e),c=S.units.filter(e=>ok(e)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=range*1.5).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
+   const fr=A&&A.fear,ok=e=>e.side!==uside&&hit(e)&&!bld(e)&&!e.d.wall&&!imm(e)&&(e.x-u.x)*dir>-(e.d.size+d.size)/2,c=S.units.filter(e=>ok(e)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=range*1.5).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
    const l=c?S.units.filter(e=>ok(e)&&Math.abs(e.x-c.x)<=50):[];
    if(l.length){const fd=fr?fr.dur:3;u.grabT=fd+(fr?fr.cd:8);/* 재사용 대기는 공포가 끝난 뒤부터 */u.gAnT=.9;for(const e of l){e.fst=e.fearT>0?Math.min(3,(e.fst||1)+1):1;e.fearT=Math.max(e.fearT||0,fd);e.fdT=0}  // 공포 중에 또 걸리면 받는 피해 증가가 10%씩 쌓임 (최대 30%)
     S.shots.push({k:'fear',a:c.x,b:c.x+dir*50,r:0,t:FX.fear,d:FX.fear,side:uside});ev('h')}}
@@ -892,9 +893,9 @@ function step(dt){
       const main=gt?inR.reduce((m,e)=>!m||Math.abs(e.x-tx)<Math.abs(m.x-tx)?e:m,null):tgt;
       for(const e of inR)onHit(e,e===main?1:side70);
       if(gt&&!inR.length)fxAt('miss',tx,0,side);return}
-     if(d.kind==='kraken'){  // 크라켄: 촉수로 사거리 안의 가까운 적 3명을 동시에
-      const n=A&&A.tent||3,l=S.units.filter(e=>e.side!==side&&hit(e)&&Math.abs(e.x-from)-(e.d.size+d.size)/2<=range).sort((a,b)=>Math.abs(a.x-from)-Math.abs(b.x-from)).slice(0,n);
-      for(const e of l){onHit(e);S.shots.push({k:'tent',a:from,b:e.x,r:0,t:.35,d:.35,side})}return}
+     if(d.kind==='kraken'){  // 크라켄: 사거리(100) 안에 적이 오면, 앞쪽 150 안의 가까운 적 3명을 바닥에서 솟는 촉수로 동시에
+      const n=A&&A.tent||3,kd=side?-1:1,l=S.units.filter(e=>e.side!==side&&hit(e)&&(e.x-from)*kd>-(e.d.size+d.size)/2&&Math.abs(e.x-from)-(e.d.size+d.size)/2<=range+(d.reach-d.range)).sort((a,b)=>Math.abs(a.x-from)-Math.abs(b.x-from)).slice(0,n);
+      for(const e of l){onHit(e);S.shots.push({k:'tent',a:from,b:e.x,r:0,t:.6,d:.6,side})}return}
      if(!fly){onHit(tgt);
       if(d.kind==='trident'){const n=A&&A.triple?2:1;let px=tgt.x;  // 어인 전사: 삼지창이 뒤의 적까지 꿰뚫음
        const bh=S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&(e.x-tgt.x)*dir>0&&(e.x-tgt.x)*dir<=40*n).sort((a,b)=>(a.x-b.x)*dir).slice(0,n);
@@ -1192,7 +1193,7 @@ function ability(d){
  if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 70% 피해를 줍니다');
  if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 속도도 원거리의 2배로 빨라집니다<br>끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
  if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나오고, 적 유닛이 없으면 적 기지를 공격합니다<br>물귀신: 튀어나올 때 그 적을 물속으로 끌고 들어가 1.5초 동안 기절시키고, 물속에서 그 적을 때립니다 (그동안 둘 다 다른 유닛에게 공격받지 않음). 적이 살아남으면 그 자리에서 함께 물 밖으로 나옵니다<br>물귀신 뒤에는 주변(간격 80)에 적이 있으면 잠수하지 않고 계속 싸우고, 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됩니다');
- if(d.kind==='kraken')a.push('촉수 공격: 사거리(80) 안의 가까운 적 3명을 동시에 때립니다 (하늘 유닛도 닿음)<br>공포 (공포가 끝나고 8초 뒤 다시 사용): 기본 사거리의 1.5배(120) 안에서 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
+ if(d.kind==='kraken')a.push('촉수 공격: 사거리(100) 안에 적이 들어오면, 앞쪽 150 안의 가까운 적 3명의 발밑에서 촉수가 솟아 동시에 때립니다 (하늘 유닛도 닿음). 자기 뒤에 있는 적은 공격하지 않습니다<br>공포 (공포가 끝나고 8초 뒤 다시 사용): 기본 사거리의 1.5배(150) 안에서, 앞쪽에 있는 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 3초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
@@ -1501,13 +1502,18 @@ function fx(t,X,ground,s,k){
   g.fillStyle='#9ca3af';g.fillRect(x-dr*9*s-1,y-1*s,9*s,2*s);g.fillStyle='#e5e7eb';g.beginPath();g.moveTo(x+dr*5*s,y);g.lineTo(x-dr*1*s,y-3.5*s);g.lineTo(x-dr*1*s,y+3.5*s);g.closePath();g.fill();
  }else if(t.k==='rope'){  // 작살로 끌어당김: 팽팽한 밧줄이 줄어듦
   const x=bx+(ax-bx)*p*.35,y=ground+(T3?(t.r-1.5)*2.6:t.r*6)*s-16*s;g.globalAlpha=1-p;g.strokeStyle='#a16207';g.lineWidth=2*s;g.beginPath();g.moveTo(ax,y);g.lineTo(x,y);g.stroke();g.lineWidth=1;g.globalAlpha=1;
- }else if(t.k==='tent'){  // 크라켄 촉수: 적 발밑에 심연의 구멍이 열리고, 눈 달린 촉수가 솟아올라 내려침
-  const q=Math.sin(p*Math.PI),dr=bx<ax?-1:1,h=(30+10*(t.d>.5?1:0))*s*q;g.globalAlpha=Math.min(1,1.6-p*1.4);
-  g.fillStyle='rgba(46,16,101,.85)';g.beginPath();g.ellipse(bx,ground-1*s,13*s*Math.min(1,p*4),3.5*s,0,0,Math.PI*2);g.fill();
-  g.fillStyle='#facc15';g.fillRect(bx-8*s,ground-2*s,2*s,1.5*s);g.fillRect(bx+6*s,ground-2*s,2*s,1.5*s);
-  g.lineCap='round';const cx=bx-dr*9*s,cy=ground-h-8*s,ex=bx+dr*3*s,ey=ground-h*.4-6*s;
-  for(const [c,w] of [['#3a4519',8],['#7b8f3a',4]]){g.strokeStyle=c;g.lineWidth=w*s*(1-p*.3);g.beginPath();g.moveTo(bx-dr*5*s,ground-1*s);g.quadraticCurveTo(cx,cy,ex,ey);g.stroke()}
-  g.fillStyle='#9b62e0';g.fillRect(ex-2.5*s,ey-2.5*s,5*s,5*s);g.fillStyle='#facc15';g.fillRect(ex-1*s,ey-1*s,2*s,2*s);
+ }else if(t.k==='tent'){  // 크라켄 촉수: 적 발밑에 심연의 구멍이 열리고, 촉수가 땅에서 솟아올라 휘감듯 내려침
+  const dr=bx<ax?-1:1,rise=Math.min(1,p/.4),slam=p<.4?0:Math.min(1,(p-.4)/.2),out=p<.75?0:(p-.75)/.25,H=44*s*(1-out*.9);
+  g.globalAlpha=Math.min(1,(1-p)*5);
+  g.fillStyle='rgba(30,10,60,.9)';g.beginPath();g.ellipse(bx,ground,15*s*Math.min(1,p*5),4*s,0,0,7);g.fill();  // 구멍
+  g.strokeStyle='#7c3aed';g.lineWidth=1.5*s;g.beginPath();g.ellipse(bx,ground,15*s*Math.min(1,p*5),4*s,0,0,7);g.stroke();
+  for(let k2=0;k2<6;k2++){const a2=Math.PI+k2*Math.PI/5,rr=(6+10*rise)*s;g.fillStyle=k2%2?'#6b4423':'#8b6a3e';g.fillRect(bx+Math.cos(a2)*rr-1.5*s,ground-3*s+Math.sin(a2)*rr*.6*(1-p)-1.5*s,3*s,3*s)}  // 흙 튐
+  const bxs=bx-dr*10*s,ang=-Math.PI/2+slam*dr*1.9,len=H*rise,sx=bxs,sy=ground-1*s;
+  const tx=sx+Math.cos(ang)*len,ty=sy+Math.sin(ang)*len,mx=sx+Math.cos(ang-dr*.5)*len*.55,my=sy+Math.sin(ang-dr*.5)*len*.55;
+  g.lineCap='round';for(const [c,w] of [['#2a3410',10],['#5b6b25',7],['#8aa040',3.5]]){g.strokeStyle=c;g.lineWidth=w*s;g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo(mx,my,tx,ty);g.stroke()}
+  g.fillStyle='#c084fc';for(let k2=1;k2<4;k2++){const q=k2/4,px2=(1-q)*(1-q)*sx+2*(1-q)*q*mx+q*q*tx,py2=(1-q)*(1-q)*sy+2*(1-q)*q*my+q*q*ty;g.fillRect(px2-1.5*s,py2-1.5*s,3*s,3*s)}  // 빨판
+  g.fillStyle='#facc15';g.fillRect(tx-1.5*s,ty-1.5*s,3*s,3*s);
+  if(slam>=1&&p<.75){const q2=(p-.6)/.15;g.globalAlpha=1-q2;g.strokeStyle='#e9d5ff';g.lineWidth=2*s;g.beginPath();g.arc(tx,ty,(5+10*q2)*s,0,7);g.stroke()}  // 내려칠 때 충격
   g.lineCap='butt';g.lineWidth=1;g.globalAlpha=1;
  }else if(t.k==='wave'){  // 해일: 내 기지에서 적 기지까지 밀려가는 큰 파도
   const x=lerp(p),dr=bx<ax?-1:1,h=46*s*(1-.3*p);g.globalAlpha=Math.min(1,(1-p)*3);
@@ -2252,7 +2258,9 @@ function ui3(){
  const A=laneOf(me,'atk'),D=laneOf(me,'def'),duel=A&&D&&A[0]===D[0];
  const an=A?F[T3.p[A[0].pi[1-A[1]]].f].name:'',dn=D?F[T3.p[D[0].pi[1-D[1]]].f].name:'';
  if(!T3.alive[me]||T3.over!==null)btns.forEach(b=>b.disabled=true);
- btns.forEach((b,i)=>{if(!b.h3)return;setT(b.h3a,duel?'⚔ 결전':`⚔ ${an}`);setT(b.h3d,duel?'⚔ 결전':`🛡 ${dn}`);b.h3d.style.display=duel?'none':''});
+ const tgt=L=>L?L[0].pi[1-L[1]]:-1,aT=tgt(A),pl=[0,1,2].find(j=>slot3(j)===2),pr=[0,1,2].find(j=>slot3(j)===1);  // 왼쪽 버튼 = 왼쪽 위 종족, 오른쪽 버튼 = 오른쪽 위 종족 (자리 고정, 역할은 색으로)
+ const half=(el,pj)=>{const k=duel?'atk':pj===aT?'atk':'def',dead=!T3.alive[pj];el.k=k;setT(el,duel?'⚔ 결전':`${k==='atk'?'⚔':'🛡'} ${F[T3.p[pj].f].name}`);el.className='h3 '+(k==='atk'?'a':'d');el.style.display=dead&&!duel?'none':''};
+ btns.forEach((b,i)=>{if(!b.h3)return;if(duel){half(b.h3a,T3.alive[pl]?pl:pr);b.h3d.style.display='none'}else{half(b.h3a,pl);half(b.h3d,pr)}});
  // 다른 진영 시대 알림
  if(!seen3){seen3=T3.p.map(p=>p.age);seenE3=T3.p.map(p=>p.eco||0)}
  tideToasts(T3.p,me,i=>who3(i));
@@ -2268,7 +2276,7 @@ function act3(id,which){
 }
 // 버튼 안의 ⚔/🛡 칸 (1대1대1에서만 보임)
 btns.forEach((b,i)=>{if(i>4)return;const row=mk('span','h3r',b);b.h3a=mk('span','h3 a',row);b.h3d=mk('span','h3 d',row);b.h3=row;
- b.h3a.onclick=e=>{if(!T3)return;e.stopPropagation();if(!b.disabled)act3(CMDS[i],'atk')};b.h3d.onclick=e=>{if(!T3)return;e.stopPropagation();if(!b.disabled)act3(CMDS[i],'def')}});
+ b.h3a.onclick=e=>{if(!T3)return;e.stopPropagation();if(!b.disabled)act3(CMDS[i],b.h3a.k||'atk')};b.h3d.onclick=e=>{if(!T3)return;e.stopPropagation();if(!b.disabled)act3(CMDS[i],b.h3d.k||'def')}});
 // 메인 화면: 모드 선택 (1대1 / 1대1대1)
 function setMode3(on){
  MODE3=!!on;try{localStorage.setItem('fwarMode',MODE3?'3':'1')}catch(_){}
