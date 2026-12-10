@@ -308,7 +308,7 @@ body.tri #bar button{padding-bottom:6px}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.84';
+const VERSION='0.85';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -317,7 +317,7 @@ const F=[
   U('궁수','🏹',1,75,60,15,150,25,1.2,24,{fx:'arrow'}),
   U('기사','🐴',2,160,350,35,30,30,1.3,36,{charge:true}),
   U('대포','💣',3,200,200,40,160,15,2.6,36,{splash:35,fx:'cannon'})]},
- {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골이 되어 3초 동안 싸웁니다 (해골은 피해를 받지 않고, 고블린과 공격력이 같습니다)',units:[
+ {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골(하위 유닛)이 되어 다시 싸웁니다 (해골 체력은 고블린의 60%, 공격력은 고블린과 같음)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40,{kind:'troll'}),
@@ -358,8 +358,8 @@ const AUG_LIST=[
  [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
  [0,3,'대구경 포탄','💥','폭발 범위가 50% 넓어집니다',{splashMul:1.5,ring:'#f59e0b'}],
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 반경 30의 불바다가 생깁니다 (초당 6 피해)',{zone:{dps:6,dur:3,r:30}}],
- [1,0,'약탈자','💰','공격할 때마다 2골드를 더 얻습니다',{hitGold:2}],
- [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다',{twin:1}],
+ [1,0,'약탈자','💰','공격할 때마다 4골드를 더 얻습니다',{hitGold:4}],
+ [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다 (추가 고블린은 체력·공격력이 2/3)',{twin:1}],
  [1,1,'맹독','🧪','중독 피해가 2배가 되고, 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받습니다',{poisonMul:2,spread:35,popHit:1}],
  [1,1,'꼬리 강화','🦯','사거리가 20 늘어납니다 (115 → 135)',{rangeAdd:20,popShoot:1}],
  [1,2,'재생','💚','초당 최대 체력의 5%를 회복합니다',{regen:.05}],
@@ -402,7 +402,7 @@ const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...
 const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
-const SKELETON=U('해골','💀',1,0,3,F[1].units[0].dmg,22,30,.9,20);  // 체력 대신 남은 시간(3초)
+const SKELETON=U('해골','💀',1,0,Math.round(F[1].units[0].hp*.6),F[1].units[0].dmg,22,30,.9,20);  // 해골: 체력은 고블린의 60%, 공격력은 고블린과 같음 (시대 배율 적용)
 let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
 const CAPS={2:8,3:3};  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 8마리, 3시대 유닛 3마리
 const capOf=d=>CAPS[d.age]||0;
@@ -428,7 +428,7 @@ function reset(a,b){
 function spawn(side,d,x){
  const m=mult(S.p[side].age);
  const ui=d===SPIRIT?-2:d===WALL?-3:F[S.p[side].f].units.indexOf(d),a=ui<0?null:AUG[S.p[side].aug[ui]];
- const hp=d===SKELETON?3:d.hp*m*(a&&a.hpMul||1);
+ const hp=d.hp*m*(a&&a.hpMul||1);
  const mech=S.p[side].f===2&&d!==SKELETON;  // 기계 고유: 최대 체력의 50%는 재생되는 보호막 체력
  const u={id:S.id++,side,d,ui,x,hp:mech?hp*.5:hp,max:mech?hp*.5:hp,sh:mech?hp*.5:0,shMax:mech?hp*.5:0,dmg:d.dmg*m*(a&&a.dmgMul||1),wait:0,idle:0,hits:0,lane:S.n++%4};
  if(d.kind==='miner'||d.kind==='diver'){u.under=true;u.gh=1}            // 광부: 땅속에서 출발, 심해 사냥꾼: 물속에서 출발
@@ -451,7 +451,7 @@ const imm=e=>{if(e.d.wall)return true;const a=augOf(e);return !!(a&&a.immune)};
 function cryOf(u){if(u.d.kind==='hammer'||u.d.wall)return 1;for(const h of S.units)if(h.side===u.side&&h.hp>0&&h.d.kind==='hammer'){const a=augOf(h);if(a&&a.warcry&&Math.abs(h.x-u.x)<=a.warcry.r)return a.warcry.mul}return 1}
 // 중장갑봇: 주변 50 안의 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받음
 const guardOf=e=>{let b=null,bd=51;for(const g2 of S.units)if(g2.side===e.side&&g2!==e&&g2.d.kind==='guard'&&g2.hp>0){const q=Math.abs(g2.x-e.x);if(q<bd){bd=q;b=g2}}return b};
-function hurt(e,dmg,src,nog){if(e.d===SKELETON||e.under)return;
+function hurt(e,dmg,src,nog){if(e.under)return;
  if(!nog&&e.d.kind!=='guard'&&!e.d.wall&&e.hp>0){const gd=guardOf(e);if(gd){if(!(gd.gfxT>0)){gd.gfxT=.3;S.shots.push({k:'guard',a:e.x,b:gd.x,r:0,t:.4,side:e.side})}hurt(gd,dmg,src,1);return}}
 if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&bld(e)&&(S.p[src.side].f===5||siege(F[S.p[src.side].f].units[src.ui])))dmg*=1.5;  // 드워프 유닛·대포·드래곤: 건물에 1.5배
  let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1)*(S.p[e.side].f===4&&!e.d.wall&&!tideHi(S.p[e.side])?.8:1);  // 어인족 썰물: 받는 피해 20% 감소
@@ -503,7 +503,7 @@ function command(side,cmd){
   else if(p.f===3){for(const e of S.units)if(e.side!==side&&hit(e)&&!imm(e)){e.rootT=3;fxAt('vine',e.x,0,side)}}  // 엘프: 덩굴 속박
   else if(p.f===4){const hl=.5,dir=side?-1:1,a0=side?W-60:60;  // 해일: 피해 없음. 파도가 지나가는 순서대로 적은 밀어내고 5초 동안 50% 느리게, 아군은 체력 50% 회복
    S.shots.push({k:'wave',a:a0,b:side?60:W-60,r:0,t:1.1,d:1.1,side});ev('x');
-   for(const e of S.units){if(!hit(e)||e.d.wall||e.d===SKELETON)continue;const dl=Math.max(0,Math.min(1.1,(e.x-a0)*dir/(W-120)*1.1));
+   for(const e of S.units){if(!hit(e)||e.d.wall)continue;const dl=Math.max(0,Math.min(1.1,(e.x-a0)*dir/(W-120)*1.1));
     if(e.side===side)S.proj.push({t:dl,f:()=>{if(e.hp>0){e.hp=Math.min(e.max,e.hp+e.max*hl);fxAt('heal',e.x,0,side)}}});
     else if(!bld(e)&&!air(e)&&!e.under)S.proj.push({t:dl,f:()=>{if(e.hp>0&&!e.under){e.x=Math.min(W-70,Math.max(70,e.x+dir*85));e.slowM=e.slowT>0?Math.min(e.slowM||1,.5):.5;e.slowT=Math.max(e.slowT||0,5);fxAt('splash',e.x,14,side)}}})}}
   else{  // 드워프: 바위 방벽을 내 맨 앞 유닛 앞에 세움
@@ -518,7 +518,7 @@ function command(side,cmd){
  p.gold-=cost;const x0=side?W-70:70;spawn(side,d,x0);
  const a=AUG[p.aug[cmd]];
  if(a&&a.costSub)fxAt('pop',x0,a.id,side);
- if(a&&a.twin&&Math.random()<a.twin){spawn(side,d,side?W-45:45);fxAt('pop',x0,a.id,side)}
+ if(a&&a.twin&&Math.random()<a.twin){const tw=spawn(side,d,side?W-45:45);tw.hp*=2/3;tw.max*=2/3;tw.dmg*=2/3;fxAt('pop',x0,a.id,side)}  // 쌍둥이: 추가로 나온 쪽은 체력·공격력 2/3
  return true;
 }
 // 쓰러진 유닛 정리: 처치 보상과 몬스터 부활
@@ -709,7 +709,6 @@ function step(dt){
  if(mode==='ai'){if(tut)tutStep(dt);else{S.ai+=dt;if(S.ai>0.6){S.ai=0;think(1)}}}}
  for(const u of S.units){
   if(u.hp<=0)continue;
-  if(u.d===SKELETON){u.hp-=dt;if(u.hp<=0)continue}
   if(u.esh>0){u.esT-=dt;if(u.esT<=0)u.esh=0}  // 엘프 장로의 보호막은 마지막으로 받은 뒤 2초 동안만 유지
   if(u.hasteT>0)u.hasteT-=dt;  // 드워프: 공격 후 이동속도 2배
   if(u.gfxT>0)u.gfxT-=dt;if(u.spinT>0)u.spinT-=dt;
@@ -771,10 +770,10 @@ function step(dt){
      if(e){e.under=false;e.drgT=0;e.stunT=0;fxAt('splash',e.x,24,uside);u.lock=e.id}else u.lock=undefined}
     continue}
    if(u.digT>0){u.digT-=dt;if(u.digT<=0){u.under=true;u.gh=1;u.lock=undefined;fxAt(wet?'splash':'dirt',u.x,18,uside)}continue}
-   const foes=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!air(e));
+   const foes=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!air(e)),ah=e=>(e.x-u.x)*dir>-(e.d.size+d.size)/2;  // ah: 내 앞쪽(또는 맞닿은) 적
    if(u.under){
-    const near=l=>l.reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null);
-    const t=near(foes.filter(e=>e.d.range>60))||near(foes);
+    const near=l=>l.reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null),fw=foes.filter(ah);  // 뒤로 돌아가지 않음: 앞쪽 적만 노림
+    const t=near(fw.filter(e=>e.d.range>60))||near(fw);
     let gx2=t?t.x-dir*((t.d.size+d.size)/2+2):(uside?60+d.size/2+10:W-60-d.size/2-10);  // 목표 바로 앞(내 쪽), 없으면 적 기지 앞
     gx2=Math.min(W-70,Math.max(70,gx2));
     const mv=40*(wet?(tide>0?2:tide<0?.8:1):boost)*dt;  // 광부 땅속 이동 속도 40 (심해 사냥꾼은 밀물이면 2배)
@@ -789,10 +788,10 @@ function step(dt){
    // 심해 사냥꾼: 물귀신을 쓴 뒤 물 밖에서는 주변(간격 GHOST_NEAR)에 적이 있으면 잠수하지 않고 계속 싸움. 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됨
    const gp=e=>Math.abs(e.x-u.x)-(e.d.size+d.size)/2;
    if(wet&&!u.gh){const lk=u.lock!=='base'&&S.units.find(e=>e.id===u.lock&&hit(e)&&!air(e));
-    if(!lk||gp(lk)>d.range+25){const nf=foes.filter(e=>gp(e)<=GHOST_NEAR).reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null);if(nf)u.lock=nf.id;else{dig();continue}}}
+    if(!lk||gp(lk)>d.range+25){const nf=foes.filter(e=>ah(e)&&gp(e)<=GHOST_NEAR).reduce((m,e)=>!m||Math.abs(e.x-u.x)<Math.abs(m.x-u.x)?e:m,null);if(nf)u.lock=nf.id;else{dig();continue}}}
    const rn=null;
    if(wet&&!u.gh){}else
-   if(u.lock==='base'){if(foes.length){if(rn)u.lock=rn.id;else{dig();continue}}}   // 기지를 치다가 적 유닛이 나오면 다시 땅속으로
+   if(u.lock==='base'){if(foes.some(ah)){if(rn)u.lock=rn.id;else{dig();continue}}}   // 기지를 치다가 적 유닛이 나오면 다시 땅속으로
    else{const lk=S.units.find(e=>e.id===u.lock&&hit(e)&&!air(e));
     if(!lk||Math.abs(lk.x-u.x)-(lk.d.size+d.size)/2>d.range+25){if(rn)u.lock=rn.id;else{dig();continue}}}
   }
@@ -1275,7 +1274,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['📋','운영 순서',`<ul><li><b>초반</b>: 민병 2 + 궁수 1~2로 버티면서 수입 증가를 1~2단계 사 둡니다.</li><li><b>중반</b>: 세금이 들어오는 때에 맞춰 2시대로 올리고, 기사로 앞줄을 바꿉니다.</li><li><b>후반</b>: 3시대에 대포 3대를 뒤에 두고 기사·민병으로 앞을 지키며 밀어붙입니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>화살비</b> (40초): 모든 적 유닛에게 55 피해(시대 배율). 체력이 낮은 적이 많을 때(고블린, 독침꾼, 장궁수 떼) 쓰면 한 번에 정리됩니다.</li><li><b>세금</b>: 1분마다 100골드. 위쪽 세금 타이머를 보고, 곧 들어올 때 시대 발전이나 수입 증가를 미리 계획하세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 초반 고블린 러시를 민병 앞줄과 화살비로 막으면, 그다음은 골드 차이로 이깁니다.</li><li>${vs(2)}: 보호막 체력이 단단하니 대포의 범위 피해로 깎으세요. 적이 보호막 특수기를 쓰면 3초 기다렸다 싸웁니다.</li><li>${vs(3)}: 장궁수 사거리(200)가 궁수보다 기니, 기사 돌격으로 파고드세요.</li><li>${vs(4)}: 밀물을 켰을 때는 무리하지 말고, 게이지를 다 써서 썰물이 고정됐을 때 밀어붙이세요.</li></ul>`]],
- 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>쓰러진 유닛이 25% 확률로 해골이 되어 3초 더 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
+ 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>쓰러진 유닛이 25% 확률로 해골(체력은 고블린의 60%)이 되어 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (30골드): 빠른 소모품 앞줄. 쉬지 않고 계속 보내 상대를 바쁘게 만듭니다.</li><li>${u(1)} (60골드): 사거리 115. 맞은 적은 2초 동안 초당 8 독 피해를 받습니다.</li><li>${u(2)} (150골드, 2시대): 체력 400의 든든한 앞줄. 체력 20% 이하 적을 한 번 잡아먹고 회복합니다.</li><li>${u(3)} (220골드, 3시대): 범위 50 불을 뿜고, 싸우는 중 5초씩 날아올라 근접 공격을 피합니다. 건물·기지에 1.5배.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 시작부터 고블린과 독침꾼을 계속 보내 상대가 수입 증가나 시대 발전을 못 하게 압박합니다.</li><li><b>중반</b>: 상대가 버티면 2시대로 올려 트롤을 앞줄로 세웁니다.</li><li><b>후반</b>: 드래곤으로 뒷줄과 기지를 태웁니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 해골은 피해를 받지 않으니, 앞줄이 무너질 때 시간을 벌어 줍니다.</li></ul>`],
@@ -1303,8 +1302,9 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
  let body;
  if(t<4){const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
   const st=[['형태',kind(d)],['시대',d.age+'시대'],['비용',d.cost+'골드'],['체력',d.hp],['공격력',d.dmg],['공격 간격',d.cd+'초'],['사거리',d.range],['이동속도',d.speed]];
-  const spH=d.kind==='summoner'?`<div class="pic sp"><img src="${pxSrc('spirit')}" alt=""><b>🧚 정령</b><small>체력 ${SPIRIT.hp} · 공격력 ${SPIRIT.dmg}<br>공격 간격 ${SPIRIT.cd}초<br>사거리 ${SPIRIT.range}<br>이동속도 ${SPIRIT.speed}<br>처치 보상 ${SPIRIT_GOLD}골드<br>(거대 정령 ${SPIRIT_GOLD*2}골드)</small></div>`:'';
-  body=`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>${spH}</div>
+  const skH=i===1?`<div class="pic sp"><img src="${pxSrc('skeleton')}" alt=""><b>💀 해골</b><small>하위 유닛<br>체력 ${SKELETON.hp} · 공격력 ${SKELETON.dmg}<br>공격 간격 ${SKELETON.cd}초<br>사거리 ${SKELETON.range}<br>이동속도 ${SKELETON.speed}<br>쓰러진 유닛이 25% 확률로 변함<br>(시대 배율 적용)</small></div>`:'';
+  const spH=d.kind==='summoner'?`<div class="pic sp"><img src="${pxSrc('spirit')}" alt=""><b>🧚 정령</b><small>하위 유닛<br>체력 ${SPIRIT.hp} · 공격력 ${SPIRIT.dmg}<br>공격 간격 ${SPIRIT.cd}초<br>사거리 ${SPIRIT.range}<br>이동속도 ${SPIRIT.speed}<br>처치 보상 ${SPIRIT_GOLD}골드<br>(거대 정령 ${SPIRIT_GOLD*2}골드)</small></div>`:'';
+  body=`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>${spH}${skH}</div>
 <div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;
  }else{const T=GUIDE(i),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
   body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
@@ -2228,7 +2228,7 @@ function draw3(){
   g.textBaseline='bottom'}
 }
 // ---- 1대1대1 위쪽 정보줄과 생산 버튼 ----
-let ui3busy=false,seen3=null;
+let ui3busy=false,seen3=null,seenE3=[0,0,0];
 const top3=[0,1,2].map(i=>{const c=$('p3'+i);return{c,n:c.querySelector('.who'),h:c.querySelector('.hp i'),ht:c.querySelector('.hp span'),a:c.querySelector('.chip'),r:c.querySelector('.role')}});
 function ui3(){
  const keep=S,km=me,mine3=[];
@@ -2254,9 +2254,10 @@ function ui3(){
  if(!T3.alive[me]||T3.over!==null)btns.forEach(b=>b.disabled=true);
  btns.forEach((b,i)=>{if(!b.h3)return;setT(b.h3a,duel?'⚔ 결전':`⚔ ${an}`);setT(b.h3d,duel?'⚔ 결전':`🛡 ${dn}`);b.h3d.style.display=duel?'none':''});
  // 다른 진영 시대 알림
- if(!seen3)seen3=T3.p.map(p=>p.age);
+ if(!seen3){seen3=T3.p.map(p=>p.age);seenE3=T3.p.map(p=>p.eco||0)}
  tideToasts(T3.p,me,i=>who3(i));
- T3.p.forEach((p,i)=>{if(p.age>seen3[i]){seen3[i]=p.age;if(i===me)toast(`⬆ ${p.age}시대 진입! 새 유닛이 열렸습니다`,'me');else toast(`⚠ ${who3(i)}(${F[p.f].name})가 ${p.age}시대로 올렸습니다`,'fo')}});
+ T3.p.forEach((p,i)=>{const f=F[p.f];if(p.age>seen3[i]){seen3[i]=p.age;if(i===me)toast(`⬆ ${p.age}시대 진입! 새 유닛이 열렸습니다`,'me');else toast(`⚠ ${who3(i)}(${pxH(f.px)} ${f.name})가 ${p.age}시대로 올렸습니다!`,'fo',true)}
+  const e=p.eco||0;if(e>seenE3[i]){seenE3[i]=e;const m=ECO[e-1].mul;toast(i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${who3(i)}(${pxH(f.px)} ${f.name})가 수입 증가를 샀습니다 (×${m}, ${e}/${ECO.length}단계)`,i===me?'me':'fo',true)}});  // 1대1과 같은 시대·수입 증가 알림
 }
 function act3(id,which){
  if(!running||!T3||T3.over!==null||!T3.alive[me])return;
