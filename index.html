@@ -309,7 +309,7 @@ body.tri #tur,body.tri #tdb{top:auto;bottom:10px;right:10px}  /* 1대1대1: 오�
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.89';
+const VERSION='0.90';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -337,7 +337,7 @@ const F=[
   U('삼지창병','🔱',1,65,135,20,24,26,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,100,24,1,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,130,170,30,24,22,1.2,26,{kind:'diver'}),
-  U('크라켄','🐙',3,200,330,22,100,12,1.6,58,{kind:'kraken',reach:150})]},
+  U('크라켄','🐙',3,200,330,22,100,28,1.6,58,{kind:'kraken',reach:150})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
