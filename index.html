@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.17';
+const VERSION='1.18';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -397,15 +397,15 @@ const F=[
   U('하피','🪶',1,60,60,12,120,55,1.1,26,{kind:'harpy',fx:'feather'}),
   U('듀라한','🎃',2,170,300,40,26,32,1.3,42,{kind:'dulla'}),
   U('리치','☠️',3,240,220,30,140,18,2,38,{kind:'lich',fx:'necro'})]},
- {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다. 기지 강화(450/750/1100골드, 1·2·3시대)로 보호막 비율이 60%·70%·80%로 늘고 2단계부터 회복이 초당 4%가 됩니다. 3단계가 되면 핵미사일(400골드, 재사용 80초)을 쏠 수 있습니다: 10초 카운트다운 뒤 가장 앞의 적 자리에 떨어져 반경 170의 적에게 큰 피해를 주고 10초 동안 방사능 낙진을 남깁니다',units:[
+ {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다. 기지 강화(450/750/1100골드, 1·2·3시대)로 보호막 비율이 60%·70%·80%로 늘고 2단계부터 회복이 초당 4%가 됩니다. 3단계가 되면 핵미사일(600골드, 재사용 80초)을 쏠 수 있습니다: 10초 카운트다운 뒤 가장 앞의 적 자리에 떨어져 반경 170의 적에게 큰 피해를 주고 10초 동안 방사능 낙진을 남깁니다',units:[
   U('전투봇','🤖',1,80,180,22,24,24,1.1,26,{wave:50,fx:'shock'}),
   U('드론','🛸',1,95,105,18,140,26,1.1,24,{fx:'laser'}),
   U('중장갑봇','🦾',2,210,420,30,24,20,1.4,38,{wave:80,fx:'shock',kind:'guard'}),
   U('미사일봇','🚀',3,250,240,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'}),
   U('수리 드론','🔧',1,85,95,8,120,26,1.2,24,{kind:'repair',fx:'laser'}),
-  U('화염차','🔥',1,100,170,6,70,22,.25,30,{kind:'flame'}),
-  U('레일건봇','⚡',2,200,250,60,220,16,4,36,{kind:'rail'}),
-  U('EMP봇','📡',3,230,260,20,150,18,1.5,34,{kind:'emp',fx:'laser'})]},
+  U('화염차','🔥',1,100,170,2,50,22,.25,30,{kind:'flame'}),
+  U('레일건봇','⚡',2,220,250,60,220,16,4,36,{kind:'rail'}),
+  U('EMP봇','📡',3,260,260,20,150,18,1.5,34,{kind:'emp',fx:'laser'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('장궁수','🏹',1,70,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
   U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
@@ -506,7 +506,7 @@ const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
 // 기계 기지 강화: 단계마다 보호막 비율이 늘고, 3단계에서 핵미사일이 열림
 const BUP=[{cost:450,age:1,r:.6},{cost:750,age:2,r:.7},{cost:1100,age:3,r:.8}],shR=p=>p&&p.f===2?[.5,.6,.7,.8][p.bl||0]:.5;
-const NUKE_COST=400,NUKE_CD=80,NUKE_T=10,NUKE_R=170,NUKE_DMG=300,NUKE_BASE=250,FALL_R=150,FALL_T=10,FALL_DPS=14,EMP_T=4;
+const NUKE_COST=600,NUKE_CD=80,NUKE_T=10,NUKE_R=170,NUKE_DMG=500,NUKE_BASE=250,FALL_R=150,FALL_T=10,FALL_DPS=14,EMP_T=4;
 const nukeOk=p=>p.f===2&&(p.bl||0)>=3&&!(p.nk>0)&&!(p.ncd>0)&&p.gold>=NUKE_COST;
 function myUnits(p,fn){if(T3){for(const L of T3.lanes)for(const u of L.units)if(L.p[u.side]===p)fn(u)}else for(const u of S.units)if(S.p[u.side]===p)fn(u)}
 const augOf=u=>{if(u.ui<0||u.empT>0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
@@ -1564,7 +1564,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
  2:[['🤖','한눈에 보기',`${pc}<ul><li><b>비싸고 단단한 정예</b> 종족입니다.</li><li>모든 유닛 체력의 절반이 보호막 체력(파란색)이라 싸움 사이에 다시 차오릅니다. 대신 일반 체력은 회복되지 않습니다.</li><li>👍 강점: 오래 버티는 앞줄, 범위 피해가 많음</li><li>👎 약점: 비싸서 숫자가 적고, 한 번 깎인 일반 체력은 돌아오지 않습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (80골드): 근접 범위 공격(35). 고블린 같은 물량을 잘 지웁니다.</li><li>${u(1)} (95골드): 사거리 140의 원거리 딜러.</li><li>${u(2)} (210골드, 2시대): 주변 50 안 아군이 받을 피해를 대신 맞는 방패. 범위 55 공격도 합니다.</li><li>${u(3)} (250골드, 3시대): 사거리 170, 범위 40. 🚀 터렛 변신(T)을 하면 사거리가 50 늘고 건물로 취급됩니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 전투봇 1 + 드론 1로 시작합니다. 싸움을 끊어 가며 보호막 체력이 다시 찰 시간을 법니다.</li><li><b>중반</b>: 2시대에 중장갑봇을 앞에 세워 뒷줄을 지킵니다.</li><li><b>후반</b>: 미사일봇을 뒤에 두고, 적이 다가오면 터렛으로 바꿔 멀리서 쏩니다.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>보호막</b> (50초): 3초 동안 받는 피해 55% 감소. 적의 화살비·광폭화·큰 범위 공격에 맞춰 쓰세요.</li><li><b>재생 보호막</b>: 초당 최대 체력의 3%씩 다시 찹니다. 무리한 돌격보다 끊어서 싸우는 편이 유리합니다.</li><li><b>기지 강화</b> (오른쪽 위 버튼, B): 450·750·1100골드 (1·2·3시대). 보호막 비율이 60%·70%·80%로 늘고, 2단계부터 회복이 초당 4%가 됩니다. 수입 증가와 같은 돈을 나눠 쓰니 순서를 정하세요.</li><li><b>☢ 핵미사일</b> (강화 3단계): 400골드, 재사용 80초. 누르면 모두에게 경보가 울리고 10초 뒤 발사됩니다. 가장 앞의 적 자리에 떨어져 반경 170 안의 적에게 큰 피해를 주고, 10초 동안 방사능 낙진이 남습니다. 적이 몰려올 때 미리 눌러 두세요.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>보호막</b> (50초): 3초 동안 받는 피해 55% 감소. 적의 화살비·광폭화·큰 범위 공격에 맞춰 쓰세요.</li><li><b>재생 보호막</b>: 초당 최대 체력의 3%씩 다시 찹니다. 무리한 돌격보다 끊어서 싸우는 편이 유리합니다.</li><li><b>기지 강화</b> (오른쪽 위 버튼, B): 450·750·1100골드 (1·2·3시대). 보호막 비율이 60%·70%·80%로 늘고, 2단계부터 회복이 초당 4%가 됩니다. 수입 증가와 같은 돈을 나눠 쓰니 순서를 정하세요.</li><li><b>☢ 핵미사일</b> (강화 3단계): 600골드, 재사용 80초. 누르면 모두에게 경보가 울리고 10초 뒤 발사됩니다. 가장 앞의 적 자리에 떨어져 반경 170 안의 적에게 큰 피해를 주고, 10초 동안 방사능 낙진이 남습니다. 적이 몰려올 때 미리 눌러 두세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 범위 공격이 많아 유리하지만, 초반 러시를 먼저 버텨야 합니다.</li><li>${vs(0)}: 터렛은 건물이라 대포에게 1.5배 피해를 받습니다. 대포가 보이면 터렛을 아끼세요.</li><li>${vs(3)}: 장궁수 사거리에 드론이 밀리니, 중장갑봇으로 앞을 막고 전진하세요.</li><li>${vs(4)}: 심해 사냥꾼이 드론·미사일봇을 노리니, 뒷줄 근처에 전투봇을 두세요.</li></ul>`]],
  3:[['🧝','한눈에 보기',`${pc}<ul><li><b>회피와 긴 사거리</b>의 원거리 종족입니다. 모든 유닛이 15% 확률로 공격을 피합니다.</li><li>정령이 앞줄을 맡고, 장궁수·마법사가 뒤에서 쏩니다.</li><li>👍 강점: 강한 원거리 화력, 덩굴 속박</li><li>👎 약점: 체력이 낮아 앞줄(정령)이 무너지면 한꺼번에 위험해집니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (70골드): 사거리 200. 적이 바짝 붙으면 뒤로 빠르게 물러납니다.</li><li>${u(1)} (90골드): 정령을 불러 앞줄을 맡깁니다. 정령이 쓰러지면 10초 뒤 다시 소환합니다.</li><li>${u(2)} (150골드, 2시대): 0.6초 뒤 범위 45에 40 피해 폭발. 뭉친 적에게 강합니다.</li><li>${u(3)} (170골드, 3시대): 모든 아군에게 보호막(40×시대 배율)을 1.5초 동안 주고, 끝나면 8초 뒤 다시 줍니다.</li></ul>`],
@@ -1936,6 +1936,9 @@ function fx(t,X,ground,s,k){
 // ---- 픽셀아트: 유닛·기지·투사체를 코드 안의 점 그림으로 만들어 둠 ----
 const PXPAL={"k":"#1d1d24","w":"#f4f4f4","s":"#f2c29b","S":"#c98a5e","r":"#d8433b","R":"#8e2420","b":"#3d6fdc","B":"#22418f","g":"#57b648","G":"#2f7a2a","l":"#a6e05a","y":"#f6cf47","Y":"#c99a1d","o":"#f28c28","n":"#9a6234","N":"#5c3a1c","a":"#a3acb6","A":"#626b75","m":"#dfe6ec","p":"#9b62e0","P":"#5d2e9e","t":"#2cb5a5","T":"#1b7268","c":"#69dcff","C":"#1f8fc4","f":"#ff6a00","h":"#3a3a44","e":"#ff2d2d","x":"#e8d9b0","X":"#b5a57a","v":"#7b8f3a","V":"#4f5e22","q":"#ffb3a8","d":"#f1d27a","D":"#b98a3e","i":"#c8fff0","I":"#3fd6a8","j":"#8ff0ff","L":"#2a7d4a","u":"#d97a2b","U":"#8a4515","z":"#d8ccff","Z":"#7457d1","O":"#9a9ca3","Q":"#5f636b","M":"#e0b040","E":"#cfeec0","1":"#1f1820","2":"#54404d","3":"#7d6475","4":"#2c2f38","5":"#4f5562","6":"#868d9c","7":"#7dff5a","8":"#b026ff","9":"#1c1430","0":"#34245a","H":"#6d4bb0","J":"#166534","K":"#22c55e","W":"#d9f99d"};
 const PXS={
+factory1:["........................", ".....aa.................", "....aaaa.....a......c...", ".....aa.....aaa.....h...", "......aa.....a......h...", ".....hhh.....hhh....h...", ".....hrh.....hrh...hhh..", ".....hhh.....hhh...hAh..", ".....hrh.....hrh...hhh..", ".....hhh.....hhh..AAAAA.", "AAAAAAAAAAAAAAAAAAAAAAA.", "AmmmmmmmmmmmmmmmmmmmmmA.", "AacccaacccaacccaacccaaA.", "AacccaacccaacccaacccaaA.", "AbbbbbbbbbbbbbbbbbbbbbA.", "AaaaaaaayyyyyyyaaaaaaaA.", "AaCCaaaahhhhhhhaaaaCCaA.", "AaCCaaaahAhAhAhaaaaCCaA.", "AaaaaaaahhhhhhhaaaaaaaA.", "AaCCaaaahAhAhAhaaaaCCaA.", "AaaaaaaahhhhhhhaaaaaaaA.", "AAAAAAAAAAAAAAAAAAAAAAA.", "........................", "........................"],
+factory2:["........................", "....aa..................", "...aaaa.....a...........", "....aa.....aaa........m.", ".....aa.....a...m....mA.", "....hhh.....hhh..m..mA..", "....hrh.....hrh...mmA...", "....hhh.....hhh....hh...", "....hrh.....hrh...hhhh..", "AAAA.AA.AA.AA.AA.AAAA.AA", "AAAAAAAAAAAAAAAAAAAAAAAA", "CcOOOOOOOOOOOOOOOOOOOOcC", "CccccOOcccOOcccOOcccOOcC", "CjcccOOcccOOcccOOcccOOjC", "CcQQQQQQQQQQQQQQQQQQQQcC", "CcOOOOOykykykyOOOOOOOOcC", "CjOOOOOhhhhhhhOOObbOOOjC", "CcOOOOOhAhAhAhOOObbOOOcC", "CcOOOOOhhhhhhhOOOOOOOOcC", "CjOOOOOhAhAhAhOOOOOOOOjC", "CcOOOOOhhhhhhhOOOOOOOOcC", "QQQQQQQQQQQQQQQQQQQQQQQQ", "........................", "........................"],
+factory3:["........................", ".....55.................", "....5555.....5..........", ".....55.....555.........", "......55.....5..........", ".....444.....444........", ".....4e4.....4e4........", ".....444.....444........", ".....4e4.....4e4........", "e4.44.44.44.44.4.......e", "444444444444444444444444", "Cj555555555555555555555C", "Cc5ccc55ccc55ccc55ccc5jC", "Cj5ccc55ccc55ccc55ccc5cC", "Ccykykykykykykykykykykyc", "Cj5555554444444555555jjC", "Cc555555hhhhhhhh5yyy55cC", "Cj555555hehehehh5yky55jC", "Cc555555hhhhhhhh5yyy55cC", "Cj555555hehehehh555555jC", "Cc555555hhhhhhhh555555cC", "444444444444444444444444", "........................", "........................"],
 repair:["................", "..AAAAAAAAAAAA..", ".......AA.......", ".....aaaaaa.....", "...aammmmmmaa...", "..aamaaKKaamaa..", "..aamaKKKKamaa..", "..aamaaKKaamaa..", "..AAAAAAAAAAAA..", "...aaaaaaaaaaA..", "....aaachcaa.A..", ".....AAAAAA..hh.", "......hhhh...h.h", ".......KK.......", "................", "................"],
 repair_fix:["................", "..AAAAAAAAAAAA..", ".......AA.......", ".....aaaaaa.....", "...aammmmmmaa...", "..aamaaKKaamaa..", "..aamaKWWKamaa..", "..aamaaKKaamaa..", "..AAAAAAAAAAAA..", "...aaaaaaaaaaAAA", "....aaachcaa..hh", ".....AAAAAA..hKh", "......hhhh...KWK", ".......KK.....K.", "................", "................"],
 flame:["......................", "......................", "......................", ".....kkkk.............", "....krRRrk............", "....krrrrk............", "....kRrrRk............", "...kkkkkkkkkk.........", "..kaaaaaaaacak........", "..kammmmmmacakkkkkkk..", "..kaaaaaaaaaaAAAAAAAhk", "..kAAAAAAAAAAkkkkkkkhk", ".kkkkkkkkkkkkkk.......", ".khQhQhQhQhQhQk.......", "..kkkkkkkkkkkk........", "......................"],
@@ -2046,6 +2049,7 @@ p_tbolt:["Nnnnnaam"]};
 const PXU={'민병':'militia','궁수':'archer','기사':'knight','대포':'cannon','고블린':'goblin','독침꾼':'dart','트롤':'troll','드래곤':'dragon','전투봇':'battlebot','드론':'drone','중장갑봇':'heavy','미사일봇':'missilebot','해골':'skeleton','레인저':'ranger','장궁수':'longbow','마법사':'elfmage','정령술사':'summoner','장로':'elder','정령':'spirit','도끼병':'axe','석궁병':'xbow','광부':'miner','망치 군주':'hammer','삼지창병':'merman','작살병':'harpoon','심해 사냥꾼':'diver','크라켄':'kraken','바위 방벽':'wall','암살자':'assassin','머스킷병':'musket','투석기':'cata','군주':'lord','좀비':'zombie','슬라임':'slime','하피':'harpy_up','듀라한':'dulla','리치':'lich','수리 드론':'repair','화염차':'flame','레일건봇':'rail','EMP봇':'emp'};
 const PZ={assassin:['assassin','assassin_throw','assassin_dash','assassin_slash'],musket:['musket','musket_fire','musket_reload'],cata:['cata','cata_pull','cata_fire'],lord:['lord','lord_cast','lord_atk'],zombie:['zombie','zombie_atk'],slime:['slime','slime_atk'],dulla:['dulla','dulla_throw','dulla_empty'],lich:['lich','lich_cast'],repair:['repair','repair_fix'],flame:['flame','flame_fire'],rail:['rail','rail_ch','rail_fire'],emp:['emp','emp_cast']};  // 새 인간 유닛 자세
 const PXB=['castle','lair','factory','grove','reef','hall'];  // 진영별 기지
+const pxBase=p=>p.f===2&&p.bl?'factory'+Math.min(3,p.bl):PXB[p.f];  // 기계 기지는 강화 단계마다 외형이 바뀜
 const PXC={};
 (function(){for(const k in PXS){const rows=PXS[k],w=rows[0].length,h=rows.length;
  const make=flip=>{const c=document.createElement('canvas');if(!c||!c.getContext)return null;c.width=w;c.height=h;const x=c.getContext('2d');if(!x)return null;
@@ -2077,7 +2081,7 @@ function draw(){
  wlStep(S.p,now);S.p.forEach((p,i)=>water1(i,X,ground,s,now,0));
  S.p.forEach((p,i)=>{
   const x=X(i?W-30:30);
-  if(!pxDraw(PXB[p.f],x,ground,58*s,x>r.width/2)){g.font=`${54*s}px system-ui`;g.fillStyle='#111';g.fillText(F[p.f].base,x,ground)}
+  if(!pxDraw(pxBase(p),x,ground,58*s,x>r.width/2)){g.font=`${54*s}px system-ui`;g.fillStyle='#111';g.fillText(F[p.f].base,x,ground)}
   if(p.f===2&&p.bl)baseLv(x,ground,58*s,p,x>r.width/2,now);
   if(p.eco){const tx2=`×${ECO[p.eco-1].mul} 💰`;g.font=`bold ${13*s}px system-ui`;g.lineWidth=3;g.strokeStyle='#3b2a00';const ex=Math.min(r.width-34*s,Math.max(34*s,x));g.strokeText(tx2,ex,ground-62*s);g.fillStyle='#facc15';g.fillText(tx2,ex,ground-62*s);g.lineWidth=1}  // 수입 증가 표시
   g.fillStyle=col(i);g.fillRect(x-25*k,ground+6,50*k*Math.max(0,p.base/1000),6);
@@ -2690,7 +2694,7 @@ function draw3(){
  // 기지
  [0,1,2].forEach(i=>{const v=V[i],p=T3.p[i],col=SLOTC[slot3(i)],dead=!T3.alive[i];
   g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(v.x,v.y+4*s,30*s,9*s,0,0,7);g.fill();
-  g.globalAlpha=dead?.45:1;if(dead){g.filter='grayscale(1)'}pxDraw(PXB[p.f],v.x,v.y+6*s,54*s,v.x>w/2);if(p.f===2&&p.bl&&!dead)baseLv(v.x,v.y+6*s,54*s,p,v.x>w/2,now);g.filter='none';g.globalAlpha=1;
+  g.globalAlpha=dead?.45:1;if(dead){g.filter='grayscale(1)'}pxDraw(pxBase(p),v.x,v.y+6*s,54*s,v.x>w/2);if(p.f===2&&p.bl&&!dead)baseLv(v.x,v.y+6*s,54*s,p,v.x>w/2,now);g.filter='none';g.globalAlpha=1;
   if(dead){g.font=`${18*s}px system-ui`;g.fillText('💥',v.x,v.y-18*s)}
   // 깃발 (자리 색)
   const fx2=v.x+(v.x>w/2?-30:30)*s,fy=v.y-30*s;g.fillStyle='#57534e';g.fillRect(fx2-1*s,fy,2*s,30*s);g.fillStyle=col;g.beginPath();g.moveTo(fx2+1*s,fy);g.lineTo(fx2+14*s,fy+4*s+Math.sin(now/200+i)*1.5*s);g.lineTo(fx2+1*s,fy+9*s);g.fill();
