@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.20';
+const VERSION='1.21';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -432,7 +432,7 @@ const AUG_LIST=[
  [0,0,'방패벽','🛡️','받는 피해가 30% 줄어듭니다',{armor:.7}],
  [0,0,'징집','📯','민병 비용이 15 줄어듭니다 (50 → 35)',{costSub:15}],
  [0,1,'폭발 화살','💥','화살이 범위 공격이 됩니다. 맞은 자리에서 반경 30으로 폭발해, 메인 타겟은 100%, 주변 적은 50% 피해를 받습니다',{boom:30}],
- [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (메인 타겟은 100%, 경로의 다른 적은 70% 줄어든 30% 피해)',{pierce:{n:5,len:300,side:.3}}],
+ [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (메인 타겟은 100%, 경로의 다른 적은 70% 피해)',{pierce:{n:5,len:300,side:.7}}],
  [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 3배가 됩니다 (기본 2배)',{chargeMul:3}],
  [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
  [0,3,'군수공장','🏭','대포를 전장에 최대 8개까지 소환할 수 있습니다 (기본 3개)',{cap:8}],
@@ -1091,7 +1091,7 @@ function step(dt){
     if(A&&A.popShoot)fxAt('pop',u.x,A.id,side);
     if(A&&A.hitGold){S.p[side].gold+=A.hitGold;fxAt('gold',u.x,A.hitGold,side)}
     if(A&&A.pierce&&u.hits%A.pierce.n===0){  // 관통 화살은 바로 꿰뚫음
-     for(const e of S.units)if(e.side!==side&&hit(e)&&(e.x-u.x)*dir>=0&&(e.x-u.x)*dir<=A.pierce.len&&!dodge(e))hurt(e,dmg*(e===target?1:A.pierce.side||1),src);  // 메인 타겟 외에는 30%
+     for(const e of S.units)if(e.side!==side&&hit(e)&&(e.x-u.x)*dir>=0&&(e.x-u.x)*dir<=A.pierce.len&&!dodge(e))hurt(e,dmg*(e===target?1:A.pierce.side||1),src);  // 메인 타겟 외에는 70%
      S.shots.push({k:'pierce',a:u.x,b:u.x+dir*A.pierce.len,r:0,t:FX.pierce,side})}
     const land=()=>{  // 맞는 순간: 근접은 바로, 투사체는 떨어질 때
      if(sp){if(A.nth.boom){fxAt('boom',tx,A.nth.splash,side);ev('x')}else fxAt('burst',tx,14,side);fxAt('pop',tx,A.id,side)}
