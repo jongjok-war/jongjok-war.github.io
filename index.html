@@ -369,7 +369,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.01';
+const VERSION='1.02';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -859,6 +859,7 @@ function step(dt){
   if(u.castT>0)u.castT-=dt;
   if(u.thT>0)u.thT-=dt;if(u.stT>0)u.stT-=dt;
   // 머스킷병: 다 쏘면 그 자리에서 재장전 (그동안 공격·이동 안 함)
+  if(d.kind==='musket'&&u.ammo>(A&&A.ammo||d.ammo))u.ammo=A&&A.ammo||d.ammo;  // 증강으로 탄창이 줄면 남은 탄도 줄임 (저격총 1발, 샷건 2발)
   if(d.kind==='musket'&&!(u.rlT>0)&&u.ammo<(A&&A.ammo||d.ammo)&&(u.lsT=(u.lsT||0)+dt)>=2)u.rlT=A&&A.rlT||d.rl;  // 2초 동안 쏘지 않으면 탄이 남아 있어도 재장전
   if(u.rlT>0){u.rlT-=dt;if(u.rlT<=0){u.rlT=0;u.ammo=A&&A.ammo||d.ammo}continue}
   // 투석기: 팔을 뒤로 당기는 중 (당긴 뒤 돌을 날림)
