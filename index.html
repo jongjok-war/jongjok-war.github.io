@@ -320,7 +320,7 @@ body.tri #tur,body.tri #tdb{top:auto;bottom:10px;right:10px}  /* 1대1대1: 오�
 <style>
 /* 전투 화면 버튼·정보줄: 메인 화면과 같은 노란 픽셀 버튼 + 짙은 남보라 바탕 */
 #top,#top3{background:#1b1036;color:#fff;border-bottom:3px solid #facc15}
-#top .chip,.mid3 span,#augT{background:#0f0a1e;color:#fde68a;border:2px solid #facc15;border-radius:4px;box-shadow:2px 2px 0 #0008}
+#top .chip,#top3 .chip,.mid3 span,#augT{background:#0f0a1e;color:#fde68a;border:2px solid #facc15;border-radius:4px;box-shadow:2px 2px 0 #0008}
 #top .chip.gold,#gold3{background:#facc15;color:#1c0a00;border-color:#111;box-shadow:0 3px 0 #a16207}
 #augT.on,#aug3.on{background:#facc15;color:#1c0a00;border-color:#111}
 #flip3{background:#0f0a1e;color:#fde68a}#flip3.warn{background:#facc15;color:#1c0a00}
@@ -369,7 +369,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.09';
+const VERSION='1.10';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -450,7 +450,7 @@ const AUG_LIST=[
  [1,6,'연쇄 튕김','⛓️','던진 머리가 1번이 아니라 2번 튕깁니다',{bounce:2}],
  [1,6,'유령마','👻','체력이 30% 아래로 떨어지면 한 번, 3초 동안 적의 공격 목표가 되지 않고 1.5배로 질주합니다',{ghostHorse:1}],
  [1,7,'해골 군단','💀','강령술로 한 번에 최대 5마리를 일으킵니다 (기본 3마리)',{raise:5}],
- [1,7,'뼈 갑옷','🦴','리치가 일으킨 해골은 5대를 맞아야 쓰러집니다 (기본 3대)',{boneHits:5}],
+ [1,7,'뼈 갑옷','🦴','리치가 일으킨 해골은 4대를 맞아야 쓰러집니다 (기본 3대)',{boneHits:4}],
  [2,0,'자폭 장치','💣','파괴되면 주변(반경 50)에 44 피해를 줍니다',{deathBlast:{dmg:44,r:50}}],
  [2,0,'강화 장갑','🛡️','받는 피해가 20% 줄어듭니다',{armor:.8}],
  [2,1,'과충전','⚡','3번째 공격마다 피해가 2배가 됩니다',{nth:{n:3,mult:2}}],
@@ -487,7 +487,7 @@ const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...
 const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
-const dSpr=u=>u.lmT>=2||u.ghsT>0;  // 듀라한 죽음의 질주: 2초 동안 근접 공격을 안 했거나 유령마
+const dSpr=u=>u.lmT>=2||u.ghsT>0;  // 듀라한 죽음의 질주: 2초 동안 공격(근접·머리 던지기)을 안 했거나 유령마
 const HEAD_CD=4,HEAD_R=150,LICH_CD=10,LICH_R=150;  // 듀라한 머리 던지기 / 리치 강령술·죽음의 기운
 const SKELETON=U('해골','💀',1,0,30,F[1].units[0].dmg,22,30,.9,20);  // 해골: 3대 맞으면 쓰러짐 (체력 값은 체력바 표시용), 공격력은 고블린과 같음 (시대 배율 적용)
 let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
@@ -887,14 +887,14 @@ function step(dt){
   if(d.kind==='dulla'){u.lmT=(u.lmT||0)+dt;if(u.hlT>0)u.hlT-=dt;if(u.ghsT>0)u.ghsT-=dt;u.hdT-=dt;
    if(A&&A.ghostHorse&&!u.ghU&&u.hp<u.max*.3){u.ghU=1;u.stT=3;u.ghsT=3;fxAt('summon',u.x,0,uside)}  // 유령마: 한 번, 3초 동안 목표가 되지 않고 질주
    if(u.hdT<=0){const c=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!(e.stT>0)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=HEAD_R).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
-    if(c){u.hdT=HEAD_CD;u.thT=.35;const src={side:uside,ui:u.ui},dm=u.dmg*cryOf(u),nb=A&&A.bounce||1,done=new Set([c.id]);
+    if(c){u.hdT=HEAD_CD;u.thT=.35;u.lmT=0;const src={side:uside,ui:u.ui},dm=u.dmg*cryOf(u),nb=A&&A.bounce||1,done=new Set([c.id]);
      const toss=(from,t,mul,left,first)=>{const tt=.12+Math.abs(t.x-from)/420;S.shots.push({k:'head',a:from,b:t.x,r:first?1:0,t:tt,d:tt,side:uside});
       S.proj.push({t:tt,f:()=>{if(hit(t)&&!dodge(t))hurt(t,dm*mul,src);fxAt('hitH',t.x,0,uside);ev('a');
        if(left>0){const n=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!done.has(e.id)&&Math.abs(e.x-t.x)<=60).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(n){done.add(n.id);toss(t.x,n,.75,left-1,0)}}}})};
      u.hlT=1.2+.35*nb;toss(u.x,c,1.5,nb,1)}else u.hdT=.3}}
   // 리치 강령술: 10초마다 가장 최근에 아군이 쓰러진 자리들에서 해골을 최대 3마리 일으킴 (쓰러진 자리가 없으면 생길 때까지 기다림)
   if(d.kind==='lich'){u.rsT-=dt;if(u.rsT<=0){const ds=(S.ds||(S.ds=[[],[]]))[uside];
-   if(ds.length){u.rsT=LICH_CD;u.castT=.9;for(const x of ds.splice(-(A&&A.raise||3))){const sk=spawn(uside,SKELETON,x);if(A&&A.boneHits)sk.skN=A.boneHitsfxAt('raise',x,0,uside)}ev('m')}else u.rsT=.5}}
+   if(ds.length){u.rsT=LICH_CD;u.castT=.9;for(const x of ds.splice(-(A&&A.raise||3))){const sk=spawn(uside,SKELETON,x);if(A&&A.boneHits)sk.skN=A.boneHits;fxAt('raise',x,0,uside)}ev('m')}else u.rsT=.5}}
   if(u.morFx>0)u.morFx-=dt;
   if(u.castT>0)u.castT-=dt;
   if(u.thT>0)u.thT-=dt;if(u.stT>0)u.stT-=dt;
@@ -984,9 +984,10 @@ function step(dt){
    continue}
   // 레인저: 목표(유닛·소환물·건물·기지)가 중거리(40~150)에 있을 때 단검 던지기. 건물·기지에는 2배 피해
   const rGap=hitBase?baseGap:best;
-  if(d.kind==='ranger'&&u.abT<=0&&u.dash===undefined&&(target||hitBase)&&rGap>=40&&rGap<=150){
+  const dBase=hitBase&&!(S.lane&&S.def===uside);  // 1대1대1 수비 유닛은 기지를 공격하지 못함 (단검도)
+  if(d.kind==='ranger'&&u.abT<=0&&u.dash===undefined&&(target&&!hitBase||dBase)&&rGap>=40&&rGap<=150){
    u.abT=5;u.thT=.35;if(A&&A.stealth)u.stT=A.stealth;  // 은밀한 암습
-   const toBase=hitBase,tx=toBase?(uside?60:W-60):target.x,tt=Math.max(.06,Math.abs(tx-u.x)/620),dm=u.dmg*(d.dag||1)*cryOf(u),src={side:uside,ui:u.ui},rg=u;
+   const toBase=dBase,tx=toBase?(uside?60:W-60):target.x,tt=Math.max(.06,Math.abs(tx-u.x)/620),dm=u.dmg*(d.dag||1)*cryOf(u),src={side:uside,ui:u.ui},rg=u;
    S.shots.push({k:'dagger',a:u.x,b:tx,r:0,t:tt,d:tt,side:uside});ev('a');
    S.proj.push({t:tt,f:()=>{if(toBase){S.p[1-uside].base-=dm*2;S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:uside});return}
     let b=null,bd=1e9;for(const e of S.units)if(e.side!==uside&&hit(e)){const q=Math.abs(e.x-tx);if(q<bd){bd=q;b=e}}
@@ -1134,7 +1135,7 @@ function lockLobby(on){
 function start(a,b,side){T3=null;tutEnd();document.body.classList.remove('tri');reset(a,b);me=side;running=true;last=0;$('pick').style.display='none';seenAge=[1,1];seenEco=[0,0];tPh=null;$('toast').innerHTML=''}
 // 시대 알림: 나나 상대가 시대를 올리면 화면 위에 잠깐 띄움 (방장·손님 모두 받은 상태로 판단)
 let seenAge=[1,1],seenEco=[0,0];
-function toast(txt,cls,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=txt;else d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
+function toast(txt,cls,html,bg){const d=document.createElement('div');d.className=cls;if(bg)d.style.background=bg;if(html)d.innerHTML=txt;else d.textContent=txt;$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function ageWatch(){
  if(!running)return;
  [me,1-me].forEach(i=>{const e=S.p[i].eco||0;if(e>seenEco[i]){seenEco[i]=e;const f=F[S.p[i].f],m=ECO[e-1].mul;  // 수입 증가 알림
@@ -1375,7 +1376,7 @@ function ability(d){
  if(d.kind==='cata')a.push(`투석: 팔을 뒤로 당겼다가 돌을 높이 날립니다. 너무 가까운(${d.minR} 안) 적은 맞히지 못하고, 그런 적이 붙으면 제자리에 멈춥니다`);
  if(d.kind==='zombie')a.push('되살아남: 처음 쓰러지면 3초 뒤 체력 100%로 한 번 다시 일어납니다 (처치 보상과 해골 카운트는 완전히 쓰러질 때만)');
  if(d.kind==='slime')a.push('말랑한 몸: 투사체(화살·총알·포탄·불·미사일 등)의 메인 타겟이 되면 피해를 50%만 받습니다. 범위 투사체를 직접 받아내면 범위 효과가 사라져 슬라임 혼자만 맞습니다 (근접 공격·마법진·화살비, 옆에서 휘말린 범위 피해는 그대로)');
- if(d.kind==='dulla')a.push(`머리 던지기 (${HEAD_CD}초마다): ${HEAD_R} 안의 가장 가까운 적에게 머리를 던져 공격력의 1.5배 피해를 주고, 머리가 한 번 튕겨 60 안의 다른 적에게 0.75배 피해를 줍니다<br>죽음의 질주: 가까운 적(200 안)이 없으면 이동속도가 1.5배가 됩니다`);
+ if(d.kind==='dulla')a.push(`머리 던지기 (${HEAD_CD}초마다): ${HEAD_R} 안의 가장 가까운 적에게 머리를 던져 공격력의 1.5배 피해를 주고, 머리가 한 번 튕겨 60 안의 다른 적에게 0.75배 피해를 줍니다<br>죽음의 질주: 2초 동안 공격(근접·머리 던지기)을 하지 않으면 이동속도가 1.5배가 됩니다`);
  if(d.kind==='lich')a.push(`강령술 (${LICH_CD}초마다): 가장 최근에 아군이 쓰러진 자리들에서 해골을 최대 3마리 일으킵니다 (해골이 쓰러진 자리는 세지 않음)<br>죽음의 기운: 리치 주변 ${LICH_R} 안에서 쓰러진 아군 몬스터는 무조건 해골이 됩니다`);
  if(d.kind==='lord')a.push(`사기 증가 (${MOR_CD}초마다): 전장의 모든 인간 아군(투석기·대포 제외, 군주 포함)에게 공격력 +10%, 공격 속도 +10%를 한 겹 줍니다. 최대 3겹(+30%)까지 쌓이고, 마지막으로 받은 뒤 ${MOR_DUR}초 동안 유지됩니다. 1대1대1에서는 내 두 라인 모두에 적용됩니다`);
  if(d.hum===undefined&&F[0].units.includes(d))a.push('비인간: 군주의 사기 증가를 받지 못합니다');
@@ -2568,8 +2569,8 @@ function ui3(){
  // 다른 진영 시대 알림
  if(!seen3){seen3=T3.p.map(p=>p.age);seenE3=T3.p.map(p=>p.eco||0)}
  tideToasts(T3.p,me,i=>who3(i));
- T3.p.forEach((p,i)=>{const f=F[p.f];if(p.age>seen3[i]){seen3[i]=p.age;if(i===me)toast(`⬆ ${p.age}시대 진입! 새 유닛이 열렸습니다`,'me');else toast(`⚠ ${who3(i)}(${pxH(f.px)} ${f.name})가 ${p.age}시대로 올렸습니다!`,'fo',true)}
-  const e=p.eco||0;if(e>seenE3[i]){seenE3[i]=e;const m=ECO[e-1].mul;toast(i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${who3(i)}(${pxH(f.px)} ${f.name})가 수입 증가를 샀습니다 (×${m}, ${e}/${ECO.length}단계)`,i===me?'me':'fo',true)}});  // 1대1과 같은 시대·수입 증가 알림
+ T3.p.forEach((p,i)=>{const f=F[p.f];if(p.age>seen3[i]){seen3[i]=p.age;if(i===me)toast(`⬆ ${p.age}시대 진입! 새 유닛이 열렸습니다`,'me');else toast(`⚠ ${who3(i)}(${pxH(f.px)} ${f.name})가 ${p.age}시대로 올렸습니다!`,'fo',true,SLOTC[slot3(i)])}
+  const e=p.eco||0;if(e>seenE3[i]){seenE3[i]=e;const m=ECO[e-1].mul;toast(i===me?`📈 수입이 ×${m}가 됐습니다`:`📈 ${who3(i)}(${pxH(f.px)} ${f.name})가 수입 증가를 샀습니다 (×${m}, ${e}/${ECO.length}단계)`,i===me?'me':'fo',true,i===me?null:SLOTC[slot3(i)])}});  // 1대1과 같은 시대·수입 증가 알림
 }
 function act3(id,which){
  if(!running||!T3||T3.over!==null||!T3.alive[me])return;
