@@ -152,6 +152,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #deckM .hd{font-size:18px;font-weight:900;text-align:center;color:#facc15}
 #deckM .ft{display:flex;gap:4px;flex-wrap:wrap}#deckM .ft button{flex:1 1 0;min-width:4.5em;padding:5px 3px;font-size:12px;font-weight:800;background:#1e1b3a;color:#fff;border:2px solid #475569;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:3px}
 #deckM .ft button.sel{border-color:#facc15;background:#3b2f0a;color:#fde68a}#deckM .ft img{width:20px;height:20px}
+#deckM .sl{display:flex;gap:6px}#deckM .sl button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 3px 6px;background:#140d2b;color:#fff;border:2px dashed #64748b;border-radius:4px;font-size:12px}#deckM .sl button>span{font-size:10.5px;font-weight:800;color:#94a3b8}#deckM .sl button img{width:38px;height:38px;image-rendering:pixelated}#deckM .sl button.on{border:2px solid #facc15;background:#3b2f0a;box-shadow:0 0 0 2px #facc1555}#deckM .sl button.on>span{color:#fde68a}#deckM .sl button.fx{animation:slPop .35s}@keyframes slPop{0%{transform:scale(1.15)}100%{transform:scale(1)}}
 #deckM .nt{font-size:12px;color:#cbd5e1;text-align:center}
 #deckM .ag{display:flex;align-items:stretch;gap:6px;margin-top:2px}#deckM .ag>b{flex:none;width:4.6em;font-size:12px;color:#fde68a;display:flex;flex-direction:column;justify-content:center;line-height:1.3}#deckM .ag>b small{color:#94a3b8;font-weight:600}
 #deckM .ag .us{flex:1;display:flex;gap:6px;flex-wrap:wrap}
@@ -165,7 +166,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #deckM .go button{flex:none;padding:8px 22px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px;background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
 #endF[style*="none"]~div #endDk{display:none}
 #info .itabs{flex-wrap:wrap;gap:6px}#info .itabs .tg{min-width:0;display:flex;flex-direction:column;gap:2px;border:2px solid #334155;border-radius:4px;padding:3px 4px 4px;background:#140d2b}#info .itabs .tg>span{font-size:11px;font-weight:800;color:#fde68a;line-height:1.2}#info .itabs .tg>div{display:flex;gap:4px}#info .itabs .tg button{flex:1 1 0}#info .itabs button small img{width:16px;height:16px}#info .ius{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}#info .ius .iu{flex:none;overflow:visible;padding-bottom:8px;border-bottom:2px dashed #334155}#info .ius .iu:last-child{border-bottom:none}#info .ius .isk{flex:none;margin:0}
-@media (max-height:430px){#deckM .box{gap:5px;padding:8px 10px}#deckM .uc{padding:3px}#deckM .uc img{width:24px;height:24px}#deckM .hd{font-size:15px}}
+@media (max-height:430px){#deckM .sl button img{width:26px;height:26px}#deckM .box{gap:5px;padding:8px 10px}#deckM .uc{padding:3px}#deckM .uc img{width:24px;height:24px}#deckM .hd{font-size:15px}}
 </style>
 <div id="pick">
 <canvas id="pickBg" aria-hidden="true"></canvas><div id="pickVeil"></div>
@@ -359,14 +360,14 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <div class="mid3"><span id="flip3"></span><span id="aug3"></span><span id="gold3"></span></div>
 </div>
 <div id="wrap"><canvas id="c"></canvas><div id="toast"></div><div id="tutO"></div><button id="gg">🏳️ 항복</button><button id="tur">🚀 터렛 변신</button><button id="tdb"><span id="tdbT">🌊 밀물 부르기</span><i id="tdbG"></i></button><div id="volG"><button class="snd" id="sndG">🔊</button><label class="vc"><span class="vi">🎵</span><input type="range" min="0" max="100" step="5" id="vbGR" data-v="b" aria-label="브금 음량"><b id="vbG"></b></label><label class="vc"><span class="vi">🔔</span><input type="range" min="0" max="100" step="5" id="vsGR" data-v="s" aria-label="효과음 음량"><b id="vsG"></b></label></div><div id="end"><span id="msg"></span><span id="msg2"></span><span class="fl" id="endL">다음 판 내 진영</span><div id="endF"><button data-n="0"><img class="pxi" data-px="fic0" alt=""> 인간</button><button data-n="1"><img class="pxi" data-px="fic1" alt=""> 몬스터</button><button data-n="2"><img class="pxi" data-px="fic2" alt=""> 기계</button><button data-n="3"><img class="pxi" data-px="fic3" alt=""> 엘프</button><button data-n="4"><img class="pxi" data-px="fic5" alt=""> 어인족</button></div><span id="endInfo"></span><div><button id="again">다시 하기</button><button id="endDk">🃏 덱 편성</button><button id="exit">나가기</button></div></div></div>
-<div id="deckM"><div class="box"><div class="hd">🃏 덱 편성</div><div class="ft" id="dkF"></div><div class="nt" id="dkN"></div><div id="dkA"></div><div class="dt" id="dkD"></div><div class="go"><span id="dkS">✔ 고르면 바로 저장됩니다</span><button id="dkX">닫기</button></div></div></div>
+<div id="deckM"><div class="box"><div class="hd">🃏 덱 편성</div><div class="ft" id="dkF"></div><div class="sl" id="dkL"></div><div class="nt" id="dkN"></div><div id="dkA"></div><div class="dt" id="dkD"></div><div class="go"><span id="dkS">✔ 고르면 바로 저장됩니다</span><button id="dkX">닫기</button></div></div></div>
 <div id="augBar"></div>
 <div id="augM"><div class="box"><div class="hd" id="augHd"></div><div class="sub" id="augSub"></div><div class="tabs" id="augTabs"></div><div class="opts" id="augOpts"></div><button class="x" id="augX">닫기 (나중에 고르기)</button></div></div>
 <div id="bar" class="grid6"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.96';
+const VERSION='0.97';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -1251,7 +1252,7 @@ function aiBuild(){
 $('ai').onclick=()=>{aiPaint();setMode3(MODE3);$('aiM').style.display='flex'};
 $('tutB').onclick=()=>{clickSfx();startTut()};
 // ---- 덱 편성: 메뉴·게임 결과 화면에서 고치고, 고르는 즉시 이 기기에 저장 ----
-let dkFv=0,dkDet=null;
+let dkFv=0,dkDet=null,dkSl=0,dkFx=-1;  // dkSl: 지금 고르는 내 슬롯(0·1=1시대, 2=2시대, 3=3시대)
 function dkSave(f,dk){DECKS[f]=dk;try{localStorage.setItem('fwarDeck',JSON.stringify(DECKS))}catch(_){}
  const st=$('dkS');st.textContent='✔ 저장됨';clearTimeout(st._t);st._t=setTimeout(()=>{st.textContent='✔ 고르면 바로 저장됩니다'},1200);dkCards()}
 function dkCards(){document.querySelectorAll('#pick .card button[data-f]').forEach(b=>{const f=+b.dataset.f,u=F[f].units;if(u.length<=4)return;const dk=myDk(f),n=i=>u[dk[i]].name;
@@ -1259,13 +1260,18 @@ function dkCards(){document.querySelectorAll('#pick .card button[data-f]').forEa
 function dkPaint(){
  const f=dkFv,u=F[f].units,dk=myDk(f);
  $('dkF').innerHTML=F.slice(0,NF).map((x,i)=>`<button data-k="${i}" class="${i===f?'sel':''}">${pxH(x.px)}${x.name}</button>`).join('');
- $('dkF').querySelectorAll('button').forEach(b=>b.onclick=()=>{dkFv=+b.dataset.k;dkDet=null;clickSfx();dkPaint()});
- const more=u.length>4;
- $('dkN').textContent=more?'1시대 2개 · 2시대 1개 · 3시대 1개를 골라 4칸을 만듭니다. 고른 순서대로 아래 버튼(1~4)에 놓입니다':'이 종족은 아직 새 유닛이 없어 기본 4유닛으로 싸웁니다';
+ $('dkF').querySelectorAll('button').forEach(b=>b.onclick=()=>{dkFv=+b.dataset.k;dkDet=null;dkSl=0;clickSfx();dkPaint()});
+ const more=u.length>4,SLN=['1시대','1시대','2시대','3시대'];
+ $('dkL').innerHTML=dk.map((ui,k)=>`<button data-s="${k}" class="${more&&k===dkSl?'on':''}${k===dkFx?' fx':''}"><span>${k+1}번 · ${SLN[k]}</span><img src="${pxSrc(uPx(u[ui]))}" alt=""><b>${u[ui].name}</b></button>`).join('');dkFx=-1;
+ $('dkL').querySelectorAll('button').forEach(b=>b.onclick=()=>{dkSl=+b.dataset.s;dkDet=dk[dkSl];clickSfx();dkPaint()});
+ $('dkN').textContent=more?`내 슬롯을 누른 뒤 아래에서 ${SLN[dkSl]} 유닛을 고르면 그 칸에 들어갑니다 (게임 버튼 1~4 순서)`:'이 종족은 아직 새 유닛이 없어 기본 4유닛으로 싸웁니다';
  const card=i=>{const d=u[i],k=dk.indexOf(i);return`<button class="uc${k>=0?' sel':''}${i>=4?' new':''}" data-u="${i}">${k>=0?`<i>${k+1}</i>`:''}<img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b><small>💰${d.cost} · ${kind(d)}</small></button>`};
  $('dkA').innerHTML=[1,2,3].map(ag=>{const l=u.map((d,i)=>i).filter(i=>u[i].age===ag);return`<div class="ag"><b>${ag}시대<small>${ag===1?'2개 고르기':'1개 고르기'}</small></b><div class="us">${l.map(card).join('')}</div></div>`}).join('');
  $('dkA').querySelectorAll('.uc').forEach(b=>b.onclick=()=>{const i=+b.dataset.u,d=u[i];dkDet=i;clickSfx();
-  if(!dk.includes(i)){let n=dk.slice();if(d.age===1)n=[dk[1],i];else if(d.age===2)n[2]=i;else n[3]=i;if(d.age===1)n=[n[0],n[1],dk[2],dk[3]];if(dkOk(f,n))dkSave(f,n)}
+  const k=d.age===1?(dkSl<2?dkSl:dk[1]===i?1:0):d.age;
+  const n=dk.slice(),o=n.indexOf(i);if(o>=0&&o!==k)n[o]=n[k];n[k]=i;  // 다른 1시대 칸에 이미 있으면 서로 바꿈
+  if(n.join()!==dk.join()&&dkOk(f,n)){dkFx=k;dkSave(f,n)}
+  dkSl=d.age===1&&o<0?1-k:k;
   dkPaint()});
  const dd=dkDet!==null?u[dkDet]:null;
  $('dkD').innerHTML=dd?`<b>${pxH(uPx(dd))} ${dd.name}</b> · ${dd.age}시대 · 💰${dd.cost} · 체력 ${dd.hp} · 공격력 ${dd.dmg} · 공격 간격 ${dd.cd}초 · 사거리 ${dd.range} · 이동속도 ${dd.speed}<br>${ability(dd)}`:'유닛을 누르면 덱에 넣고, 능력을 여기에 보여 줍니다';
@@ -1446,10 +1452,12 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
  let body;
  if(t!==99){const one=t=>{const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
   const st=[['형태',kind(d)],['시대',d.age+'시대'],['비용',d.cost+'골드'],['체력',d.hp],['공격력',d.dmg],['공격 간격',d.cd+'초'],['사거리',d.range],['이동속도',d.speed]];
-  const skH=i===1?`<div class="pic sp"><img src="${pxSrc('skeleton')}" alt=""><b>💀 해골</b><small>하위 유닛<br>체력 ${SKELETON.hp} · 공격력 ${SKELETON.dmg}<br>공격 간격 ${SKELETON.cd}초<br>사거리 ${SKELETON.range}<br>이동속도 ${SKELETON.speed}<br>쓰러진 유닛이 25% 확률로 변함<br>(시대 배율 적용)</small></div>`:'';
-  const spH=d.kind==='summoner'?`<div class="pic sp"><img src="${pxSrc('spirit')}" alt=""><b>🧚 정령</b><small>하위 유닛<br>체력 ${SPIRIT.hp} · 공격력 ${SPIRIT.dmg}<br>공격 간격 ${SPIRIT.cd}초<br>사거리 ${SPIRIT.range}<br>이동속도 ${SPIRIT.speed}<br>처치 보상 ${SPIRIT_GOLD}골드<br>(거대 정령 ${SPIRIT_GOLD*2}골드)</small></div>`:'';
-  return`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>${spH}${skH}</div>
-<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;};
+  const spH=d.kind==='summoner'?(()=>{const sp=SPIRIT,sa=augs.filter(a=>/정령/.test(a.name+a.desc));
+   const ss=[['형태','하위 유닛 · 근접'],['소환',d.name],['비용','무료 (자동 소환)'],['체력',sp.hp],['공격력',sp.dmg],['공격 간격',sp.cd+'초'],['사거리',sp.range],['이동속도',sp.speed]];
+   return`<div class="iu"><div><div class="pic"><img src="${pxSrc('spirit')}" alt=""><b>🧚 정령</b></div></div>
+<div><div class="st">${ss.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4><p>${d.name}가 전장에 나오면 1초 뒤 정령 1마리를 불러 앞줄을 맡깁니다.</p><p>정령이 쓰러지면 10초 뒤 다시 소환합니다. ${d.name}가 쓰러지면 정령도 사라집니다.</p><p>적이 정령을 처치하면 ${SPIRIT_GOLD}골드를 얻습니다 (거대 정령은 ${SPIRIT_GOLD*2}골드).</p><p>엘프 유닛이지만 회피는 하지 못합니다. 시대 배율이 적용됩니다.</p></div><div class="ab"><h4>✨ 관련 증강</h4>${sa.length?sa.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join(''):'<p>없음</p>'}</div></div></div></div>`})():'';
+  return`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div></div>
+<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>${spH}`;};
   body=`<div class="ius"><div class="isk"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div>${f.units.map((d,j)=>j).filter(j=>f.units[j].age===ag).map(one).join('')}</div>`;
  }else{const T=GUIDE(i),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
   body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
