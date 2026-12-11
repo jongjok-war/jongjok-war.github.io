@@ -367,7 +367,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.97';
+const VERSION='0.98';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -1271,7 +1271,7 @@ function dkPaint(){
   const k=d.age===1?(dkSl<2?dkSl:dk[1]===i?1:0):d.age;
   const n=dk.slice(),o=n.indexOf(i);if(o>=0&&o!==k)n[o]=n[k];n[k]=i;  // 다른 1시대 칸에 이미 있으면 서로 바꿈
   if(n.join()!==dk.join()&&dkOk(f,n)){dkFx=k;dkSave(f,n)}
-  dkSl=d.age===1&&o<0?1-k:k;
+  dkSl=k;  // 고른 칸에 그대로 머묾 (자동으로 다음 칸으로 넘어가지 않음)
   dkPaint()});
  const dd=dkDet!==null?u[dkDet]:null;
  $('dkD').innerHTML=dd?`<b>${pxH(uPx(dd))} ${dd.name}</b> · ${dd.age}시대 · 💰${dd.cost} · 체력 ${dd.hp} · 공격력 ${dd.dmg} · 공격 간격 ${dd.cd}초 · 사거리 ${dd.range} · 이동속도 ${dd.speed}<br>${ability(dd)}`:'유닛을 누르면 덱에 넣고, 능력을 여기에 보여 줍니다';
