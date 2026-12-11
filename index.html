@@ -369,7 +369,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.13';
+const VERSION='1.14';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -392,10 +392,10 @@ const F=[
   U('듀라한','🎃',2,170,300,40,26,32,1.3,42,{kind:'dulla'}),
   U('리치','☠️',3,240,220,30,140,18,2,38,{kind:'lich',fx:'necro'})]},
  {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
-  U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
-  U('드론','🛸',1,95,75,17,140,26,1.1,24,{fx:'laser'}),
-  U('중장갑봇','🦾',2,210,390,30,24,20,1.4,38,{splash:55,fx:'shock',kind:'guard'}),
-  U('미사일봇','🚀',3,250,210,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'})]},
+  U('전투봇','🤖',1,80,180,22,24,24,1.1,26,{splash:35,fx:'shock'}),
+  U('드론','🛸',1,95,105,18,140,26,1.1,24,{fx:'laser'}),
+  U('중장갑봇','🦾',2,210,420,30,24,20,1.4,38,{splash:55,fx:'shock',kind:'guard'}),
+  U('미사일봇','🚀',3,250,240,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('장궁수','🏹',1,70,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
   U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
@@ -438,7 +438,7 @@ const AUG_LIST=[
  [1,0,'약탈자','💰','공격할 때마다 4골드를 더 얻습니다',{hitGold:4}],
  [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다 (추가 고블린은 체력·공격력이 2/3)',{twin:1}],
  [1,1,'맹독','🧪','중독 피해가 2배가 되고, 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받습니다',{poisonMul:2,spread:35,popHit:1}],
- [1,1,'꼬리 강화','🦯','사거리가 20 늘어납니다 (115 → 135)',{rangeAdd:20,popShoot:1}],
+ [1,1,'꼬리 강화','🦯','사거리가 25 늘어나고 (115 → 140), 사거리 안에서 아직 중독되지 않은 적을 먼저 노립니다 (모두 중독됐으면 가장 앞의 적)',{rangeAdd:25,poisonFirst:1,popShoot:1}],
  [1,2,'재생','💚','초당 최대 체력의 5%를 회복합니다',{regen:.05}],
  [1,2,'거대화','⬆️','체력이 30%, 공격력이 20% 늘어납니다',{hpMul:1.3,dmgMul:1.2,big:1.25}],
  [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해를 받습니다',{burn:{dps:6,dur:3},popHit:1}],
@@ -970,6 +970,7 @@ function step(dt){
   const fwd=d.kind==='kraken'?e=>(e.x-u.x)*dir>-(e.d.size+d.size)/2:null;  // 크라켄: 자기 뒤의 적은 노리지 않음
   let close=false;  // 투석기: 너무 가까운(60 안) 적은 맞히지 못함
   for(const e of S.units)if(e.side!==u.side&&hit(e)&&!(e.stT>0)&&!(melee&&air(e))&&!(gndHit(d)&&hiF(e))&&!(fwd&&!fwd(e))){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(d.minR&&g<d.minR){close=true;continue}if(g<best){best=g;target=e}}
+  if(A&&A.poisonFirst&&target&&best<=range){let pt=null,pg=1e9;for(const e of S.units)if(e.side!==u.side&&hit(e)&&!(e.stT>0)&&!(e.poison>0)&&!e.d.wall){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<=range&&g<pg){pg=g;pt=e}}if(pt){target=pt;best=pg}}  // 꼬리 강화: 사거리 안의 중독되지 않은 적 먼저
   if(d.kind==='harpy'){let rt=null,rg=1e9;for(const e of S.units)if(e.side!==u.side&&hit(e)&&!(e.stT>0)&&e.d.range>=60&&!bld(e)&&!e.d.wall&&(e.x-u.x)*dir>-(e.d.size+d.size)/2){const g=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g<=300&&g<rg){rg=g;rt=e}}if(rt){target=rt;best=rg}}  // 하피: 앞쪽 300 안의 적 원거리 유닛을 먼저 노리고, 닿을 때까지 앞줄 위를 날아감
   if(d.kind==='miner'||d.kind==='diver'){if(u.lock==='base'){target=null;best=1e9}else{target=S.units.find(e=>e.id===u.lock);best=Math.abs(target.x-u.x)-(target.d.size+d.size)/2}}  // 광부는 노린 목표만 공격
   const baseGap=(u.side?u.x-60:W-60-u.x)-d.size/2;
