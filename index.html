@@ -291,6 +291,39 @@ body.tri #tur,body.tri #tdb{top:auto;bottom:10px;right:10px}  /* 1대1대1: 오�
 #tdb:disabled{opacity:.75}
 #gg.ask{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
 </style>
+<style>
+/* 전투 화면 버튼·정보줄: 메인 화면과 같은 노란 픽셀 버튼 + 짙은 남보라 바탕 */
+#top,#top3{background:#1b1036;color:#fff;border-bottom:3px solid #facc15}
+#top .chip,.mid3 span,#augT{background:#0f0a1e;color:#fde68a;border:2px solid #facc15;border-radius:4px;box-shadow:2px 2px 0 #0008}
+#top .chip.gold,#gold3{background:#facc15;color:#1c0a00;border-color:#111;box-shadow:0 3px 0 #a16207}
+#augT.on,#aug3.on{background:#facc15;color:#1c0a00;border-color:#111}
+#flip3{background:#0f0a1e;color:#fde68a}#flip3.warn{background:#facc15;color:#1c0a00}
+.hp{background:#2a2350;border:2px solid #0f0a1e;border-radius:4px}.hp span{color:#fff;font-weight:800;text-shadow:0 1px 0 #000}
+.p3{background:#0f0a1e;border:2px solid #475569;border-left:6px solid var(--c);border-radius:4px;color:#fff}
+#bar{background:#1b1036;border-top:3px solid #facc15}
+#bar button{border:2px solid #475569;border-radius:4px;background:#2a2350;color:#cbd5e1;box-shadow:none}
+#bar button:disabled{opacity:1}#bar button:disabled>*{opacity:.75}
+#bar button .l2{color:#a5b4c8}
+#bar button:not(:disabled){border-color:#111;background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
+#bar button:not(:disabled) .l2{color:#713f12;font-weight:600}
+#bar button:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
+#bar .act{background:#2a2350}
+#bar .pg{background:#4ade80}
+body.tri #bar .h3{border-radius:4px}
+body.tri #bar .h3.a{background:#dc2626;color:#fff;border:1.5px solid #7f1d1d}
+body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
+#gg{background:#0f0a1ee6;color:#fde68a;border:2px solid #facc15;border-radius:4px;box-shadow:2px 2px 0 #0008}
+#gg.ask{background:#dc2626;border-color:#111;color:#fff}
+#volG .snd,#volG .vc{background:#0f0a1ee6;color:#fde68a;border:2px solid #facc15;border-radius:4px}
+#volG .vc b{color:#fde68a}
+#end{background:#1b1036e6;color:#fff}
+#end .fl{color:#cbd5e1}#end #msg2{color:#fde68a}
+#end button{border:2px solid #111;border-radius:4px;background:#facc15;color:#1c0a00;font-weight:800;box-shadow:0 4px 0 #a16207}
+#end button:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207}
+#end button:disabled{opacity:.8;background:#2a2350;color:#94a3b8;border-color:#475569;box-shadow:none}
+#endF button{background:#0f0a1e;color:#fff;border:2px solid #475569;box-shadow:none}
+#endF button.sel{background:#facc15;color:#1c0a00;border-color:#111;box-shadow:0 3px 0 #a16207}
+</style>
 <div id="top">
 <div class="side"><span class="who" id="meN"></span><div class="hp"><i id="meH"></i><span id="meHT"></span></div><span class="chip" id="meA"></span><span class="chip gold" id="meG"></span></div>
 <div id="augT"></div>
@@ -309,7 +342,7 @@ body.tri #tur,body.tri #tdb{top:auto;bottom:10px;right:10px}  /* 1대1대1: 오�
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.90';
+const VERSION='0.91';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
