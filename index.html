@@ -164,7 +164,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 #deckM .go{display:flex;gap:8px;align-items:center}#deckM .go span{flex:1;font-size:12px;color:#86efac;font-weight:700}
 #deckM .go button{flex:none;padding:8px 22px;font-size:15px;font-weight:800;border:2px solid #111;border-radius:4px;background:#facc15;color:#1c0a00;box-shadow:0 4px 0 #a16207}
 #endF[style*="none"]~div #endDk{display:none}
-#info .itabs{flex-wrap:wrap;gap:6px}#info .itabs .tg{min-width:0;display:flex;flex-direction:column;gap:2px;border:2px solid #334155;border-radius:4px;padding:3px 4px 4px;background:#140d2b}#info .itabs .tg>span{font-size:11px;font-weight:800;color:#fde68a;line-height:1.2}#info .itabs .tg>div{display:flex;gap:4px}#info .itabs .tg button{flex:1 1 0}
+#info .itabs{flex-wrap:wrap;gap:6px}#info .itabs .tg{min-width:0;display:flex;flex-direction:column;gap:2px;border:2px solid #334155;border-radius:4px;padding:3px 4px 4px;background:#140d2b}#info .itabs .tg>span{font-size:11px;font-weight:800;color:#fde68a;line-height:1.2}#info .itabs .tg>div{display:flex;gap:4px}#info .itabs .tg button{flex:1 1 0}#info .itabs button small img{width:16px;height:16px}#info .ius{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}#info .ius .iu{flex:none;overflow:visible;padding-bottom:8px;border-bottom:2px dashed #334155}#info .ius .iu:last-child{border-bottom:none}#info .ius .isk{flex:none;margin:0}
 @media (max-height:430px){#deckM .box{gap:5px;padding:8px 10px}#deckM .uc{padding:3px}#deckM .uc img{width:24px;height:24px}#deckM .hd{font-size:15px}}
 </style>
 <div id="pick">
@@ -366,7 +366,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.93';
+const VERSION='0.94';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -1432,19 +1432,20 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
 let tutP=0;
 function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 한 유닛) + 종족 가이드 탭. 옆으로 밀 필요 없음
  const f=F[i];
- const tb=j=>`<button data-t="${j}" class="${t===j?'on':''}">${pxH(uPx(f.units[j]))}${f.units[j].name}</button>`;  // 유닛 탭을 시대별로 묶음
- const tabs=[1,2,3].map(ag=>{const l=f.units.map((d,j)=>j).filter(j=>f.units[j].age===ag);return`<div class="tg" style="flex:${l.length} 1 0"><span>${ag}시대</span><div>${l.map(tb).join('')}</div></div>`}).join('')+`<div class="tg" style="flex:1 1 0"><span>가이드</span><div><button data-t="99" class="${t===99?'on':''}">📖 종족 가이드</button></div></div>`;
+ const ag=t===99?0:t>=101&&t<=103?t-100:1;t=ag?100+ag:99;  // 더보기: 시대를 고르면 그 시대 유닛 설명이 세로로 모두 나옴
+ const tabs=[1,2,3].map(g=>`<button data-t="${100+g}" class="${t===100+g?'on':''}">${g}시대 <small>${f.units.filter(d=>d.age===g).map(d=>pxH(uPx(d))).join('')}</small></button>`).join('')+`<button data-t="99" class="${t===99?'on':''}">📖 종족 가이드</button>`;
  let body;
- if(t<f.units.length){const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
+ if(t!==99){const one=t=>{const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
   const st=[['형태',kind(d)],['시대',d.age+'시대'],['비용',d.cost+'골드'],['체력',d.hp],['공격력',d.dmg],['공격 간격',d.cd+'초'],['사거리',d.range],['이동속도',d.speed]];
   const skH=i===1?`<div class="pic sp"><img src="${pxSrc('skeleton')}" alt=""><b>💀 해골</b><small>하위 유닛<br>체력 ${SKELETON.hp} · 공격력 ${SKELETON.dmg}<br>공격 간격 ${SKELETON.cd}초<br>사거리 ${SKELETON.range}<br>이동속도 ${SKELETON.speed}<br>쓰러진 유닛이 25% 확률로 변함<br>(시대 배율 적용)</small></div>`:'';
   const spH=d.kind==='summoner'?`<div class="pic sp"><img src="${pxSrc('spirit')}" alt=""><b>🧚 정령</b><small>하위 유닛<br>체력 ${SPIRIT.hp} · 공격력 ${SPIRIT.dmg}<br>공격 간격 ${SPIRIT.cd}초<br>사거리 ${SPIRIT.range}<br>이동속도 ${SPIRIT.speed}<br>처치 보상 ${SPIRIT_GOLD}골드<br>(거대 정령 ${SPIRIT_GOLD*2}골드)</small></div>`:'';
-  body=`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>${spH}${skH}</div>
-<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;
+  return`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b></div>${spH}${skH}</div>
+<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>`;};
+  body=`<div class="ius"><div class="isk"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div>${f.units.map((d,j)=>j).filter(j=>f.units[j].age===ag).map(one).join('')}</div>`;
  }else{const T=GUIDE(i),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
   body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
  $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
-<div class="isk" style="${t===99?'display:none':''}"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div><div class="itabs">${tabs}</div>${body}`;
+<div class="itabs">${tabs}</div>${body}`;
  $('infoBody').querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>{if(+b.dataset.t===99&&t!==99)tutP=0;showInfo(i,+b.dataset.t)});
  $('infoBody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{tutP=+b.dataset.tp;showInfo(i,99)});if($('tplay'))$('tplay').onclick=startTut;
  $('info').style.display='flex';
