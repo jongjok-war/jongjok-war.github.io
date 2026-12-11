@@ -369,7 +369,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.07';
+const VERSION='1.08';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -382,14 +382,14 @@ const F=[
   U('머스킷병','🔫',1,85,70,13,170,24,.8,24,{kind:'musket',fx:'musket',ammo:5,rl:2,hum:1}),
   U('투석기','🪨',2,180,220,40,190,14,3.2,36,{kind:'cata',splash:35,fx:'rock',minR:60}),
   U('군주','👑',3,240,330,30,28,24,1.3,32,{kind:'lord',hum:1})]},
- {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'아군 유닛이 4마리 쓰러질 때마다 4번째로 쓰러진 자리에서 💀 해골(하위 유닛)이 일어나 싸웁니다 (해골은 세지 않음. 해골 체력은 고블린의 60%, 공격력은 고블린과 같음)',units:[
+ {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'아군 유닛이 4마리 쓰러질 때마다 4번째로 쓰러진 자리에서 💀 해골(하위 유닛)이 일어나 싸웁니다 (해골은 세지 않음. 해골은 피해량과 상관없이 3대를 맞으면 쓰러짐, 공격력은 고블린과 같음)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40,{kind:'troll'}),
-  U('드래곤','🐉',3,220,250,45,150,29,2.5,44,{splash:50,fx:'fire',kind:'dragon'}),
-  U('좀비','🧟',1,45,80,12,22,35,1.2,24,{kind:'zombie'}),
+  U('드래곤','🐉',3,220,250,45,130,29,2.5,44,{splash:50,fx:'fire',kind:'dragon'}),
+  U('좀비','🧟',1,45,80,12,22,40,1,24,{kind:'zombie'}),
   U('슬라임','🟢',1,55,90,8,22,24,1,24,{kind:'slime'}),
-  U('듀라한','🎃',2,170,300,30,26,32,1.3,42,{kind:'dulla'}),
+  U('듀라한','🎃',2,170,300,40,26,32,1.3,42,{kind:'dulla'}),
   U('리치','☠️',3,240,220,30,140,18,2,34,{kind:'lich',fx:'necro'})]},
  {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
   U('전투봇','🤖',1,80,150,22,24,24,1.1,26,{splash:35,fx:'shock'}),
@@ -443,14 +443,14 @@ const AUG_LIST=[
  [1,2,'거대화','⬆️','체력이 30%, 공격력이 20% 늘어납니다',{hpMul:1.3,dmgMul:1.2,big:1.25}],
  [1,3,'지옥불','🔥','맞은 적이 3초 동안 초당 6 화상 피해를 받습니다',{burn:{dps:6,dur:3},popHit:1}],
  [1,3,'긴 숨결','🌬️','사거리가 40 늘어납니다',{rangeAdd:40,popShoot:1}],
- [1,4,'감염','🧟','좀비에게 쓰러진 적이 그 자리에서 아군 좀비로 일어납니다 (감염으로 생긴 좀비는 되살아나지 않음)',{infect:1}],
+ [1,4,'감염','🧟','좀비에게 쓰러진 적이 그 자리에서 아군 좀비로 일어납니다 (감염으로 생긴 좀비도 한 번 되살아남)',{infect:1}],
  [1,4,'역병 보균','🦠','완전히 쓰러질 때 반경 30에 3초 동안 독 구름이 남아 초당 6 피해를 줍니다',{deathCloud:{r:30,dps:6,dur:3}}],
  [1,5,'거대 슬라임','🫧','체력이 50% 늘고 몸이 1.3배 커집니다',{hpMul:1.5,big:1.3}],
- [1,5,'분열','🧬','체력이 50% 이하로 떨어지면 한 번 2마리로 갈라져 남은 체력을 반씩 나눠 가집니다',{split:1}],
+ [1,5,'분열','🧬','체력이 50% 이하로 떨어지면 한 번 2마리로 갈라집니다. 두 마리 모두 남은 체력(약 50%)을 그대로 가집니다',{split:1}],
  [1,6,'연쇄 튕김','⛓️','던진 머리가 1번이 아니라 2번 튕깁니다',{bounce:2}],
  [1,6,'유령마','👻','체력이 30% 아래로 떨어지면 한 번, 3초 동안 적의 공격 목표가 되지 않고 1.5배로 질주합니다',{ghostHorse:1}],
  [1,7,'해골 군단','💀','강령술로 한 번에 최대 5마리를 일으킵니다 (기본 3마리)',{raise:5}],
- [1,7,'뼈 갑옷','🦴','리치가 일으킨 해골의 체력이 1.5배가 됩니다',{boneHp:1.5}],
+ [1,7,'뼈 갑옷','🦴','리치가 일으킨 해골은 5대를 맞아야 쓰러집니다 (기본 3대)',{boneHits:5}],
  [2,0,'자폭 장치','💣','파괴되면 주변(반경 50)에 44 피해를 줍니다',{deathBlast:{dmg:44,r:50}}],
  [2,0,'강화 장갑','🛡️','받는 피해가 20% 줄어듭니다',{armor:.8}],
  [2,1,'과충전','⚡','3번째 공격마다 피해가 2배가 됩니다',{nth:{n:3,mult:2}}],
@@ -487,8 +487,9 @@ const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...
 const AUG_EVERY=120;  // 증강 주기(초)
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
 const augOf=u=>{if(u.ui<0)return null;const a=S.p[u.side].aug[u.ui];return a===undefined?null:AUG[a]};
-const HEAD_CD=8,HEAD_R=150,LICH_CD=10,LICH_R=150;  // 듀라한 머리 던지기 / 리치 강령술·죽음의 기운
-const SKELETON=U('해골','💀',1,0,Math.round(F[1].units[0].hp*.6),F[1].units[0].dmg,22,30,.9,20);  // 해골: 체력은 고블린의 60%, 공격력은 고블린과 같음 (시대 배율 적용)
+const dSpr=u=>u.lmT>=2||u.ghsT>0;  // 듀라한 죽음의 질주: 2초 동안 근접 공격을 안 했거나 유령마
+const HEAD_CD=4,HEAD_R=150,LICH_CD=10,LICH_R=150;  // 듀라한 머리 던지기 / 리치 강령술·죽음의 기운
+const SKELETON=U('해골','💀',1,0,30,F[1].units[0].dmg,22,30,.9,20);  // 해골: 3대 맞으면 쓰러짐 (체력 값은 체력바 표시용), 공격력은 고블린과 같음 (시대 배율 적용)
 let spec=false,specs=[],specN=0,nextF=0,picks=[null,null],S,last,mine=0,me=0,mode=null,running=false,peer=null,conn=null,ready=[false,false],sendT=0;
 const CAPS={2:8,3:3};
 // 덱: 종족마다 유닛 풀에서 1시대 2개, 2시대 1개, 3시대 1개를 골라 4칸을 만듦 (풀 번호로 저장)
@@ -555,7 +556,10 @@ const pzOf=u=>{const k=u.d.kind;return k==='ranger'?(u.dash!==undefined?2:u.thT>
 function cryOf(u){return cry0(u)*(1+.1*morOf(u))}
 // 중장갑봇: 주변 50 안의 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받음
 const guardOf=e=>{let b=null,bd=51;for(const g2 of S.units)if(g2.side===e.side&&g2!==e&&g2.d.kind==='guard'&&g2.hp>0){const q=Math.abs(g2.x-e.x);if(q<bd){bd=q;b=g2}}return b};
+let DOT=0;  // 지속 피해(독·불·장판) 중이면 이번 프레임 dt
 function hurt(e,dmg,src,nog){if(e.under)return;
+ if(e.d===SKELETON){if(e.hp<=0||dmg<=0)return;if(DOT){e.skDT=(e.skDT||0)+DOT;if(e.skDT<1)return;e.skDT-=1}  // 해골: 체력 대신 3대 맞으면 쓰러짐 (지속 피해는 1초마다 1대)
+  e.skH=(e.skH||0)+1;const N=e.skN||3;e.hp=e.skH>=N?0:e.max*(1-e.skH/N);if(src)e.killer=src;return}
  if(!nog&&e.d.kind!=='guard'&&!e.d.wall&&e.hp>0){const gd=guardOf(e);if(gd){if(!(gd.gfxT>0)){gd.gfxT=.3;S.shots.push({k:'guard',a:e.x,b:gd.x,r:0,t:.4,side:e.side})}hurt(gd,dmg,src,1);return}}
 if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&bld(e)&&(S.p[src.side].f===5||siege(F[S.p[src.side].f].units[src.ui])))dmg*=1.5;  // 드워프 유닛·대포·드래곤: 건물에 1.5배
  let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1)*(S.p[e.side].f===4&&!e.d.wall&&!tideHi(S.p[e.side])?.8:1);  // 어인족 썰물: 받는 피해 20% 감소
@@ -565,7 +569,7 @@ if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&bl
  if(e.esh>0){const t=Math.min(e.esh,d);e.esh-=t;d-=t}  // 엘프 장로의 보호막이 가장 먼저 깎임
  if(e.sh>0){const t=Math.min(e.sh,d);e.sh-=t;d-=t}  // 보호막 체력이 먼저 깎임
  e.hp-=d;if(src)e.killer=src;
- if(e.d.kind==='slime'&&!e.spl&&e.hp>0&&e.hp<=e.max*.5&&a&&a.split){e.spl=1;e.half=1;const h=e.hp/2;e.hp=h;e.max/=2;const ln=e.lane;  // 슬라임 분열: 남은 체력을 반씩 나눈 2마리 (처치 보상도 반씩)
+ if(e.d.kind==='slime'&&!e.spl&&e.hp>0&&e.hp<=e.max*.5&&a&&a.split){e.spl=1;e.half=1;const h=e.hp;const ln=e.lane;  // 슬라임 분열: 남은 체력(약 50%)을 그대로 가진 슬라임 2마리 (처치 보상은 반씩)
   S.proj.push({t:0,f:()=>{if(!S.units.includes(e))return;const c=spawn(e.side,e.d,e.x-(e.side?-10:10));c.hp=h;c.max=e.max;c.spl=1;c.half=1;c.lane=(ln+2)%4;fxAt('puff',e.x,0,e.side)}})}
  if(e.d.kind==='ranger'&&!e.shUsed&&e.hp>0&&e.hp<e.max*.5&&a&&a.shadow){  // 그림자 걸음: 레인저마다 한 번, 체력 50% 아래면 뒤로 대쉬 + 단검 재사용 초기화
   e.shUsed=1;e.dash=undefined;e.abT=0;const dr=e.side?-1:1,lim=e.side?W-70:70;
@@ -651,11 +655,11 @@ function sweep(){
   S.p[1-u.side].gold+=u.d.cost*0.35*(u.half?.5:1);
   const k=u.killer,ka=k&&k.ui>=0?AUG[S.p[k.side].aug[k.ui]]:null;
   if(ka&&ka.infect&&!bld(u)){const zd=F[S.p[k.side].f].units[k.ui];if(zd&&zd.kind==='zombie'){const zx=u.x,sd=k.side,ln=u.lane;S.shots.push({k:'rise',a:zx,b:zx,r:0,t:1,d:1,side:sd});  // 감염: 좀비에게 쓰러진 적이 1초 뒤 아군 좀비로 일어남
-   S.proj.push({t:1,f:()=>{const z=spawn(sd,zd,zx);z.rev=1;z.lane=ln;fxAt('dirt',zx,20,sd)}})}}
+   S.proj.push({t:1,f:()=>{const z=spawn(sd,zd,zx);z.lane=ln;fxAt('dirt',zx,20,sd)}})}}
   if(ka&&ka.killGold){S.p[k.side].gold+=ka.killGold;fxAt('gold',u.x,ka.killGold,k.side)}
   if(ka&&ka.bounty&&u.d.cost){S.p[k.side].gold+=u.d.cost;fxAt('gold',u.x,u.d.cost,k.side)}  // 의뢰: 처치한 적의 생산 비용만큼
   const da=augOf(u);
-  if(da&&da.deathCloud){const c=da.deathCloud;S.zones.push({x:u.x,r:c.r,t:c.dur,dps:c.dps*mult(S.p[u.side].age),side:u.side,src:{side:u.side,ui:u.ui},tox:1});fxAt('zone',u.x,c.r,u.side)}  // 좀비 역병 보균
+  if(da&&da.deathCloud){const c=da.deathCloud;S.zones.push({x:u.x,r:c.r,t:c.dur,dps:c.dps*mult(S.p[u.side].age),side:u.side,src:{side:u.side,ui:u.ui},tox:1});S.shots.push({k:'pcloud',a:u.x,b:u.x,r:c.r,t:c.dur,d:c.dur,side:u.side})}  // 좀비 역병 보균: 독구름
   if(da&&da.deathBlast){fxAt('boom',u.x,da.deathBlast.r,u.side);ev('x');
    for(const e of S.units)if(e.side!==u.side&&hit(e)&&Math.abs(e.x-u.x)<=da.deathBlast.r)hurt(e,da.deathBlast.dmg*mult(S.p[u.side].age),{side:u.side,ui:u.ui})}
   if(S.p[u.side].f===1){const p=S.p[u.side];p.dc=(p.dc||0)+1;const nl=S.units.some(e=>e.side===u.side&&e.d.kind==='lich'&&e.hp>0&&Math.abs(e.x-u.x)<=LICH_R);  // 리치 근처에서 쓰러지면 무조건 해골
@@ -843,9 +847,9 @@ function step(dt){
   if(u.d.kind==='dragon'){if(u.flyT>0){u.flyT-=dt;if(u.flyT<=0){u.flyT=0;u.flyCd=5;fxAt('dirt',u.x,22,u.side)}}else if(u.flyCd>0)u.flyCd-=dt}
   if(u.d.wall){u.life-=dt;if(u.life<=0)u.hp=0;continue}   // 바위 방벽: 10초 뒤 무너짐
   if(u.poison>0){u.poison-=dt;
-   if(u.pspread)for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&Math.abs(o.x-u.x)<=u.pspread)hurt(o,u.pdps*dt,u.psrc);  // 맹독: 독 구름
-   hurt(u,u.pdps*dt,u.psrc);if(u.hp<=0)continue}
-  if(u.burn>0){u.burn-=dt;hurt(u,u.bdps*dt,u.bsrc);if(u.hp<=0)continue}
+   if(u.pspread)for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&Math.abs(o.x-u.x)<=u.pspread){DOT=dt;hurt(o,u.pdps*dt,u.psrc);DOT=0}  // 맹독: 독 구름
+   DOT=dt;hurt(u,u.pdps*dt,u.psrc);DOT=0;if(u.hp<=0)continue}
+  if(u.burn>0){u.burn-=dt;DOT=dt;hurt(u,u.bdps*dt,u.bsrc);DOT=0;if(u.hp<=0)continue}
   if(u.slowT>0)u.slowT-=dt;
   if(u.rootT>0)u.rootT-=dt;
   if(u.drgT>0){u.drgT-=dt;if(u.drgT<=0){u.drgT=0;u.under=false}}  // 물귀신에 끌려간 적: 시간이 지나면 반드시 물 밖으로
@@ -880,7 +884,7 @@ function step(dt){
    for(const [L,sd] of lanes)for(const e of L.units)if(e.side===sd&&e.hp>0&&e.d.hum){e.mor=Math.min(3,(e.morT>0?e.mor||0:0)+1);e.morT=MOR_DUR;e.morDR=dr;e.morFx=.6}
    S.shots.push({k:'rally',a:u.x,b:u.x,r:0,t:FX.rally,side:uside});ev('S')}}
   // 듀라한: 8초마다 가장 가까운 적에게 머리를 던지고, 머리가 옆의 적에게 한 번 튕김
-  if(d.kind==='dulla'){if(u.hlT>0)u.hlT-=dt;if(u.ghsT>0)u.ghsT-=dt;u.hdT-=dt;
+  if(d.kind==='dulla'){u.lmT=(u.lmT||0)+dt;if(u.hlT>0)u.hlT-=dt;if(u.ghsT>0)u.ghsT-=dt;u.hdT-=dt;
    if(A&&A.ghostHorse&&!u.ghU&&u.hp<u.max*.3){u.ghU=1;u.stT=3;u.ghsT=3;fxAt('summon',u.x,0,uside)}  // 유령마: 한 번, 3초 동안 목표가 되지 않고 질주
    if(u.hdT<=0){const c=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!(e.stT>0)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=HEAD_R).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
     if(c){u.hdT=HEAD_CD;u.thT=.35;const src={side:uside,ui:u.ui},dm=u.dmg*cryOf(u),nb=A&&A.bounce||1,done=new Set([c.id]);
@@ -890,7 +894,7 @@ function step(dt){
      u.hlT=1.2+.35*nb;toss(u.x,c,1.5,nb,1)}else u.hdT=.3}}
   // 리치 강령술: 10초마다 가장 최근에 아군이 쓰러진 자리들에서 해골을 최대 3마리 일으킴 (쓰러진 자리가 없으면 생길 때까지 기다림)
   if(d.kind==='lich'){u.rsT-=dt;if(u.rsT<=0){const ds=(S.ds||(S.ds=[[],[]]))[uside];
-   if(ds.length){u.rsT=LICH_CD;u.castT=.9;for(const x of ds.splice(-(A&&A.raise||3))){const sk=spawn(uside,SKELETON,x);if(A&&A.boneHp){sk.hp*=A.boneHp;sk.max*=A.boneHp}fxAt('raise',x,0,uside)}ev('m')}else u.rsT=.5}}
+   if(ds.length){u.rsT=LICH_CD;u.castT=.9;for(const x of ds.splice(-(A&&A.raise||3))){const sk=spawn(uside,SKELETON,x);if(A&&A.boneHits)sk.skN=A.boneHitsfxAt('raise',x,0,uside)}ev('m')}else u.rsT=.5}}
   if(u.morFx>0)u.morFx-=dt;
   if(u.castT>0)u.castT-=dt;
   if(u.thT>0)u.thT-=dt;if(u.stT>0)u.stT-=dt;
@@ -1003,7 +1007,7 @@ function step(dt){
    const hm=d.kind==='harpoon'&&Math.min(best,baseGap)<=26;  // 작살병: 붙어 있으면 작살로 찌르기 (공격 속도 2배, 피해 1.5배), 떨어져 있으면 작살 던지기
    if(u.wait<=0){u.wait=(A&&A.blast?8:d.cd)/(d.kind==='axe'&&u.hp<u.max*.5?1.5:1)*(hm?.5:1);if(hm)u.atkT=.3;
     if(d.kind==='musket'){u.atkT=.3;u.lsT=0;S.shots.push({k:'mflash',a:u.x+dir*d.size*.6,b:u.x,r:0,t:FX.mflash,side:u.side});if(--u.ammo<=0)u.rlT=A&&A.rlT||d.rl}  // 머스킷병: 5발 쏘면 재장전  // 도끼병: 체력이 절반 아래면 공격 속도 증가 / 폭렬 마법: 8초
-    u.hits++;if(S.p[u.side].f===5&&u.d!==WALL)u.hasteT=7;if(d.kind==='trident'||d.kind==='kraken'||d.kind==='ranger'||d.kind==='lord'||d.kind==='zombie'||d.kind==='slime'||d.kind==='lich')u.atkT=.3;if(d.kind==='dragon'){if(!hitBase)takeOff(u);u.atkT=.45}
+    u.hits++;if(d.kind==='dulla')u.lmT=0;if(S.p[u.side].f===5&&u.d!==WALL)u.hasteT=7;if(d.kind==='trident'||d.kind==='kraken'||d.kind==='ranger'||d.kind==='lord'||d.kind==='zombie'||d.kind==='slime'||d.kind==='lich')u.atkT=.3;if(d.kind==='dragon'){if(!hitBase)takeOff(u);u.atkT=.45}
     if(d.kind==='hammer'&&!hitBase){u.slamT=.55;ev('h');continue}  // 망치 군주: 모든 평타가 망치를 들어 올렸다가 내려찍음
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;if(u.amb&&!hitBase)fxAt('crit',target.x,0,u.side);
@@ -1068,7 +1072,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
     else if(fly){const tt=Math.max(.06,Math.abs(tx-from)/fly);const ln=u.lane;if(d.kind==='harpoon'){const back=Math.max(.15,.5-tt);u.harpT=tt+back;u.atkT=.15;S.proj.push({t:tt,f:()=>S.shots.push({k:'rope',a:from,b:tx,r:ln,t:back,d:back,side})})}S.shots.push({k:d.fx==='fire'&&air(u)?'fireS':d.fx,a:from,b:tx,r:d.kind==='harpoon'?ln:splash,t:tt,d:tt,side});if(d.kind==='musket'&&A&&A.shot)for(const q of [-1,1])S.shots.push({k:'musket',a:from,b:tx,r:q,t:tt,d:tt,side});S.proj.push({t:tt,f:land})}  // 샷건: 총알 3발이 퍼져 날아감
     else{if(hm)S.shots.push({k:'pierce',a:u.x+dir*6,b:tx,r:0,t:FX.pierce,side});else if(d.fx)S.shots.push({k:d.fx,a:u.x,b:tx,r:splash,t:FX[d.fx],side});land()}
    }
-  }else{u.idle=(u.idle||0)+dt;if(!rooted&&u.tm!==2&&!close){const sp=d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*(u.hasteT>0?2:1)*(d.kind==='dulla'&&(best>200||u.ghsT>0)?1.5:1);
+  }else{u.idle=(u.idle||0)+dt;if(!rooted&&u.tm!==2&&!close){const sp=d.speed*boost*slow*(d.charge&&u.idle>=2?2:1)*(u.hasteT>0?2:1)*(d.kind==='dulla'&&dSpr(u)?1.5:1);
    u.x+=dir*sp*dt}}  // 모든 유닛은 규칙대로 앞으로만 이동 (컴퓨터도 같음)
  }
  S.p.forEach((p,i)=>{if(p.f!==5||p.age<2)return;p.tur=(p.tur||0)-dt;if(p.tur>0)return;  // 드워프 고유: 기지 포탑
@@ -1079,7 +1083,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
    if(b&&q2<=b.d.size/2+8){S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:i});if(!dodge(b))hurt(b,dm,src)}else fxAt('miss',tx,0,i)}});
  });
  for(const q of S.proj){q.t-=dt;if(q.t<=0)q.f()}S.proj=S.proj.filter(q=>q.t>0);  // 날아가던 투사체가 떨어짐
- for(const z of S.zones){z.t-=dt;for(const e of S.units)if(e.side!==z.side&&hit(e)&&!(z.gnd&&air(e))&&Math.abs(e.x-z.x)<=z.r)hurt(e,z.dps*dt,z.src)}
+ for(const z of S.zones){z.t-=dt;for(const e of S.units)if(e.side!==z.side&&hit(e)&&!(z.gnd&&air(e))&&Math.abs(e.x-z.x)<=z.r){DOT=dt;hurt(e,z.dps*dt,z.src);DOT=0}}
  S.zones=S.zones.filter(z=>z.t>0);
  sweep();
  S.shots=S.shots.filter(s=>(s.t-=dt)>0);
@@ -1104,7 +1108,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m);if(mode==='host')for(const c of specs)if(c.open)try{c.send(m)}catch(_){}};  // 방장은 관전자에게도 같은 화면을 보냄
 function snap(){return{t:'s',o:S.over,g:S.gg,w:specs.length,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax),p.eco,+(p.tc??TMAX).toFixed(1),+(p.sg||0).toFixed(1),p.on?1:0,+(p.lk||0).toFixed(1),dkOf(p)]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.drgT>0?536870912:0)|(u.ghT>0?1073741824:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0)|(u.vulT>0?268435456:0)|(u.fearT>0?1024:0)|((u.gAnT>0?3:u.throwT>0?1:u.harpT>0?2:0)<<26),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1,morOf(u)|pzOf(u)<<2|(u.morFx>0?16:0)|(u.stT>0?32:0)]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.drgT>0?536870912:0)|(u.ghT>0?1073741824:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0)|(u.vulT>0?268435456:0)|(u.fearT>0?1024:0)|((u.gAnT>0?3:u.throwT>0?1:u.harpT>0?2:0)<<26),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1,morOf(u)|pzOf(u)<<2|(u.morFx>0?16:0)|(u.stT>0?32:0)|(u.d.kind==='dulla'&&dSpr(u)?64:0)]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r,t.d?+t.d.toFixed(2):0]),e:S.evq.splice(0)}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -1113,7 +1117,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;S.gg=m.g;specN=m.w||0;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax,eco,tc,sg,on,lk,dk])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax,eco,tc,sg,on,lk,dk}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp,xb])=>({moS:(xb||0)&3,pzS:(xb||0)>>2&3,mfS:!!((xb||0)&16),stS:!!((xb||0)&32),shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),held:!!(fx&1024),vul:!!(fx&268435456),drg:!!(fx&536870912),gho:!!(fx&1073741824),an:(fx>>26)&3,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp,xb])=>({moS:(xb||0)&3,pzS:(xb||0)>>2&3,mfS:!!((xb||0)&16),stS:!!((xb||0)&32),gsS:!!((xb||0)&64),shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),held:!!(fx&1024),vul:!!(fx&268435456),drg:!!(fx&536870912),gho:!!(fx&1073741824),an:(fx>>26)&3,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui<0?SKELETON:F[S.p[side].f].units[ui],x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r,d])=>({a,b,k,side,t,r,d:d||0}));for(const k of m.e||[])sfxEv(k);
  if(was===null&&S.over!==null)finish();
 }
@@ -1472,7 +1476,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['📋','운영 순서',`<ul><li><b>초반</b>: 민병 2 + 궁수 1~2로 버티면서 수입 증가를 1~2단계 사 둡니다.</li><li><b>중반</b>: 세금이 들어오는 때에 맞춰 2시대로 올리고, 기사로 앞줄을 바꿉니다.</li><li><b>후반</b>: 3시대에 대포 3대를 뒤에 두고 기사·민병으로 앞을 지키며 밀어붙입니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>화살비</b> (40초): 모든 적 유닛에게 55 피해(시대 배율). 체력이 낮은 적이 많을 때(고블린, 독침꾼, 장궁수 떼) 쓰면 한 번에 정리됩니다.</li><li><b>세금</b>: 1분마다 100골드. 위쪽 세금 타이머를 보고, 곧 들어올 때 시대 발전이나 수입 증가를 미리 계획하세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 초반 고블린 러시를 민병 앞줄과 화살비로 막으면, 그다음은 골드 차이로 이깁니다.</li><li>${vs(2)}: 보호막 체력이 단단하니 대포의 범위 피해로 깎으세요. 적이 보호막 특수기를 쓰면 3초 기다렸다 싸웁니다.</li><li>${vs(3)}: 장궁수 사거리(200)가 궁수보다 기니, 기사 돌격으로 파고드세요.</li><li>${vs(4)}: 밀물을 켰을 때는 무리하지 말고, 게이지를 다 써서 썰물이 고정됐을 때 밀어붙이세요.</li></ul>`]],
- 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>아군이 4마리 쓰러질 때마다 4번째 자리에서 해골(체력은 고블린의 60%)이 일어나 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
+ 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>아군이 4마리 쓰러질 때마다 4번째 자리에서 해골(피해량과 상관없이 3대 맞으면 쓰러짐)이 일어나 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (30골드): 빠른 소모품 앞줄. 쉬지 않고 계속 보내 상대를 바쁘게 만듭니다.</li><li>${u(1)} (60골드): 사거리 115. 맞은 적은 2초 동안 초당 8 독 피해를 받습니다.</li><li>${u(2)} (150골드, 2시대): 체력 400의 든든한 앞줄. 체력 20% 이하 적을 한 번 잡아먹고 회복합니다.</li><li>${u(3)} (220골드, 3시대): 범위 50 불을 뿜고, 싸우는 중 5초씩 날아올라 근접 공격을 피합니다. 건물·기지에 1.5배.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 시작부터 고블린과 독침꾼을 계속 보내 상대가 수입 증가나 시대 발전을 못 하게 압박합니다.</li><li><b>중반</b>: 상대가 버티면 2시대로 올려 트롤을 앞줄로 세웁니다.</li><li><b>후반</b>: 드래곤으로 뒷줄과 기지를 태웁니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 아군이 4마리 쓰러질 때마다 4번째 자리에서 해골 1마리가 일어납니다. 싸고 많이 뽑는 몬스터일수록 해골도 자주 나옵니다.</li></ul>`],
@@ -1589,6 +1593,12 @@ function fx(t,X,ground,s,k){
  }else if(t.k==='ring'){   // 대구경/다탄두: 바깥 충격 고리
   const a=AUG_LIST.find(x=>x[5].ring);g.strokeStyle=t.side===me?'#f59e0b':'#6366f1';g.lineWidth=3*(1-p)+1;g.globalAlpha=1-p;
   g.beginPath();g.ellipse(bx,ground,R*(1+.5*p),R*(1+.5*p)*.3,0,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='pcloud'){  // 역병 보균: 부글거리는 보라·초록 독구름
+  const fade=Math.min(1,(1-p)*5,p*12),now=performance.now();g.save();
+  g.globalAlpha=.3*fade;g.fillStyle='#4d7c0f';g.beginPath();g.ellipse(bx,ground,R,R*.28,0,0,7);g.fill();
+  for(let i=0;i<11;i++){const a=i*2.4,ox=Math.cos(a+now/900)*R*.75,oy=-R*.12-Math.abs(Math.sin(a*1.7+now/700))*R*.4,rr=R*(.24+.07*Math.sin(now/260+i));g.globalAlpha=.5*fade;g.fillStyle=i%3===0?'#7e22ce':i%3===1?'#65a30d':'#a855f7';g.beginPath();g.arc(bx+ox,ground+oy,rr,0,7);g.fill()}
+  for(let i=0;i<6;i++){const q=((now/800)+i/6)%1;g.globalAlpha=.85*fade*(1-q);g.fillStyle=i%2?'#bef264':'#d8b4fe';const xx=bx+(i/5-.5)*R*1.4;g.fillRect(xx-1.5*s,ground-R*.2-q*R*1.1,3*s,3*s)}
+  g.restore();
  }else if(t.k==='zone'){   // 불폭탄: 3초 동안 타오르는 불바다
   const fade=Math.min(1,(1-p)*5),now=performance.now();
   g.globalAlpha=.35*fade;g.fillStyle='#f97316';g.beginPath();g.ellipse(bx,ground,R,R*.3,0,0,7);g.fill();
@@ -1839,11 +1849,11 @@ zombie:["................", ".....vvvvv......", "....vvvvvvv.....", "....vVveveV
 zombie_atk:["................", "......vvvvv.....", ".....vvvvvvv....", ".....vVveveV....", ".....vvvvvvV....", "......vkekv.....", ".....NnnnnnNVVVV", "....NnNnnnnN..VV", "....vnnnnNnnvvvv", "....nnNnnnnn..vv", "....nnnnNnnn....", "....NNNNNNNN....", "....AA....AA....", "...AA......AA...", "...vv......vv...", "..vvv......vvv.."],
 slime:["................", "................", "................", "................", "................", "......llll......", "....llllllll....", "...lEElllllll...", "..lEElllllllll..", "..llllllkllklg..", ".lllllllkllkllg.", ".llllllllllllgg.", ".lllllllllllggg.", "..llggggggggGg..", "...GGGGGGGGGG...", "................"],
 slime_atk:["................", "................", "................", "................", "................", "................", "........lllll...", ".....llEEllllll.", "...lllEElllllllg", "..llllllllkllklg", ".lllllllllkllklg", ".llllllllllllggg", ".lllllllllllggg.", "..lgggggggggGg..", "...GGGGGGGGGG...", "................"],
-dulla:["..............k.kPPkkPk.................", ".............kPkkPPkPPk.................", "..............kPPpPPpPk.........k..k....", "..............kPPPpPpPk........k1kk2k...", "...............kPPp8PpPkkk....k122k2k...", "......kkkkkkk..kkPPp8pPk66k..k111222k...", "....kkRRRRRRRkkO6kRRRRRPk66kk111D3222k..", "...kRRRRRRRRRk6666kkkkkk6666k112Dee322k.", ".kkRRRRRrrrrrk666666kk66kk66k1222D2222k.", "kRRRRRrrRRRRRRk5555k45kk55kk1222DD22222k", ".kRRrrRRRRRRRRrk66k545kkk5k1122k2DD22222", "..kRRRRRRRRrrrRkkk554kkXkkkk23kXk2DDD212", ".kRRRRRRRrrRRRRRk54554kXk4kkkkkXk2kk2222", "kRRRRRRrrRRRRRRrk54554kXkk444kkXk2k.k2kk", "RRRRRrrRRRRRRrrRkDDDDDDkX55555Xk2k...k..", "kkkkRRRRRRRrrRRkk545555k4555554k2k......", "...kRRRRRRrRkkkRk555555k44e4e44kk.......", "..kRRRRRRRRk33kRRkkkkkkk444k444kk.......", "..kRRkkkRRk333kDDDDkk555k44k44k2k.......", ".kRkk11kRk22222kkkkkkk555k444k2DDk......", "..k11111k222222222222k555kkkk222k.......", ".k111111k222222111111k555k222k22k...kk..", ".k111111kk22111111kk1k555k11k2kkk..kQQk.", ".k11111k..k111111k22kk4444k1k222kkkkQQk.", ".k11111k...k11111k22kk4444k11kk22222QQk.", "k11111k.....kkk11k22k1kkkkkkkk.kk2kkkk..", "k11111k....k111kkkk22kkkkkk11k...k......", "k11k11k....k11k...k22k....k11k..........", "k1kk1k.....k11k...k22k....k11k..........", ".k.k1k....k11k....k22k....k11k..........", "....k.....k11k.....k2k....k11k..........", ".........k11k......k22k...k11k..........", "........kQkkk.....kQQQk..kQkkk..........", "........kQQQk.....kQQQk..kQQQk.........."],
-dulla_throw:["..............k.kPPkkPk..kX55555Xk......", ".............kPkkPPkPPk..k4555554k......", "..............kPPpPPpPk..k44e4e44k.k....", "......k.......kPPPpPpPk..k444k444kk2k...", "....kkRkkkkkk..kPPp8PpPkkkk44k44k2k2k...", "..kkRRRRRRRRRkkkkPPp8pPk6k5k444k1222k...", ".kRRRRRRRRRRRRkO6kRRRRRPk555kkk1D3222k..", ".kRRRRRRRRRRRk6666kkkkkkk55kk112Dee322k.", "..kRRRRRrrrrrk666666kk6k55k6k1222D2222k.", "..kRRRrrRRRRRRk5555k45k555kk1222DD22222k", ".kRRrrRRRRRRRRrk66k545kk5kk112222DD22222", "kRRRRRRRRRRrrrRkkk554k44kkkk232222DDD212", "RRRRRRRRRrrRRRRRk54554kk4444kk2222kk2222", "kkkkRRRrrRRRRRRrk5455455kkkk44k222k.k2kk", "...kRrrRRRRRRrrRkDDDDDDDDDk2kk222k...k..", "..kRRRRRRRRrrRRkk545555555k232222k......", "..kRRkkRRRrRkkkRk555555555k22222k.......", ".kRkkk1kRRRk33kRRkkkkkkkkk2DD222k.......", "..k.k11kRRk333kDDDDkk5555k222DD2k.......", "...k111kRk22222kkkkkkk555k22222DDk......", "..k11111k222222222222k555k222222k.......", ".k111111k222222111111k555k222k22k...kk..", ".k111111kk22111111kk1k555k11k2kkk..kQQk.", ".k11111k..k111111k22kk4444k1k222kkkkQQk.", ".k11111k...k11111k22kk4444k11kk22222QQk.", "k11111k.....kkk11k22k1kkkkkkkk.kk2kkkk..", "k11111k....k111kkkk22kkkkkk11k...k......", "k11k11k....k11k...k22k....k11k..........", "k1kk1k.....k11k...k22k....k11k..........", ".k.k1k....k11k....k22k....k11k..........", "....k.....k11k.....k2k....k11k..........", ".........k11k......k22k...k11k..........", "........kQkkk.....kQQQk..kQkkk..........", "........kQQQk.....kQQQk..kQQQk.........."],
-dulla_empty:["............kPPkPPPkPPk.................", "............kPPPPPPPPPk.................", ".............kPPPpPPpPk.........k..k....", ".............kPPPPpPpPPk.......k1kk2k...", "..............kPPPp8PpPkkk....k122k2k...", "......kkkkkkk..kPPPp8pPPk6k..k111222k...", "....kkRRRRRRRkkOkPRRRRRPPk6kk111D3222k..", "...kRRRRRRRRRk666kkkkkkkk666k112Dee322k.", ".kkRRRRRrrrrrk666666kk66kk66k1222D2222k.", "kRRRRRrrRRRRRRk5555k45kk55kk1222DD22222k", ".kRRrrRRRRRRRRrk66k545kkk5k112222DD22222", "..kRRRRRRRRrrrRkkk554k44kkkk232222DDD212", ".kRRRRRRRrrRRRRRk54554kk4444kk2222kk2222", "kRRRRRRrrRRRRRRrk5455455kkkk44k222k.k2kk", "RRRRRrrRRRRRRrrRkDDDDDDDDDkkkk222k...k..", "kkkkRRRRRRRrrRRkk545555555k232222k......", "...kRRRRRRrRkkkRk555555555k22222k.......", "..kRRRRRRRRk33kRRkkkkkkkkk2DD222k.......", "..kRRkkkRRk333kDDDDkk5555k222DD2k.......", ".kRkk11kRk22222kkkkkkk555k22222DDk......", "..k11111k222222222222k555k222222k.......", ".k111111k222222111111k555k2222k2k.......", ".k111111kk22111111kk1k555k111k2kk.......", ".k11111k..k111111k22kk4444k1k222k..kk...", ".k11111k...k11111k22kk4444k11k222kkQQk..", "k11111k.....kkk11k22k1kkkkkkkkk2222QQk..", "k11111k....k111kkkk22kkkkkk11k.k222QQk..", "k11k11k....k11k...k22k....k11k..kkkkk...", "k1kk1k.....k11k...k22k....k11k..........", ".k.k1k....k11k....k22k....k11k..........", "....k.....k11k.....k2k....k11k..........", ".........k11k......k22k...k11k..........", "........kQkkk.....kQQQk..kQkkk..........", "........kQQQk.....kQQQk..kQQQk.........."],
-lich:["......M.M.M.M...7.", "......MMMMMMM..7I7", ".....kwwwwwwwk..7.", "...PkwwwwwkwwwkPn.", "...PkwkwwwwwkwkPn.", "...PkwkkwwwkkwkPn.", "...Pkwkk7w7kkwkPn.", "...PkwwkkwkkwwkPn.", "...PPkXwwkwwXkPPn.", "...PPkwkwkwkwkP.n.", "....PPkkkkkkkP.xn.", "...PPPPPPPPPPPxxn.", "..PPpPkwkwkPpP..n.", "..PpPPkwkwkPPp..n.", "..PPPPPkkkPPPP..n.", "..PPPPPPzPPPPP..n.", ".PPPPPPPzPPPPPP.n.", ".PPPPPPPPPPPPPP.n.", "PPPPPPPPPPPPPPPPn.", "Z.ZZZ.ZZZZ.ZZZ.Zn."],
-lich_cast:["......M.M.M.M..l7l", "......MMMMMMM..7I7", ".....kwwwwwwwk.l7l", "...Pkwwwwwkwwwk.n.", "...Pkwkwwwwwkwkxn.", "...Pkwkkwwwkkwkxn.", "...Pkwkk7w7kkwkPn.", "...PkwwkkwkkwwkPn.", "...PPkXwwkwwXkPPn.", "...PPkwkwkwkwkP.n.", "....PPkkkkkkkP..n.", "...PPPPPPPPPPP..n.", "..PPpPkwkwkPpP..n.", "..PpPPkwkwkPPp..n.", "..PPPPPkkkPPPP..n.", "..PPPPPPzPPPPP..n.", ".PPPPPPPzPPPPPP.n.", ".PPPPPPPPPPPPPP.n.", "PPPPPPPPPPPPPPPPn.", "Z.ZZZ.ZZZZ.ZZZ.Zn."],
+dulla:["..............k.kPPkkPk.................", ".............kPkkPPkPPk.................", "..............kPPpPPpPk.........k..k....", "..............kPPPpPpPk........k1kk2k...", "...............kPPp8PpPkkk....k122k2k...", "......kkkkkkk..kkPPp8pPk66k..k111222k...", "....kkRRRRRRRkkO6kRRRRRPk66kk111D3222k..", "...kRRRRRRRRRk6666kkkkkk6666k112Dee322k.", ".kkRRRRRrrrrrk666666kk66kk66k1222D2222k.", "kRRRRRrrRRRRRRk5555k45kk55kk1222DD22222k", ".kRRrrRRRRRRRRrk66k545kkk5k1122k2DD22222", "..kRRRRRRRRrrrRkkk554kkXkkkk23kXk2DDD212", ".kRRRRRRRrrRRRRRk54554kXk4kkkkkXk2kk2222", "kRRRRRRrrRRRRRRrk54554kXkk444kkXk2k.k2kk", "RRRRRrrRRRRRRrrRkDDDDDDkX55555Xk2k...k..", "kkkkRRRRRRRrrRRkk545555k4555554k2k......", "...kRRRRRRrRkkkRk555555k44e4e44kk.......", "..kRRRRRRRRk33kRRkkkkkkk444k444kk.......", "..kRRkkkRRk333kDDDDkk555k44k44k2k.......", ".kRkk11kRk22222kkkkkkk555k444k2DDk......", "..k11111k222222222222k555kkkkkkkk.......", ".k111111k2222221kkkkkk555k2k22222k......", ".k111111kk22111k22222k555k11k22222k.....", ".k11111k..k1111k2222kk4444k11kk222k.....", ".k11111k..kk111k2222kk4444k11kkk222k....", "k11111k...k1kkk2222k11kkkkkkk1k.k222k...", "k11111k..k1111k2222kkkkkkkk111k..k2k....", "k11k11k..k111kk222k.......k111k.k22k....", "k1kk1k....k11k.kk2k........k11kkk2k.....", ".k.k1k.....k1k..k22k.......k11kQQQk.....", "....k......k11k..k2k.......k11kQQQk.....", "..........kQQQk.kQQQk.....kQQQkkkk......", "..........kQQQk.kQQQk.....kQQQk.........", "...........kkk...kkk.......kkk.........."],
+dulla_throw:["..............k.kPPkkPk..kX55555Xk......", ".............kPkkPPkPPk..k4555554k......", "..............kPPpPPpPk..k44e4e44k.k....", "......k.......kPPPpPpPk..k444k444kk2k...", "....kkRkkkkkk..kPPp8PpPkkkk44k44k2k2k...", "..kkRRRRRRRRRkkkkPPp8pPk6k5k444k1222k...", ".kRRRRRRRRRRRRkO6kRRRRRPk555kkk1D3222k..", ".kRRRRRRRRRRRk6666kkkkkkk55kk112Dee322k.", "..kRRRRRrrrrrk666666kk6k55k6k1222D2222k.", "..kRRRrrRRRRRRk5555k45k555kk1222DD22222k", ".kRRrrRRRRRRRRrk66k545kk5kk112222DD22222", "kRRRRRRRRRRrrrRkkk554k44kkkk232222DDD212", "RRRRRRRRRrrRRRRRk54554kk4444kk2222kk2222", "kkkkRRRrrRRRRRRrk5455455kkkk44k222k.k2kk", "...kRrrRRRRRRrrRkDDDDDDDDDk2kk222k...k..", "..kRRRRRRRRrrRRkk545555555k232222k......", "..kRRkkRRRrRkkkRk555555555k22222k.......", ".kRkkk1kRRRk33kRRkkkkkkkkk2DD222k.......", "..k.k11kRRk333kDDDDkk5555k222DD2k.......", "...k111kRk22222kkkkkkk555k22222DDk......", "..k11111k222222222222k555k22kkkkk.......", ".k111111k2222221kkkkkk555k2k22222k......", ".k111111kk22111k22222k555k11k22222k.....", ".k11111k..k1111k2222kk4444k11kk222k.....", ".k11111k..kk111k2222kk4444k11kkk222k....", "k11111k...k1kkk2222k11kkkkkkk1k.k222k...", "k11111k..k1111k2222kkkkkkkk111k..k2k....", "k11k11k..k111kk222k.......k111k.k22k....", "k1kk1k....k11k.kk2k........k11kkk2k.....", ".k.k1k.....k1k..k22k.......k11kQQQk.....", "....k......k11k..k2k.......k11kQQQk.....", "..........kQQQk.kQQQk.....kQQQkkkk......", "..........kQQQk.kQQQk.....kQQQk.........", "...........kkk...kkk.......kkk.........."],
+dulla_empty:["............kPPkPPPkPPk.................", "............kPPPPPPPPPk.................", ".............kPPPpPPpPk.........k..k....", ".............kPPPPpPpPPk.......k1kk2k...", "..............kPPPp8PpPkkk....k122k2k...", "......kkkkkkk..kPPPp8pPPk6k..k111222k...", "....kkRRRRRRRkkOkPRRRRRPPk6kk111D3222k..", "...kRRRRRRRRRk666kkkkkkkk666k112Dee322k.", ".kkRRRRRrrrrrk666666kk66kk66k1222D2222k.", "kRRRRRrrRRRRRRk5555k45kk55kk1222DD22222k", ".kRRrrRRRRRRRRrk66k545kkk5k112222DD22222", "..kRRRRRRRRrrrRkkk554k44kkkk232222DDD212", ".kRRRRRRRrrRRRRRk54554kk4444kk2222kk2222", "kRRRRRRrrRRRRRRrk5455455kkkk44k222k.k2kk", "RRRRRrrRRRRRRrrRkDDDDDDDDDkkkk222k...k..", "kkkkRRRRRRRrrRRkk545555555k232222k......", "...kRRRRRRrRkkkRk555555555k22222k.......", "..kRRRRRRRRk33kRRkkkkkkkkk2DD222k.......", "..kRRkkkRRk333kDDDDkk5555k222DD2k.......", ".kRkk11kRk22222kkkkkkk555k22222DDk......", "..k11111k222222222222k555k22kkkkk.......", ".k111111k2222221kkkkkk555k2k22222k......", ".k111111kk22111k22222k555k11k2222k......", ".k11111k..k1111k2222kk4444k11k2222k.....", ".k11111k..kk111k2222kk4444k11k2222k.....", "k11111k...k1kkk2222k11kkkkkkk1k2222k....", "k11111k..k1111k2222kkkkkkkk111kk222k....", "k11k11k..k111kk222k.......k111k.k2k.....", "k1kk1k....k11k.kk2k........k11kk22k.....", ".k.k1k.....k1k..k22k.......k11kk2k......", "....k......k11k..k2k.......k1kQQQk......", "..........kQQQk.kQQQk.....kQQkQQQk......", "..........kQQQk.kQQQk.....kQQQkkk.......", "...........kkk...kkk.......kkk.........."],
+lich:[".......M.M.M....7.", ".......MMMMM...7I7", "......PkwwwwwkP.7.", ".....PkwwwwwwwkPn.", ".....PkwkkwkkwkPn.", ".....Pkwk7w7kwkPn.", ".....PkwwwkwwwkPn.", ".....PPkXwwwXkPPn.", "......PkwkwkwkP.n.", "......PPkkkkkPPxn.", "...PPPPPPPPPPPxxn.", "..PPpPkwkwkPpP..n.", "..PpPPkwkwkPPp..n.", "..PPPPPkkkPPPP..n.", "..PPPPPPzPPPPP..n.", ".PPPPPPPzPPPPPP.n.", ".PPPPPPPPPPPPPP.n.", "PPPPPPPPPPPPPPPPn.", ".PPPPPPPPPPPPPP.n.", "Z.ZZZ.ZZZZ.ZZZ.Zn."],
+lich_cast:[".......M.M.M...l7l", ".......MMMMM...7I7", "......PkwwwwwkPl7l", ".....Pkwwwwwwwkxn.", ".....Pkwkkwkkwkxn.", ".....Pkwk7w7kwkPn.", ".....PkwwwkwwwkPn.", ".....PPkXwwwXkPPn.", "......PkwkwkwkP.n.", "......PPkkkkkPP.n.", "...PPPPPPPPPPP..n.", "..PPpPkwkwkPpP..n.", "..PpPPkwkwkPPp..n.", "..PPPPPkkkPPPP..n.", "..PPPPPPzPPPPP..n.", ".PPPPPPPzPPPPPP.n.", ".PPPPPPPPPPPPPP.n.", "PPPPPPPPPPPPPPPPn.", ".PPPPPPPPPPPPPP.n.", "Z.ZZZ.ZZZZ.ZZZ.Zn."],
 p_head:["X......X", ".X....X.", ".k4444k.", "k455554k", "k4e44e4k", "k444444k", ".kkkkkk."],
 p_wisp:[".i.", "iji", ".i."],
 merman:["..........a.a.a.", "......cc..aaaaa.", ".....cttt...a...", "....ctktkt..a...", "....cttttt..a...", ".....tTttT..a...", "......tTt...a...", "....CCtttCC.a...", "...tCCCCCCttt...", "...tCCMCCCC.a...", "...t.CCCCCC.a...", "....tttttt..a...", ".....tt.tt..a...", ".....tt.tt..a...", "....cTT.TTc.a...", "...ccc...ccc...."],
@@ -2010,8 +2020,11 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
     else{g.fillStyle='#6b4423';g.beginPath();g.ellipse(x,y,z*.6,z*.2,0,Math.PI,0);g.fill()}}  // 광부가 땅을 파는 중
    const lunge=pose==='merman_thrust'||pose==='harpoon_stab'||pose==='assassin_slash'||pose==='lord_atk'?face*z*.14:pose==='assassin_dash'?face*z*.1:pose==='musket_fire'?-face*z*.05:0;  // 머스킷 반동
    const stl=u.stS??u.stT>0;if(stl)g.globalAlpha=.35+.1*Math.sin(now/80);  // 은밀한 암습: 반투명
+   if(u.d.kind==='dulla'&&(u.gsS??dSpr(u))){const ys=y-fly;g.save();g.filter='grayscale(1) brightness(2.6) sepia(.6) hue-rotate(160deg) saturate(1.6)';  // 죽음의 질주: 뒤로 유령 같은 잔상이 남음
+    for(let i=3;i>=1;i--){g.globalAlpha=.62-i*.15;pxDraw(pose,x-face*i*z*.34,ys-Math.sin(now/110+i*1.3+u.id)*2*s,z*1.15,face<0)}g.filter='none';
+    for(let i=0;i<6;i++){const q=((now/450)+i/6+u.id*.13)%1;g.globalAlpha=.55*(1-q);g.fillStyle=i%2?'#a5f3fc':'#ecfeff';g.fillRect(x-face*(z*.35+q*z*1.2),ys-z*(.15+.08*i)-q*8*s,(6-4*q)*s,2*s)}g.restore();if(!stl)g.globalAlpha=.82}
    if(!pxDraw(pose,x+lunge,y-fly-((u.dig??u.digT>0)?-z*.25*Math.abs(Math.sin(now/80)):0),z*1.15,face<0)){g.font=`${z}px system-ui`;g.fillStyle='#111';g.fillText(u.d.icon,x,y)}
-   if(stl)g.globalAlpha=1;
+   g.globalAlpha=1;
    if(u.eat??u.eatT>0)g.restore()
    if(spin)g.restore()
    if(tIn||tOut){g.restore();g.fillStyle='#facc15';for(let i=0;i<4;i++){const q=((now/300+i/4)%1);g.globalAlpha=1-q;g.fillRect(x+(i-1.5)*z*.3,y-z*.3-q*z*.7,3*s,3*s)}g.globalAlpha=1;
