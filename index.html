@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.18';
+const VERSION='1.19';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -398,12 +398,12 @@ const F=[
   U('듀라한','🎃',2,170,300,40,26,32,1.3,42,{kind:'dulla'}),
   U('리치','☠️',3,240,220,30,140,18,2,38,{kind:'lich',fx:'necro'})]},
  {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다. 기지 강화(450/750/1100골드, 1·2·3시대)로 보호막 비율이 60%·70%·80%로 늘고 2단계부터 회복이 초당 4%가 됩니다. 3단계가 되면 핵미사일(600골드, 재사용 80초)을 쏠 수 있습니다: 10초 카운트다운 뒤 가장 앞의 적 자리에 떨어져 반경 170의 적에게 큰 피해를 주고 10초 동안 방사능 낙진을 남깁니다',units:[
-  U('전투봇','🤖',1,80,180,22,24,24,1.1,26,{wave:50,fx:'shock'}),
+  U('전투봇','🤖',1,90,180,22,24,24,1.1,26,{wave:50,fx:'shock'}),
   U('드론','🛸',1,95,105,18,140,26,1.1,24,{fx:'laser'}),
   U('중장갑봇','🦾',2,210,420,30,24,20,1.4,38,{wave:80,fx:'shock',kind:'guard'}),
   U('미사일봇','🚀',3,250,240,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'}),
-  U('수리 드론','🔧',1,85,95,8,120,26,1.2,24,{kind:'repair',fx:'laser'}),
-  U('화염차','🔥',1,100,170,2,50,22,.25,30,{kind:'flame'}),
+  U('수리 드론','🔧',1,95,95,8,120,26,1.2,24,{kind:'repair',fx:'laser'}),
+  U('화염차','🔥',1,100,160,2,50,22,.25,30,{kind:'flame'}),
   U('레일건봇','⚡',2,220,250,60,220,16,4,36,{kind:'rail'}),
   U('EMP봇','📡',3,260,260,20,150,18,1.5,34,{kind:'emp',fx:'laser'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
@@ -992,7 +992,7 @@ function step(dt){
   }
   // 수리 드론: 4초마다 주변(150)에서 보호막이 가장 많이 깎인 아군의 보호막을 채움 (일반 체력은 못 고침)
   if(d.kind==='repair'&&!(u.empT>0)){u.fxT-=dt;if(u.fxT<=0){const l=S.units.filter(e=>e.side===uside&&e!==u&&e.hp>0&&e.shMax&&!(e.empT>0)&&e.sh<e.shMax-.5&&Math.abs(e.x-u.x)<=150).sort((a,b)=>(b.shMax-b.sh)-(a.shMax-a.sh)).slice(0,A&&A.fixN||1);
-   if(l.length){u.fxT=A&&A.fixCd||4;u.castT=.5;const amt=30*mult(S.p[uside].age)*(A&&A.fixMul||1);for(const e of l){e.sh=Math.min(e.shMax,e.sh+amt);S.shots.push({k:'fixB',a:u.x,b:e.x,r:0,t:.5,d:.5,side:uside});fxAt('fix',e.x,0,uside)}}else u.fxT=.5}}
+   if(l.length){u.fxT=A&&A.fixCd||4;u.castT=.5;const amt=15*mult(S.p[uside].age)*(A&&A.fixMul||1);for(const e of l){e.sh=Math.min(e.shMax,e.sh+amt);S.shots.push({k:'fixB',a:u.x,b:e.x,r:0,t:.5,d:.5,side:uside});fxAt('fix',e.x,0,uside)}}else u.fxT=.5}}
   // EMP봇: 9초마다 적이 가장 많이 모인 곳에 EMP. 보호막을 없애고 4초 동안 보호막 재생과 능력을 멈춤
   if(d.kind==='emp'&&!(u.empT>0)){u.epT-=dt;if(u.epT<=0){const R=A&&A.empR||70,cs=S.units.filter(e=>e.side!==uside&&hit(e)&&!e.d.wall&&!(e.stT>0)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=d.range+50);
    let c=null,cn=0;for(const e of cs){const n=cs.filter(o=>Math.abs(o.x-e.x)<=R).length;if(n>cn||(n===cn&&c&&Math.abs(e.x-u.x)<Math.abs(c.x-u.x))){cn=n;c=e}}
@@ -1463,7 +1463,7 @@ function ability(d){
  if(d.kind==='troll')a.push('잡아먹기: 트롤마다 딱 한 번, 사거리 안에 체력이 20% 이하인 적이 있으면 잡아먹고 체력을 50 회복합니다');
  if(d.kind==='dragon')a.push('비행: 공격하거나 공격받으면 5초 동안 하늘로 날아올라 근접 공격과 땅에 떨어져 터지는 투석기·대포 공격을 맞지 않고, 그런 유닛도 날고 있는 드래곤을 노리지 않습니다 (나머지 원거리 공격과 마법은 맞음). 내려온 뒤 5초가 지나야 다시 날 수 있습니다');
  if(d.kind==='guard')a.push('수호 역장: 주변 50 안에 있는 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받습니다');
- if(d.kind==='repair')a.push('보호막 수리 (4초마다): 150 안에서 보호막이 가장 많이 깎인 아군 기계 1명의 보호막을 30(시대 배율 적용)만큼 채웁니다. 일반 체력은 고치지 못합니다');
+ if(d.kind==='repair')a.push('보호막 수리 (4초마다): 150 안에서 보호막이 가장 많이 깎인 아군 기계 1명의 보호막을 15(시대 배율 적용)만큼 채웁니다. 일반 체력은 고치지 못합니다');
  if(d.kind==='flame')a.push('화염 방사: 앞쪽 사거리 안의 모든 적에게 0.25초마다 불길을 뿜고 화상 2초(초당 5)를 겁니다. 4초 동안 계속 뿜으면 1.5초 동안 과열되어 멈춰서 식힙니다');
  if(d.kind==='rail')a.push('레일건: 1.2초 동안 충전한 뒤 사거리 끝까지 일직선 관통 탄을 쏩니다. 처음 맞은 적은 100%, 뒤의 적은 50% 피해를 받고 날고 있는 적도 맞습니다. 충전 중에는 멈춥니다');
  if(d.kind==='emp')a.push(`EMP (9초마다): 적이 가장 많이 모인 곳에 EMP 탄을 쏩니다. 반경 70 안의 적은 보호막(장로 보호막·기계 보호막)이 모두 사라지고, ${EMP_T}초 동안 보호막이 다시 차지 않으며 유닛 고유 능력과 증강 효과가 멈춥니다 (평타는 그대로)`);
