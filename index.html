@@ -369,7 +369,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.14';
+const VERSION='1.15';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -392,9 +392,9 @@ const F=[
   U('듀라한','🎃',2,170,300,40,26,32,1.3,42,{kind:'dulla'}),
   U('리치','☠️',3,240,220,30,140,18,2,38,{kind:'lich',fx:'necro'})]},
  {name:'기계',px:'fic2',icon:'🤖',style:'비싸고 단단한 정예',base:'🏭',skill:'보호막',skillCd:50,skillDesc:'3초 동안 내 유닛이 받는 피해가 55% 줄어듭니다',passive:'모든 유닛의 최대 체력 중 50%가 보호막 체력(파란색)입니다. 보호막 체력이 먼저 깎이고, 초당 최대 체력의 3%씩 다시 차오릅니다. 일반 체력은 회복되지 않습니다',units:[
-  U('전투봇','🤖',1,80,180,22,24,24,1.1,26,{splash:35,fx:'shock'}),
+  U('전투봇','🤖',1,80,180,22,24,24,1.1,26,{wave:100,fx:'shock'}),
   U('드론','🛸',1,95,105,18,140,26,1.1,24,{fx:'laser'}),
-  U('중장갑봇','🦾',2,210,420,30,24,20,1.4,38,{splash:55,fx:'shock',kind:'guard'}),
+  U('중장갑봇','🦾',2,210,420,30,24,20,1.4,38,{wave:160,fx:'shock',kind:'guard'}),
   U('미사일봇','🚀',3,250,240,42,170,16,2.6,38,{splash:40,fx:'missile',kind:'msl'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('장궁수','🏹',1,70,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
@@ -715,7 +715,7 @@ function think(side){
  const cost=l=>l.reduce((s,i)=>s+costOf(side,i),0);
  const wave=l=>{l=l.filter(open);if(!l.length||p.gold<cost(l))return false;for(const i of l)buy(i);return true};
  const mass=f!==1&&f!==3&&(foe.length>=7||val(foe)>900*mult(o.age));  // 상대가 병력을 모아 오면 범위 공격 유닛 비중을 높임
- const pick=w=>{if(mass)w=w.map((x,i)=>x&&U[i].splash?x*1.8:x);const tot=own.length+1;let best=-1,bv=-1e9;w.forEach((x,i)=>{if(!x||!open(i))return;const v=x/w.reduce((a,b)=>a+b,0)*tot-cnt(i);if(v>bv){bv=v;best=i}});return best};
+ const pick=w=>{if(mass)w=w.map((x,i)=>x&&(U[i].splash||U[i].wave)?x*1.8:x);const tot=own.length+1;let best=-1,bv=-1e9;w.forEach((x,i)=>{if(!x||!open(i))return;const v=x/w.reduce((a,b)=>a+b,0)*tot-cnt(i);if(v>bv){bv=v;best=i}});return best};
  const want=w=>{const i=pick(w);if(i>=0&&p.gold>=costOf(side,i))buy(i)};
  const fMelee=foe.filter(u=>u.d.range<60).length,fRanged=foe.length-fMelee;
  const armyUp=val(own)>val(foe)*1.25+100;  // 병력이 확실히 앞섬
@@ -1052,6 +1052,8 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
       if(d.kind==='harpoon'&&!hm&&!(u.pullT>0)&&!bld(e)&&!air(e)&&!e.under&&e.hp>0){u.pullT=A&&A.pullCd||8;  // 작살병: 맞힌 적을 60만큼 끌어당김 (8초마다)
        let nx=Math.min(W-70,Math.max(70,e.x-dir*60*(A&&A.pullMul||1)));nx=dir>0?Math.max(nx,Math.min(e.x,from+24)):Math.min(nx,Math.max(e.x,from-24));  // 작살병 뒤로는 넘어가지 않음
        S.shots.push({k:'rope',a:from,b:e.x,r:u.lane,t:.4,d:.4,side});e.x=nx;fxAt('burst',e.x,10,side);if(A&&A.pullMark){e.vulT=A.pullMark.dur;e.vulM=A.pullMark.mul}}};
+     if(d.wave&&!fly){const len=d.wave,x0=from+dir*d.size/2,wt=len/WAVE_V;S.shots.push({k:'wave',a:x0,b:x0+dir*len,r:0,t:wt+.35,d:wt+.35,side});  // 파동: 공격할 때마다 앞으로 땅에서 차례로 솟는 파동 (공격력 50%, 메인 타겟 제외)
+      for(const e of S.units)if(e.side===1-side&&e!==tgt&&hit(e)&&!air(e)&&!e.under&&!e.d.wall){const q=(e.x-x0)*dir;if(q>=-e.d.size/2&&q<=len+e.d.size/2)S.proj.push({t:Math.max(0,q)/WAVE_V+.04,f:()=>{if(e.hp>0&&!e.under&&!air(e))onHit(e,WAVE_K)}})}}
      if(hitBase){S.p[1-side].base-=dmg*(S.p[side].f===5||siege(d)?1.5:1);return}  // 드워프·대포·드래곤: 기지에 1.5배
      if(splash){const side70=0.5;  // 범위: 메인 타겟 100%, 주변 적 50% (모든 범위 공격)
       const inR=S.units.filter(e=>e.side!==side&&hit(e)&&!(d.range<60&&air(e))&&!(gndHit(d)&&hiF(e))&&Math.abs(e.x-tx)<=splash);
@@ -1370,9 +1372,10 @@ $('prevF').onclick=()=>showF(mine-1);$('nextF').onclick=()=>showF(mine+1);
  r.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
  r.addEventListener('touchend',e=>{if(sx===null||$('prevF').disabled)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)showF(mine+(dx<0?1:-1))});}
 $('ver').textContent='버전 '+VERSION;
-const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':'');
+const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':d.wave?'·파동':'');
 function ability(d){
  const a=[];
+ if(d.wave)a.push(`파동: 공격할 때마다 앞쪽 ${d.wave} 거리까지 땅에서 파동이 차례로 솟아올라, 지나가는 적(공격한 적 제외)에게 공격력의 50% 피해를 줍니다. 날고 있는 적과 땅속의 적은 맞지 않습니다`);
  if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적은 100%, 주변 적은 50% 피해를 받습니다`);
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
@@ -1535,6 +1538,7 @@ $('info').onclick=e=>{if(e.target.id==='info')$('info').style.display='none'};
 const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
 const TOX_R=AUG_LIST.find(a=>a[5].spread)[5].spread;
+const WAVE_V=420,WAVE_K=.5;  // 파동 이동 속도, 파동 피해 배율
 const FX={rise:1,raise:.8,hitH:.35,necroHit:.4,head:.4,necro:.4,stuck:.8,rally:1,mflash:.45,hitR:.6,fear:.9,grab:.7,jav:.3,splash:.5,ink:.6,wave:1.1,tent:.35,rope:.4,harp:.3,bless:.8,eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
@@ -1591,6 +1595,17 @@ function fx(t,X,ground,s,k){
  }else if(t.k==='puff'){g.globalAlpha=1-p;g.fillStyle='#4ade80';for(let i=0;i<3;i++){const r2=(3+5*p)*s;g.fillRect(bx+(i-1)*6*s-r2/2,y0-p*8*s-i*2-r2/2,r2,r2)}g.globalAlpha=1;
  }else if(t.k==='spark'){g.globalAlpha=1-p;g.fillStyle='#fff7c2';for(let i=0;i<6;i++){const a=i*Math.PI/3,rr=(4+10*p)*s;g.fillRect(bx+Math.cos(a)*rr-1.5*s,y0+Math.sin(a)*rr-1.5*s,3*s,3*s)}g.globalAlpha=1;
  }else if(t.k==='miss'){g.globalAlpha=.8*(1-p);g.fillStyle='#d6c19a';for(let i=0;i<4;i++){const r2=(3+4*p)*s;g.fillRect(bx+(i-1.5)*5*s*(1+p)-r2/2,ground-4*s-p*8*s-r2/2,r2,r2)}g.globalAlpha=1;
+ }else if(t.k==='wave'){  // 파동: 앞으로 나아가며 땅에서 차례로 솟았다 꺼지는 에너지 기둥
+  const L=Math.abs(bx-ax),dirS=bx>=ax?1:-1,n=Math.max(4,Math.round(L/(16*Math.max(.6,s)))),T=t.d||1,el=p*T,wt=Math.max(.1,T-.35);
+  g.globalAlpha=Math.max(0,.55*(1-p));g.fillStyle='#67e8f9';g.fillRect(Math.min(ax,ax+dirS*Math.min(1,el/wt)*L),ground-1*s,Math.min(1,el/wt)*L,3*s);
+  for(let i=0;i<n;i++){const ts=(i+.5)/n*wt,q=(el-ts)/.32;if(q<=0||q>=1)continue;const x=ax+dirS*(i+.5)/n*L,up=q<.3?q/.3:1-(q-.3)/.7,h=(32+(i%2)*10)*up*s,w2=(10+3*up)*s;
+   g.globalAlpha=q>.6?(1-q)/.4:1;
+   g.fillStyle='rgba(14,116,144,.85)';g.beginPath();g.moveTo(x-w2,ground+2);g.quadraticCurveTo(x-w2*.9,ground-h*.8,x,ground-h);g.quadraticCurveTo(x+w2*.9,ground-h*.8,x+w2,ground+2);g.closePath();g.fill();
+   g.fillStyle='rgba(103,232,249,.9)';g.beginPath();g.moveTo(x-w2*.62,ground+2);g.quadraticCurveTo(x-w2*.5,ground-h*.7,x,ground-h*.86);g.quadraticCurveTo(x+w2*.5,ground-h*.7,x+w2*.62,ground+2);g.closePath();g.fill();
+   g.fillStyle='rgba(240,253,255,.95)';g.beginPath();g.moveTo(x-w2*.25,ground+2);g.quadraticCurveTo(x-w2*.2,ground-h*.5,x,ground-h*.62);g.quadraticCurveTo(x+w2*.2,ground-h*.5,x+w2*.25,ground+2);g.closePath();g.fill();
+   g.fillStyle='#e0f2fe';for(let j=0;j<3;j++){const sx=x+(j-1)*w2*.9+Math.sin(i*7+j*3)*2*s;g.fillRect(sx-1.5*s,ground-h-(2+j*5)*s*q*2,3*s,3*s)}
+   g.fillStyle='#78716c';for(let j=0;j<2;j++)g.fillRect(x+(j?1:-1)*w2*1.05-2*s,ground-3*s-up*6*s,4*s,3*s)}
+  g.globalAlpha=1;
  }else if(t.k==='shock'){  // 근접 범위: 땅을 울리는 충격파
   g.strokeStyle='#64748b';g.lineWidth=(3*(1-p)+1)*s;g.globalAlpha=1-p;
   g.beginPath();g.ellipse(bx,ground,Math.max(2,R*(.3+.7*p)),Math.max(1,R*(.3+.7*p)*.3),0,0,7);g.stroke();g.globalAlpha=1;g.lineWidth=1;
@@ -2318,7 +2333,7 @@ function think3(pi){
  const cost=i=>{const ag=AUG[p.aug[i]];return U[i].cost-(ag&&ag.costSub||0)};
  let w=(AI3_W[f]||AI3_W[0])[p.age-1].slice();
  const foeAll=[...a.foe,...(duel?[]:d.foe)],fMass=foeAll.length>=6;
- if(fMass)w=w.map((x,i)=>x&&U[i].splash?x*1.8:x);
+ if(fMass)w=w.map((x,i)=>x&&(U[i].splash||U[i].wave)?x*1.8:x);
  if(f===3&&cnt3(pi,3)>=2)w[3]=0;
  const pick=(ex)=>{let best=-1,bv=-1e9;const tot=a.mine.length+d.mine.length+ex.length+1,sw=w.reduce((x,y)=>x+y,0)||1;
   w.forEach((x,i)=>{if(!x||!open(i))return;const c=cnt3(pi,i)+ex.filter(j=>j===i).length;if(capOf(U[i],p)&&c>=capOf(U[i],p))return;const v=x/sw*tot-c;if(v>bv){bv=v;best=i}});return best};
