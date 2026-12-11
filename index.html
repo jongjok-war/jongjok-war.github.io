@@ -367,7 +367,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='0.98';
+const VERSION='0.99';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -1909,6 +1909,14 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
   if(tOn){  // 미사일 터렛: 늘어난 사거리를 점선 원으로 표시
    const R=(u.d.range+50+u.d.size/2)*k;g.globalAlpha=.75;g.strokeStyle=face>0?'#60a5fa':'#f87171';g.lineWidth=2*s;g.setLineDash([7*s,5*s]);g.lineDashOffset=-now/60;
    g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.stroke();g.setLineDash([]);g.lineDashOffset=0;g.lineWidth=1;g.globalAlpha=1}
+  if(S.p[u.side].rage>0){  // 광폭화: 붉은 오오라가 유닛을 감싸고 불꽃 기운이 위로 솟음
+   const pl=.5+.5*Math.sin(now/140+u.id),cy=y-z*.5,R=z*(.72+.06*pl);g.save();
+   const gr=g.createRadialGradient(x,cy,R*.15,x,cy,R);gr.addColorStop(0,'rgba(254,202,202,0)');gr.addColorStop(.55,`rgba(239,68,68,${.34+.16*pl})`);gr.addColorStop(1,'rgba(185,28,28,0)');
+   g.fillStyle=gr;g.beginPath();g.ellipse(x,cy,R*.85,R,0,0,7);g.fill();
+   g.globalAlpha=.5+.25*pl;g.fillStyle='#dc2626';g.beginPath();g.ellipse(x,y,z*.55,z*.17,0,0,7);g.fill();g.globalAlpha=.6;g.strokeStyle='#f87171';g.lineWidth=1.5*s;g.beginPath();g.ellipse(x,y,z*.62,z*.19,0,0,7);g.stroke();
+   for(let i=0;i<6;i++){const q=((now/600)+i/6+u.id*.17)%1,px=x+Math.sin(i*2.4+u.id)*z*.42,py=y-q*z*1.15,r=(2.6*(1-q)+1)*s;
+    g.globalAlpha=.85*(1-q);g.fillStyle=i%2?'#ef4444':'#fb923c';g.fillRect(px-r,py-r*1.6,r*2,r*3.2)}
+   g.restore()}
   if(u.d===SPIRIT){g.globalAlpha=.35+.15*Math.sin(now/200+u.id);g.fillStyle='#5eead4';g.beginPath();g.ellipse(x,y-z*.6,z*.55,z*.55,0,0,7);g.fill();g.globalAlpha=1}
   {const fly=u.d.name==='드론'?z*.45+Math.sin(now/300+u.id)*2*s:u.d===SPIRIT?z*.25+Math.sin(now/250+u.id)*2*s:0;  // 드론·정령은 떠 있음
    let tp=0;if(tIn||tOut){const ag2=augOf(u),dur=ag2&&ag2.turFast?1:2.5;tp=u.tmD?1-u.turT/u.tmD:Math.min(1,(now-(u.tS||now))/(dur*1000));if(tOut)tp=1-tp}  // 변신 진행도 (해제는 거꾸로)
@@ -1975,7 +1983,6 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
     g.globalAlpha=.85*(1-q);g.fillStyle=i%3?'#c9b183':'#9c8158';g.beginPath();g.arc(px,py,r,0,7);g.fill();
     g.globalAlpha=.45*(1-q);g.fillStyle='#f1e6c8';g.beginPath();g.arc(px-face*r*.3,py-r*.35,r*.45,0,7);g.fill()}
    g.globalAlpha=.55;g.fillStyle='#fff';for(let i=0;i<3;i++){const q=((now/200)+i/3)%1;g.fillRect(x-face*(z*.6+q*z*.6)-5*s,y-z*(.35+i*.18),10*s*(1-q)+2*s,1.5*s)}g.globalAlpha=1}
-  if(S.p[u.side].rage>0){g.font='11px system-ui';g.fillText('🔥',x+z/2,y-z)}
   if(S.p[u.side].shield>0){g.strokeStyle='#0ea5e9';g.lineWidth=2;g.beginPath();g.arc(x,y-z/2,z*.65,0,7);g.stroke();g.lineWidth=1}
 }
 const bar=$('bar'),btns=[],CMDS=[0,1,2,3,'skill','age','eco'];
