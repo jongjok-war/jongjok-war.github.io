@@ -176,7 +176,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="row">
 <button class="nav" id="prevF" aria-label="이전 진영">◀</button>
 <div class="card show"><button data-f="0"><span class="big"><img class="pxi" data-px="fic0" alt=""><b>인간</b></span>빠른 돈 수급과 적절한 유닛 구성<br>민병 · 궁수 → 기사 → 대포<br>기사: 달려오면 돌격 강타<br>특수: 화살비 (적 전체 피해)<br>고유: 1분마다 세금 100골드</button><button class="more" data-more="0">더보기</button></div>
-<div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 쓰러지면 가끔 해골로 3초 부활</button><button class="more" data-more="1">더보기</button></div>
+<div class="card"><button data-f="1"><span class="big"><img class="pxi" data-px="fic1" alt=""><b>몬스터</b></span>싸고 빠른 물량<br>고블린 · 독침꾼 → 트롤 → 드래곤<br>독침꾼: 맞으면 중독 (지속 피해)<br>특수: 광폭화 (이동·공격 강화)<br>고유: 4마리 쓰러질 때마다 해골 1마리</button><button class="more" data-more="1">더보기</button></div>
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
@@ -369,7 +369,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.03';
+const VERSION='1.04';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -382,7 +382,7 @@ const F=[
   U('머스킷병','🔫',1,85,70,13,170,24,.8,24,{kind:'musket',fx:'musket',ammo:5,rl:2,hum:1}),
   U('투석기','🪨',2,180,220,40,190,14,3.2,36,{kind:'cata',splash:35,fx:'rock',minR:60}),
   U('군주','👑',3,240,330,30,28,24,1.3,32,{kind:'lord',hum:1})]},
- {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'쓰러진 유닛이 25% 확률로 💀 해골(하위 유닛)이 되어 다시 싸웁니다 (해골 체력은 고블린의 60%, 공격력은 고블린과 같음)',units:[
+ {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'아군 유닛이 4마리 쓰러질 때마다 4번째로 쓰러진 자리에서 💀 해골(하위 유닛)이 일어나 싸웁니다 (해골은 세지 않음. 해골 체력은 고블린의 60%, 공격력은 고블린과 같음)',units:[
   U('고블린','👺',1,30,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40,{kind:'troll'}),
@@ -637,7 +637,7 @@ function sweep(){
   const da=augOf(u);
   if(da&&da.deathBlast){fxAt('boom',u.x,da.deathBlast.r,u.side);ev('x');
    for(const e of S.units)if(e.side!==u.side&&hit(e)&&Math.abs(e.x-u.x)<=da.deathBlast.r)hurt(e,da.deathBlast.dmg*mult(S.p[u.side].age),{side:u.side,ui:u.ui})}
-  if(S.p[u.side].f===1&&u.d!==SKELETON&&Math.random()<0.25)spawn(u.side,SKELETON,u.x);
+  if(S.p[u.side].f===1){const p=S.p[u.side];p.dc=(p.dc||0)+1;if(p.dc>=4){p.dc=0;spawn(u.side,SKELETON,u.x)}}  // 몬스터 고유: 아군(해골 제외)이 4마리 쓰러질 때마다 4번째 자리에서 해골이 일어남
  }
 }
 // 컴퓨터: 밀리면 막고, 여유가 있으면 저축해 시대를 올리고, 특수기는 적이 몰리면 쓴다
@@ -1430,10 +1430,10 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['📋','운영 순서',`<ul><li><b>초반</b>: 민병 2 + 궁수 1~2로 버티면서 수입 증가를 1~2단계 사 둡니다.</li><li><b>중반</b>: 세금이 들어오는 때에 맞춰 2시대로 올리고, 기사로 앞줄을 바꿉니다.</li><li><b>후반</b>: 3시대에 대포 3대를 뒤에 두고 기사·민병으로 앞을 지키며 밀어붙입니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>화살비</b> (40초): 모든 적 유닛에게 55 피해(시대 배율). 체력이 낮은 적이 많을 때(고블린, 독침꾼, 장궁수 떼) 쓰면 한 번에 정리됩니다.</li><li><b>세금</b>: 1분마다 100골드. 위쪽 세금 타이머를 보고, 곧 들어올 때 시대 발전이나 수입 증가를 미리 계획하세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 초반 고블린 러시를 민병 앞줄과 화살비로 막으면, 그다음은 골드 차이로 이깁니다.</li><li>${vs(2)}: 보호막 체력이 단단하니 대포의 범위 피해로 깎으세요. 적이 보호막 특수기를 쓰면 3초 기다렸다 싸웁니다.</li><li>${vs(3)}: 장궁수 사거리(200)가 궁수보다 기니, 기사 돌격으로 파고드세요.</li><li>${vs(4)}: 밀물을 켰을 때는 무리하지 말고, 게이지를 다 써서 썰물이 고정됐을 때 밀어붙이세요.</li></ul>`]],
- 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>쓰러진 유닛이 25% 확률로 해골(체력은 고블린의 60%)이 되어 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
+ 1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>아군이 4마리 쓰러질 때마다 4번째 자리에서 해골(체력은 고블린의 60%)이 일어나 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (30골드): 빠른 소모품 앞줄. 쉬지 않고 계속 보내 상대를 바쁘게 만듭니다.</li><li>${u(1)} (60골드): 사거리 115. 맞은 적은 2초 동안 초당 8 독 피해를 받습니다.</li><li>${u(2)} (150골드, 2시대): 체력 400의 든든한 앞줄. 체력 20% 이하 적을 한 번 잡아먹고 회복합니다.</li><li>${u(3)} (220골드, 3시대): 범위 50 불을 뿜고, 싸우는 중 5초씩 날아올라 근접 공격을 피합니다. 건물·기지에 1.5배.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 시작부터 고블린과 독침꾼을 계속 보내 상대가 수입 증가나 시대 발전을 못 하게 압박합니다.</li><li><b>중반</b>: 상대가 버티면 2시대로 올려 트롤을 앞줄로 세웁니다.</li><li><b>후반</b>: 드래곤으로 뒷줄과 기지를 태웁니다.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 해골은 피해를 받지 않으니, 앞줄이 무너질 때 시간을 벌어 줍니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 아군이 4마리 쓰러질 때마다 4번째 자리에서 해골 1마리가 일어납니다. 싸고 많이 뽑는 몬스터일수록 해골도 자주 나옵니다.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비를 쓴 직후 40초가 기회입니다. 그때 몰아치세요.</li><li>${vs(2)}: 전투봇·중장갑봇의 범위 피해에 고블린이 녹으니, 트롤을 앞세우세요.</li><li>${vs(3)}: 마법사 범위를 조심하고, 빠른 고블린으로 장궁수를 덮치세요.</li><li>${vs(4)}: 크라켄은 느리니 독침꾼으로 멀리서 깎고, 공포가 끝난 뒤 다시 들어가세요.</li></ul>`]],
  2:[['🤖','한눈에 보기',`${pc}<ul><li><b>비싸고 단단한 정예</b> 종족입니다.</li><li>모든 유닛 체력의 절반이 보호막 체력(파란색)이라 싸움 사이에 다시 차오릅니다. 대신 일반 체력은 회복되지 않습니다.</li><li>👍 강점: 오래 버티는 앞줄, 범위 피해가 많음</li><li>👎 약점: 비싸서 숫자가 적고, 한 번 깎인 일반 체력은 돌아오지 않습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (80골드): 근접 범위 공격(35). 고블린 같은 물량을 잘 지웁니다.</li><li>${u(1)} (95골드): 사거리 140의 원거리 딜러.</li><li>${u(2)} (210골드, 2시대): 주변 50 안 아군이 받을 피해를 대신 맞는 방패. 범위 55 공격도 합니다.</li><li>${u(3)} (250골드, 3시대): 사거리 170, 범위 40. 🚀 터렛 변신(T)을 하면 사거리가 50 늘고 건물로 취급됩니다.</li></ul>`],
