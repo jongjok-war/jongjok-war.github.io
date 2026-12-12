@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.32';
+const VERSION='1.33';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -411,7 +411,7 @@ const F=[
   U('정령술사','🌿',1,90,70,10,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'}),
-  U('부메랑꾼','🪃',1,65,70,10,110,22,.5,24,{kind:'boom'}),
+  U('부메랑꾼','🪃',1,65,70,6,110,22,.5,24,{kind:'boom'}),
   U('사냥꾼','🪤',1,75,65,14,140,24,1.4,24,{kind:'hunter',fx:'arrow'}),
   U('조련사','🐺',2,170,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
   U('세계수','🌳',3,280,600,35,180,18,10,50,{kind:'tree',cap:3})]},
@@ -432,7 +432,7 @@ const RIDER=U('조련사','🐺',2,70,90,20,130,24,1.3,24,{kind:'rider',fx:'arro
 const RAIL_CH=3;  // 레일건봇 충전 시간
 const DISMOUNT_R=70,WOLF_PUSH=30;  // 지상 적이 70 안으로 오면 내림, 늑대 첫 돌진 밀치기 거리
 const TRAP_CD=7,TRAP_R=220,TRAP_LIFE=15,TRAP_N=2,TRAP_DMG=45,TRAP_SLOW=.6,TRAP_SLT=3;  // 사냥꾼 덫: 간격, 인식거리, 유지 시간, 사냥꾼당 최대 개수, 사냥 화살 피해, 둔화(40%), 둔화 시간
-const BM_EXTRA=30,BM_V=380,BM_CATCH=.4,BM_BACK=.7;  // 돌아오는 부메랑 피해 70%  // 부메랑꾼: 사거리보다 30 더 날아감, 부메랑 속도, 받은 뒤 다시 던지기까지
+const BM_EXTRA=20,BM_V=380,BM_CATCH=.4,BM_BACK=.7;  // 돌아오는 부메랑 피해 70%  // 부메랑꾼: 사거리보다 20 더 날아감, 부메랑 속도, 받은 뒤 다시 던지기까지
 const SEED_SLOW=.7,SEED_SLT=2;  // 정원사 씨앗: 30% 둔화 2초
 const TREE_ROOT=160,TREE_FAR=220,TREE_R=180,TREE_CD=10,TREE_HEAL=.02;  // 세계수: 뿌리내리는 거리, 다시 걷는 거리, 오라·뿌리 공격 범위, 뿌리 공격 간격, 초당 회복(최대 체력의 2%)
 const dOf=(d,xb)=>d&&d.kind==='tamer'&&((xb||0)>>2&3)>=2?RIDER:d;  // 참가자 화면: 내린 조련사
@@ -519,7 +519,7 @@ const AUG_LIST=[
  [5,3,'대지 분쇄','🌋','바위가 솟는 범위가 75% 넓어집니다 (90 → 158)',{quakeMul:1.75}],
  [5,3,'전투의 함성','📣','주변 100 안의 아군 공격력이 30% 늘어납니다 (망치 군주는 제외, 여러 명이어도 중복되지 않음)',{warcry:{r:100,mul:1.3}}],
  [3,4,'날카로운 부메랑','🔪','날아갈 때와 되돌아올 때 맞는 모든 적이 100% 피해를 받습니다',{bmSharp:1}],
- [3,4,'긴 비행','🌀','부메랑이 사거리보다 30이 아니라 80 더 멀리 날아갑니다',{bmFar:50}],
+ [3,4,'긴 비행','🌀','부메랑이 10 더 멀리 날아갑니다 (사거리보다 20 → 30)',{bmFar:10}],
  [3,5,'가시 덫','🪤','덫을 밟은 적이 1.5초 동안 묶여 움직이지 못합니다 (공격은 할 수 있음)',{trapRoot:1.5}],
  [3,5,'사냥 본능','🎯','덫에 걸린 적은 4초 동안 받는 피해가 20% 늘어납니다',{trapMark:1}],
  [3,6,'우두머리 늑대','🐺','늑대의 체력이 50% 늘고, 첫 돌진으로 적을 2배(60) 밀어냅니다',{wolfHp:1.5,wolfPush:60}],
@@ -2590,7 +2590,8 @@ let bgmState=null,muted=false,vol=45,sfxVol=60;
 try{muted=localStorage.getItem('fwarMute')==='1';const v=localStorage.getItem('fwarVol');if(v!==null)vol=+v;const w=localStorage.getItem('fwarSfx');if(w!==null)sfxVol=+w}catch(_){}
 bgm.volume=vol/100;
 // 브라우저가 자동재생을 막으면 안내 띠를 보여 주고, 첫 터치·클릭 때 바로 재생
-function bgmTry(){if(muted||!bgm.src||!bgm.paused)return;const r=bgm.play();if(r&&r.then)r.then(()=>tapHint(false)).catch(()=>tapHint(!muted))}
+function bgmTry(){if(muted||!bgmState||!bgm.src||!bgm.paused)return;  // 결과 화면(bgmState 없음)에서는 화면을 눌러도 전투곡이 다시 나오지 않음
+ const r=bgm.play();if(r&&r.then)r.then(()=>tapHint(false)).catch(()=>tapHint(!muted))}
 function tapHint(on){const e=document.getElementById('tapHint');if(e)e.style.display=on?'':'none'}
 const pickBattle=()=>BGM.battle[Math.floor(Math.random()*BGM.battle.length)];
 // 승리·패배 음악: 결과 화면이 뜰 때 한 번만 재생
