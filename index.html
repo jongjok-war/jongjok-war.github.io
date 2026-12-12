@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.28';
+const VERSION='1.29';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -1561,7 +1561,7 @@ function ability(d){
  if(d.kind==='troll')a.push('잡아먹기: 트롤마다 딱 한 번, 사거리 안에 체력이 20% 이하인 적이 있으면 잡아먹고 체력을 50 회복합니다');
  if(d.kind==='dragon')a.push('비행: 공격하거나 공격받으면 5초 동안 하늘로 날아올라 근접 공격과 땅에 떨어져 터지는 투석기·대포 공격을 맞지 않고, 그런 유닛도 날고 있는 드래곤을 노리지 않습니다 (나머지 원거리 공격과 마법은 맞음). 내려온 뒤 5초가 지나야 다시 날 수 있습니다');
  if(d.kind==='guard')a.push('수호 역장: 주변 50 안에 있는 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받습니다. 대신 받는 피해는 25% 줄어듭니다');
- if(d.kind==='repair')a.push('보호막 수리 (4초마다): 150 안에서 보호막이 가장 많이 깎인 아군 기계 1명의 보호막을 15(시대 배율 적용)만큼 채웁니다. 일반 체력은 고치지 못합니다');
+ if(d.kind==='repair')a.push('보호막 수리 (4초마다): 150 안에서 보호막이 가장 많이 깎인 아군 기계 1명의 보호막을 20(시대 배율 적용)만큼 채웁니다. 일반 체력은 고치지 못합니다');
  if(d.kind==='flame')a.push('화염 방사: 앞쪽 사거리 안의 모든 적에게 0.25초마다 불길을 뿜고 화상 2초(초당 5)를 겁니다. 4초 동안 계속 뿜으면 1.5초 동안 과열되어 멈춰서 식힙니다');
  if(d.kind==='rail')a.push(`레일건: ${RAIL_CH}초 동안 충전한 뒤 사거리 끝까지 일직선 관통 탄을 쏩니다. 처음 맞은 적은 100%, 뒤의 적은 70% 피해를 받고 날고 있는 적도 맞습니다. 충전 중에는 멈춥니다`);
  if(d.kind==='emp')a.push(`EMP (9초마다): 적이 가장 많이 모인 곳에 EMP 탄을 쏩니다. 반경 70 안의 적은 보호막(장로 보호막·기계 보호막)이 모두 사라지고, ${EMP_T}초 동안 보호막이 다시 차지 않으며 유닛 고유 능력과 증강 효과가 멈춥니다 (평타는 그대로)`);
