@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.30';
+const VERSION='1.31';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -408,10 +408,10 @@ const F=[
   U('EMP봇','📡',3,260,260,20,150,18,1.5,34,{kind:'emp',fx:'laser'})]},
  {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('장궁수','🏹',1,70,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
-  U('정령술사','🌿',1,90,70,14,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
+  U('정령술사','🌿',1,90,70,10,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'}),
-  U('정원사','🌱',1,65,70,10,130,22,1.5,24,{kind:'garden',fx:'seed'}),
+  U('부메랑꾼','🪃',1,65,70,15,110,22,.5,24,{kind:'boom'}),
   U('사냥꾼','🪤',1,75,65,14,140,24,1.4,24,{kind:'hunter',fx:'arrow'}),
   U('조련사','🐺',2,170,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
   U('세계수','🌳',3,280,600,35,180,18,10,50,{kind:'tree',cap:3})]},
@@ -432,6 +432,7 @@ const RIDER=U('조련사','🐺',2,70,90,20,130,24,1.3,24,{kind:'rider',fx:'arro
 const RAIL_CH=3;  // 레일건봇 충전 시간
 const DISMOUNT_R=70,WOLF_PUSH=30;  // 지상 적이 70 안으로 오면 내림, 늑대 첫 돌진 밀치기 거리
 const TRAP_CD=7,TRAP_R=220,TRAP_LIFE=15,TRAP_N=2,TRAP_DMG=45,TRAP_SLOW=.6,TRAP_SLT=3;  // 사냥꾼 덫: 간격, 인식거리, 유지 시간, 사냥꾼당 최대 개수, 사냥 화살 피해, 둔화(40%), 둔화 시간
+const BM_EXTRA=30,BM_V=380,BM_CATCH=.4;  // 부메랑꾼: 사거리보다 30 더 날아감, 부메랑 속도, 받은 뒤 다시 던지기까지
 const SEED_SLOW=.7,SEED_SLT=2;  // 정원사 씨앗: 30% 둔화 2초
 const TREE_ROOT=160,TREE_FAR=220,TREE_R=180,TREE_CD=10,TREE_HEAL=.02;  // 세계수: 뿌리내리는 거리, 다시 걷는 거리, 오라·뿌리 공격 범위, 뿌리 공격 간격, 초당 회복(최대 체력의 2%)
 const dOf=(d,xb)=>d&&d.kind==='tamer'&&((xb||0)>>2&3)>=2?RIDER:d;  // 참가자 화면: 내린 조련사
@@ -498,7 +499,7 @@ const AUG_LIST=[
  [3,2,'폭렬 마법','🔥','마법 피해가 공격력의 2.5배가 되고 크게 폭발합니다. 대신 공격 간격이 8초가 됩니다',{blast:1,dmgMul:2.5}],
  [3,2,'마력 폭주','💥','마법 범위가 75% 넓어집니다',{splashMul:1.75,ring:'#a855f7'}],
  [3,1,'정령 둘','🧚','정령을 2마리씩 소환합니다',{spiritN:2}],
- [3,1,'거대 정령','🌳','훨씬 강한 거대 정령을 소환합니다 (체력 2배, 공격력 1.5배, 크기 1.4배)',{bigSpirit:1}],
+ [3,1,'거대 정령','🌳','훨씬 강한 거대 정령을 소환합니다 (체력 1.5배, 공격력 1.5배, 크기 1.4배)',{bigSpirit:1}],
  [3,3,'두터운 축복','🛡️','장로가 주는 보호막 한 겹이 50% 두꺼워집니다',{elderMul:1.5}],
  [3,3,'빠른 축복','✨','보호막이 끝난 뒤 다시 주기까지의 대기 시간이 6초로 줄어듭니다 (기본 8초)',{elderCd:6}],
  [4,0,'삼중 찌르기','🔱','삼지창이 뒤의 적 2명까지 꿰뚫습니다 (기본 1명)',{triple:1}],
@@ -517,8 +518,8 @@ const AUG_LIST=[
  [5,2,'빠른 곡괭이질','⛏️','다시 땅으로 들어가는 시간이 0.75초가 됩니다 (기본 1.5초)',{digT:.75}],
  [5,3,'대지 분쇄','🌋','바위가 솟는 범위가 75% 넓어집니다 (90 → 158)',{quakeMul:1.75}],
  [5,3,'전투의 함성','📣','주변 100 안의 아군 공격력이 30% 늘어납니다 (망치 군주는 제외, 여러 명이어도 중복되지 않음)',{warcry:{r:100,mul:1.3}}],
- [3,4,'가시덤불','🌵','씨앗이 떨어진 자리에 3초 동안 작은 가시덤불(반경 20)이 생겨, 그 위의 적이 초당 3 피해(시대 배율 적용)를 받습니다',{thorn:{r:20,dur:3,dps:3}}],
- [3,4,'꽃가루','🌼','씨앗에 맞아 느려진 적은 2초 동안 공격 속도도 20% 느려집니다',{pollen:1}],
+ [3,4,'되돌아오는 칼날','🔁','돌아오는 부메랑도 적을 맞힙니다 (돌아올 때는 70% 피해)',{bmBack:.7}],
+ [3,4,'긴 비행','🌀','부메랑이 사거리보다 30이 아니라 80 더 멀리 날아갑니다',{bmFar:50}],
  [3,5,'가시 덫','🪤','덫을 밟은 적이 1.5초 동안 묶여 움직이지 못합니다 (공격은 할 수 있음)',{trapRoot:1.5}],
  [3,5,'사냥 본능','🎯','덫에 걸린 적은 4초 동안 받는 피해가 20% 늘어납니다',{trapMark:1}],
  [3,6,'우두머리 늑대','🐺','늑대의 체력이 50% 늘고, 첫 돌진으로 적을 2배(60) 밀어냅니다',{wolfHp:1.5,wolfPush:60}],
@@ -603,7 +604,7 @@ const imm=e=>{if(e.d.wall)return true;const a=augOf(e);return !!(a&&a.immune)};
 function cry0(u){if(u.d.kind==='hammer'||u.d.wall)return 1;for(const h of S.units)if(h.side===u.side&&h.hp>0&&h.d.kind==='hammer'){const a=augOf(h);if(a&&a.warcry&&Math.abs(h.x-u.x)<=a.warcry.r)return a.warcry.mul}return 1}
 const morOf=u=>u.morT>0?u.mor||0:0;
 // 새 인간 유닛 자세 번호 (참가자 화면으로도 보냄)
-const pzOf=u=>{const k=u.d.kind;return k==='ranger'?(u.dash!==undefined?2:u.thT>0?1:u.atkT>0?3:0):k==='musket'?(u.rlT>0?2:u.atkT>0?1:0):k==='cata'?(u.chT>0?1:u.atkT>0?2:0):k==='lord'?(u.castT>0?1:u.atkT>0?2:0):k==='zombie'||k==='slime'?(u.atkT>0?1:0):k==='dulla'?(u.thT>0?1:u.hlT>0?2:0):k==='lich'?(u.castT>0||u.atkT>0?1:0):k==='repair'||k==='emp'?(u.castT>0?1:0):k==='flame'?(u.atkT>0?1:0):k==='rail'?(u.chT>0?1:u.atkT>0?2:0):k==='garden'||k==='tamer'?(u.atkT>0?1:0):k==='rider'?(u.atkT>0?3:2):k==='hunter'?(u.tpA>0?2:u.atkT>0?1:0):k==='wolf'?(u.dash!==undefined?2:u.atkT>0?1:0):k==='tree'?(u.rs===1||u.rs===3?1:u.rs===2?(u.castT>0?3:2):0):0};  // 군주 사기 증가 겹 수
+const pzOf=u=>{const k=u.d.kind;return k==='ranger'?(u.dash!==undefined?2:u.thT>0?1:u.atkT>0?3:0):k==='musket'?(u.rlT>0?2:u.atkT>0?1:0):k==='cata'?(u.chT>0?1:u.atkT>0?2:0):k==='lord'?(u.castT>0?1:u.atkT>0?2:0):k==='zombie'||k==='slime'?(u.atkT>0?1:0):k==='dulla'?(u.thT>0?1:u.hlT>0?2:0):k==='lich'?(u.castT>0||u.atkT>0?1:0):k==='repair'||k==='emp'?(u.castT>0?1:0):k==='flame'?(u.atkT>0?1:0):k==='rail'?(u.chT>0?1:u.atkT>0?2:0):k==='boom'?(u.bmW?2:u.atkT>0?1:0):k==='garden'||k==='tamer'?(u.atkT>0?1:0):k==='rider'?(u.atkT>0?3:2):k==='hunter'?(u.tpA>0?2:u.atkT>0?1:0):k==='wolf'?(u.dash!==undefined?2:u.atkT>0?1:0):k==='tree'?(u.rs===1||u.rs===3?1:u.rs===2?(u.castT>0?3:2):0):0};  // 군주 사기 증가 겹 수
 function cryOf(u){return cry0(u)*(1+.15*morOf(u))}
 // 중장갑봇: 주변 50 안의 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받음
 const GUARD_K=.75;  // 중장갑봇이 대신 받는 피해: 25% 줄여서 받음
@@ -708,6 +709,15 @@ function nukeGo(side){const dir=side?-1:1,bx=side?W-30:30,ex=side?60:W-60;
   if(Math.abs(ex-tx)<=NUKE_R&&!(S.lane&&S.def===side))S.p[1-side].base-=NUKE_BASE;
   S.zones.push({x:tx,r:FALL_R,t:FALL_T,dps:FALL_DPS*m,side,src,rad:1});S.shots.push({k:'fallout',a:tx,b:tx,r:FALL_R,t:FALL_T,d:FALL_T,side});sweep()}})}
 // 사냥꾼 덫: 지상 적의 앞발이 덫에 닿으면 발동. 3초 40% 둔화 + 덫을 깐 사냥꾼이 사거리와 상관없이 사냥 화살(40)
+// 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 70%), 되돌아오는 칼날 증강이면 돌아올 때도 70%
+function boomStep(dt){if(!S.booms||!S.booms.length)return;
+ for(const b of S.booms){const u=b.u;if(u.hp<=0||!S.units.includes(u)){b.done=1;b.sh.t=0;continue}
+  b.t+=dt;const out=b.t<b.T,x=b.x0+b.dir*(out?BM_V*b.t:Math.max(0,b.D-BM_V*(b.t-b.T)));
+  const set=out?b.hit:b.bk;
+  if(out||b.bmB)for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;hurt(e,b.dm*(out?(b.n++===0?1:.7):b.bmB),b.src)}
+  const bx=b.side?60:W-60;if(out&&!b.bh&&Math.abs(x-bx)<=30&&!(S.lane&&S.def===b.side)){b.bh=1;S.p[1-b.side].base-=b.dm}
+  if(b.t>=2*b.T){b.done=1;u.bmW=0;u.wait=Math.max(u.wait,BM_CATCH);u.cchT=.3}}
+ S.booms=S.booms.filter(b=>!b.done)}
 function trapStep(dt){if(!S.traps||!S.traps.length)return;
  for(const q of S.traps){if(!S.units.some(o=>o.id===q.o&&o.hp>0)){q.t=0;if(q.sh)q.sh.t=0;continue}  // 사냥꾼이 쓰러지면 그 사냥꾼의 덫도 사라짐
   q.t-=dt;if(q.arm>0){q.arm-=dt;continue}if(q.t<=0)continue;
@@ -757,7 +767,7 @@ function sweep(){
 const AI_AUG=[['폭발 화살','기사도','방패벽','결사 항전','대형 바위','저격총','불폭탄','관통 화살','은밀한 암습','징집','기병 돌격','군수공장','빠른 진군','샷건','의뢰','육중한 바위'],
  ['쌍둥이','맹독','감염','재생','해골 군단','사냥꾼의 눈','연쇄 튕김','지옥불','약탈자','꼬리 강화','거대화','긴 숨결','깃털 갑옷','뼈 갑옷','유령마','역병 보균'],
  ['증강 장갑','과충전','과부하 수리','고속 충전','과전류','냉각 장치','포탑 화력','강화 장갑','중력장','충격파','장거리 유도','나노 수리','완전 관통','광역 EMP','네이팜','자폭 장치'],
- ['저격','두터운 축복','정령 둘','마력 폭주','생명의 샘','함께 사냥','사냥 본능','꽃가루','빠른 발놀림','빠른 축복','거대 정령','폭렬 마법','깊은 뿌리','우두머리 늑대','가시 덫','가시덤불'],
+ ['저격','두터운 축복','정령 둘','마력 폭주','생명의 샘','함께 사냥','사냥 본능','되돌아오는 칼날','빠른 발놀림','빠른 축복','거대 정령','폭렬 마법','깊은 뿌리','우두머리 늑대','가시 덫','긴 비행'],
  ['삼중 찌르기','거대 촉수','심해의 일격','약점 포착','물살 흡수','재빠른 잠수','깊은 공포','긴 밧줄'],
  ['휠윈드','치명적 일격','전투의 함성','빠른 곡괭이질','광전사','대지 분쇄','철갑 볼트','다이너마이트']];
 // 작전 후보 [내 진영][상대 진영]
@@ -1010,11 +1020,12 @@ function step(dt){
   if(u.rlT>0){u.rlT-=dt;if(u.rlT<=0){u.rlT=0;u.ammo=A&&A.ammo||d.ammo}continue}
   // 투석기: 팔을 뒤로 당기는 중 (당긴 뒤 돌을 날림)
   if(u.chT>0){u.chT-=dt;continue}
+  if(u.bmW){continue}  // 부메랑꾼: 부메랑이 돌아올 때까지 그 자리에서 기다림
   // 정령술사: 정령이 모두 쓰러지면 10초 뒤 다시 소환
   if(d.kind==='summoner'&&!(u.empT>0)&&!S.units.some(e=>e.owner===u.id&&e.hp>0)){u.sumT-=dt;if(u.sumT<=0){u.sumT=10;
    const big=A&&A.bigSpirit,n=A&&A.spiritN||1;
    for(let i=0;i<n;i++){const sp=spawn(uside,SPIRIT,Math.min(W-70,Math.max(70,u.x+dir*(16+i*12))));sp.owner=u.id;sp.lane=(u.lane+1+i)%4;
-    if(big){sp.hp*=2;sp.max*=2;sp.dmg*=1.5;sp.big=1.4}fxAt('summon',sp.x,big?1:0,uside)}ev('m')}}
+    if(big){sp.hp*=1.5;sp.max*=1.5;sp.dmg*=1.5;sp.big=1.4}fxAt('summon',sp.x,big?1:0,uside)}ev('m')}}
   // 광부: 땅속(무적)으로 적 원거리 유닛 앞까지 가서 튀어나와 공격하고, 처리하면 다시 땅속으로
   // 광부: 땅속(무적)으로 1순위 원거리 → 2순위 근접 → 없으면 적 기지 앞까지 가서 튀어나와 공격.
   //       목표를 처리하면 1.5초 동안 땅을 파고(그동안은 맞음) 다시 땅속으로
@@ -1170,6 +1181,9 @@ function step(dt){
       l.forEach((e,i)=>{if(!dodge(e))hurt(e,dm*(i===0||full?1:.7),src);fxAt('spark',e.x,0,uside)});
       const ex=uside?60:W-60;if((ex-x0)*dir<=L&&!(S.lane&&S.def===uside))S.p[1-uside].base-=dm;
       S.shots.push({k:'rail',a:x0,b:x0+dir*L,r:u.lane,t:.4,d:.4,side:uside});ev('x');sweep()}});continue}
+    if(d.kind==='boom'){u.atkT=.3;u.bmW=1;const D=range+BM_EXTRA+(A&&A.bmFar||0)+d.size/2,x0=u.x+dir*d.size*.4,T=D/BM_V;  // 부메랑꾼: 관통하는 부메랑을 사거리+30까지 던지고, 돌아올 때까지 기다림
+     const sh={k:'boomr',a:x0,b:x0+dir*D,r:u.lane,t:2*T,d:2*T,side:uside};S.shots.push(sh);ev('a');
+     (S.booms||(S.booms=[])).push({u,x0,dir,D,T,t:0,hit:new Set(),bk:new Set(),n:0,bh:0,dm:u.dmg*cryOf(u),src:{side:uside,ui:u.ui},bmB:A&&A.bmBack||0,sh,side:uside});continue}
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;if(u.amb&&!hitBase)fxAt('crit',target.x,0,u.side);
     let dmg=u.dmg*(A&&A.pack&&d.kind==='rider'&&!hitBase&&target&&target.wbT>0?A.pack:1)*(hm?1.5:1)*(u.tm===2&&A&&A.turDmg||1)*(u.amb&&!hitBase?u.amb:1)*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/200):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
@@ -1250,7 +1264,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
    if(b&&q2<=b.d.size/2+8){S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:i});if(!dodge(b))hurt(b,dm,src)}else fxAt('miss',tx,0,i)}});
  });
  for(const q of S.proj){q.t-=dt;if(q.t<=0)q.f()}S.proj=S.proj.filter(q=>q.t>0);  // 날아가던 투사체가 떨어짐
- trapStep(dt);
+ trapStep(dt);boomStep(dt);
  for(const z of S.zones){z.t-=dt;for(const e of S.units)if(e.side!==z.side&&hit(e)&&!(z.gnd&&hiF(e))&&Math.abs(e.x-z.x)<=z.r){DOT=dt;hurt(e,z.dps*dt,z.src);DOT=0}}
  S.zones=S.zones.filter(z=>z.t>0);
  sweep();
@@ -1552,6 +1566,7 @@ function ability(d){
  if(d.kind==='elder')a.push(`축복의 보호막: 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 ${ELDER_DUR}초 동안 줍니다. 보호막이 끝나고 ${ELDER_CD}초 뒤에 다시 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 3겹까지만 쌓입니다`);
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.kind==='garden')a.push(`씨앗 던지기: 맞은 적을 ${SEED_SLT}초 동안 ${Math.round((1-SEED_SLOW)*100)}% 느리게 합니다 (다시 맞으면 시간이 새로 시작됨)<br>둔화는 서로 겹치지 않고, 걸린 둔화 중 가장 센 것 하나만 적용됩니다`);
+ if(d.kind==='boom')a.push(`부메랑 던지기: 적이 사거리 안에 들어오면 부메랑을 던집니다. 부메랑은 사거리보다 ${BM_EXTRA} 더 멀리 날아가며 닿는 적을 모두 관통합니다 (처음 맞은 적 100%, 그 뒤의 적 70%). 날고 있는 적과 기지도 맞습니다<br>기다리기: 부메랑이 돌아올 때까지 던진 자리에 서서 기다리며, 받은 뒤 ${BM_CATCH}초 뒤 다시 던질 수 있습니다`);
  if(d.kind==='hunter')a.push(`덫 놓기 (${TRAP_CD}초마다): 인식거리 ${TRAP_R} 안에서 가장 앞에 있는 지상 적이 걸어올 자리에 덫을 깝니다. 사냥꾼마다 덫은 ${TRAP_N}개까지, ${TRAP_LIFE}초 동안 유지됩니다. 상대에게는 덫이 흐릿하게 보입니다<br>덫 발동: 덫을 밟은 적은 ${TRAP_SLT}초 동안 ${Math.round((1-TRAP_SLOW)*100)}% 느려지고, 사냥꾼이 사거리와 상관없이 사냥 화살로 ${TRAP_DMG} 피해(시대 배율 적용)를 줍니다<br>날고 있는 적(하피·드래곤)과 건물은 덫을 밟지 않습니다`);
  if(d.kind==='tamer')a.push(`늑대 기수: 늑대를 탄 채 활을 쏩니다<br>내리기: 지상 적이 ${DISMOUNT_R} 안으로 다가오면 한 번 내려서 엘프 기수(원거리)와 늑대(근접)로 나뉩니다. 체력은 그때 남은 비율대로 나뉩니다<br>늑대 돌진: 내리는 순간 늑대가 다가온 적에게 한 번 돌진해 물고 ${WOLF_PUSH}만큼 밀어냅니다 (첫 돌진 한 번만)`);
  if(d.kind==='tree')a.push(`최대 3그루: 전장에 세 그루까지 둘 수 있습니다<br>뿌리내리기: 느리게 걷다가 적이 ${TREE_ROOT} 안에 오면 1.5초 동안 뿌리를 내립니다. 뿌리내린 동안은 건물이 되어 움직이지 않고, 밀치기·공포에 걸리지 않으며, 대포·투석기·드래곤에게 1.5배 피해를 받습니다. 3초 동안 주변 ${TREE_FAR} 안에 적이 없으면 뿌리를 거두고 다시 걷습니다<br>생명의 오라: 뿌리내린 동안 반경 ${TREE_R} 안의 아군은 초당 최대 체력의 ${TREE_HEAL*100}%를 회복하고, 아군 엘프의 회피 확률이 세계수 한 그루마다 5%씩 오릅니다 (최대 3중첩, 15% → 30%)<br>뿌리 공격 (${TREE_CD}초마다): 반경 ${TREE_R} 안의 가까운 적 3명 자리에서 땅을 뚫고 뿌리가 솟아 주변(22)에 공격력만큼 피해를 줍니다. 땅에서 올라오는 공격이라 날고 있는 적은 맞지 않습니다`);
@@ -2028,6 +2043,10 @@ function fx(t,X,ground,s,k){
  }else if(t.k==='stuck'){  // 화살비가 꽂힌 자리: 비스듬히 박힌 화살 + 흙먼지
   g.globalAlpha=Math.max(0,1-p*p);for(let i=0;i<4;i++){const xx=bx+(i-1.5)*8*s+((i*7+t.r*5)%5-2)*s,yy=ground-3*s;g.strokeStyle='#5c3a1c';g.lineWidth=2*s;g.beginPath();g.moveTo(xx,yy);g.lineTo(xx-(t.side?-1:1)*7*s,yy-11*s);g.stroke();g.fillStyle='#f4f4f4';g.fillRect(xx-(t.side?-1:1)*7*s-1.5*s,yy-12.5*s,3*s,3*s)}
   if(p<.4){g.globalAlpha=(.4-p)*2;g.fillStyle='#d6c29a';for(let i=0;i<5;i++)g.fillRect(bx+(i-2)*7*s-2*s,ground-4*s-p*14*s-(i%2)*3*s,4*s,4*s)}g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='boomr'){  // 부메랑: 빙글빙글 돌며 날아갔다가 되돌아옴 + 바람 자국
+  const q=p<.5?p*2:2-p*2,now=performance.now(),yy=q=>y0-4*s-Math.sin(q*Math.PI)*7*s*(p<.5?1:-1);
+  for(let i=3;i>=1;i--){const qq=Math.max(0,Math.min(1,p<.5?q-i*.05:q+i*.05));g.globalAlpha=.18*(4-i);g.strokeStyle='#e0f2fe';g.lineWidth=2*s;g.beginPath();g.arc(lerp(qq),yy(qq),5*s,0,7);g.stroke()}g.globalAlpha=1;
+  pxRot('p_boom',lerp(q),yy(q),now/45*(bx>ax?1:-1),2.6*s);
  }else if(t.k==='seed'){  // 정원사 씨앗: 빙글빙글 포물선 + 초록 꼬리
   const x=lerp(p),y=y0-6*s-Math.sin(p*Math.PI)*22*s;for(let i=1;i<4;i++){g.globalAlpha=.45-i*.12;g.fillStyle='#a3e635';const xx=lerp(Math.max(0,p-i*.06));g.fillRect(xx-2*s,y-2*s+i*s,4*s,4*s)}g.globalAlpha=1;pxRot('p_seed',x,y,p*Math.PI*5,2.6*s);
  }else if(t.k==='seedHit'){g.globalAlpha=1-p;for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.4,rr=(3+12*p)*s;g.fillStyle=i%2?'#84cc16':'#d9f99d';const lx=bx+Math.cos(a)*rr,ly=y0+Math.sin(a)*rr*.7+p*6*s;g.fillRect(lx-2*s,ly-1*s,4*s,2*s);g.fillRect(lx-1*s,ly-2*s,2*s,4*s)}g.globalAlpha=1;
@@ -2203,6 +2222,7 @@ kraken_grab:["..........h......hh......h.....ppV..", ".........hA.....hAAh.....A
 kraken_roar:["..Vpp.....h......hh......h.....ppV..", "..VvvVp..hA.....hAAh.....Ah..pVvvV..", "..Vv.vV..hAh...hPPPPh...hAh..Vv.vV..", "..Vv......hPhhPPppppPPhhPh......vV..", "..vV....hhPPPppZpzzpZppPPPhh....Vv..", "...Vv..hPPpppppZppppZpppppPPh..vV...", "...vV..PpkyykppppppppppkyykpP..Vv...", "...VvVhPpkyykpkyykkyykpkyykpPhVvV...", "....vVhPPppppppkykkykppppppPPhVv....", "....VvVPpkyykppppppppppkyykpPVvV....", ".....vVhPPpppZhhZhhZhhZpppPPhVv.....", ".....VvVhPPZPPPPPPPPPPPPZPPhVvV.....", "......VvVVVvVVvVkwwkVvVVvVVVvV......", ".......VvVvVvVvwekkewvVvVvVvV.......", ".......VVVVvVVvekkkkevVVvVVVV.......", "......VvvvVVvVVvwkkwvVVvVVvvvV......", "......VvV.VvVVvVVkkVVvVVvV.VvV......", ".....VvV.VvV.VvVVvvVVvV.VvV.VvV.....", ".....VvV.VvV.VvV.VV.VvV.VvV.VvV.....", ".....Vv..VvV..VvV..VvV..VvV..vV.....", "....VvV..Vv...Vv....vV...vV..VvV....", "....Vv..VvV..VvV....VvV..VvV..vV....", "....Vv..Vv...Vv......vV...vV..vV....", ".....vV..vV...vV....Vv...Vv..Vv.....", ".....Vv..Vv...Vv....vV...vV..vV.....", "....PVvP.vVP..vVP..PVv..PVv.PvVP....", "....PPPP.PPPP.PPPPPPPP.PPPP.PPPP...."],
 gardener:["................", ".....r.y.r......", "....dydrdyd.....", ".....dddddd.....", ".....dsksk......", "....sdssss......", ".....dssSs......", "......SsS.......", "....LlllllL.....", "...LlxxxxxlL....", "...sl.xXx.ls....", "....l.xxx.nN....", "....lxxxxxnn....", ".....nn..nn.....", ".....NN..NN.....", "....NNN..NNN...."],
 gardener_throw:["................", ".....r.y.r......", "....dydrdyd.....", ".....dddddd..v..", ".....dsksk..vlv.", "....sdssss..sv..", ".....dssSs.ss...", "......SsS.ss....", "....LlllllL.....", "...LlxxxxxL.....", "...sl.xXx.l.....", "....l.xxx.nN....", "....lxxxxxnn....", ".....nn..nn.....", ".....NN...NN....", "....NNN...NNN..."],
+boomer:["................", "......ddd.......", ".....dddddd.....", "....tttttttT....", ".....dsksk......", "...sddssss......", ".....dssSs......", "......SsS.......", "....NnngnnN.....", "...NnNgnnnnNsN..", "...NnnngnnnNyN..", "....GGGGGGG.Ny..", "....nnnnnnn..N..", ".....nn..nn.....", ".....NN..NN.....", "....NNN..NNN...."],boomer_throw:[".............yn.", "......ddd....nn.", ".....dddddd.ss..", "....tttttttTs...", ".....dsksk.ss...", "...sddssss.s....", ".....dssSsss....", "......SsS.......", "....NnngnnN.....", "...NnNgnnnnN....", "...NnnngnnnN....", "....GGGGGGG.....", "....nnnnnnn.....", ".....nn...nn....", ".....NN...NN....", "....NNN...NNN..."],boomer_wait:["................", "......ddd....s..", ".....dddddd.ss..", "....tttttttTs...", ".....dsksk.s....", "...sddssss.s....", ".....dssSsS.....", "......SsS.......", "....NnngnnN.....", "...NnNgnnnnN....", "...NnnngnnnN....", "....GGGGGGG.....", "....nnnnnnn.....", ".....nn..nn.....", ".....NN..NN.....", "....NNN..NNN...."],p_boom:["NN.....", "NyN....", ".NyN...", "..NnN..", ".NyN...", "NyN....", "NN....."],
 hunter:["................", "......NNN.......", ".....NnnnN..n...", "....NnnnnnN.wn..", ".....dsksk..w.n.", "....ddssss..w.n.", ".....dssSs..w.n.", "......SsS...w.n.", "....NGGGGG.sw.n.", "...NnGgggGGsw.n.", "...NnGgggGG.w.n.", "....GgDgggG.w.n.", "....GgggggG.wn..", ".....nn..nn.n...", ".....NN..NN.....", "....NNN..NNN...."],
 hunter_shoot:["................", "......NNN.......", ".....NnnnN...n..", "....NnnnnnN..wn.", ".....dsksk...w.n", "....ddssss...w.n", ".....dssSs...w.n", "......SsS.nnnnsn", "....NGGGGGsss..n", "...NnGgggGG..w.n", "...NnGgggGG..w.n", "....GgDgggG..wn.", "....GgggggG..n..", ".....nn..nn.....", ".....NN..NN.....", "....NNN..NNN...."],
 hunter_trap:["................", "................", "................", "......NNN.......", ".....NnnnN......", "....NnnnnnN.....", ".....dsksk......", "....ddssss......", ".....dssSs......", "....NGGGGGs.....", "...NnGgggGGs....", "...NnGgggGG.s...", "....GgDgggGG.ss.", "...nnGggggnn.ss.", "..NNNNNnnNNN.AA.", "...........AaaA."],
@@ -2222,8 +2242,8 @@ tree_rooted:[".........4llll4lllllll4llll4.........", "........4lllllllWllllllll
 tree_cast:[".....W...4llll4lllllll4llll4...W.....", "........4lllllllWllllllllKKl4........", ".......4lllllllllllllWlKKKlKK4.......", ".....44llllWllllllKKKlKKKKKKKK44.iW..", "..Wi4llllllllllKlKKKlKKKWKKKKKKK4....", "...4lllllqwlKKKlKKKKKKKKKKKKKKggg4...", "..4llWllKKlKKKlKKiKKKKKKKKKggggggg4..", "...4llKKKlKKKKKKKTKKKKKKggqwggggg4...", "....4KKKWKKKKKKKKKKKggiggggggggg44...", "...4KKKKKKKKKWKKKgggggTgggggggJJqw4..", "..4KKKKKKKKKKKgggggggggggggJiJGJJJ4..", ".4KKKKKKKKgggggggggqwgggJJJJTJJJJGJ4.", "4WKKqwKgggggggggggggJGJJJJGJJJJGJJJJ4", "4KKKgggigggggggggJJGJJJJGJJJJGJJJJGW4", "4ggggggTggggggiJJGJJJJGJJJJGJJJiGJJJ4", ".4ggggggggGJJJTGJJJJGJJJJGJJJqwTJJJ4.", "..444ggJGJJJqwJJJJGJJJJGJJJJGJJJ444..", ".....44JJJJGJJJJGJJJJGJJJJGJJJ44.....", ".......4JGJJJJGJJJJGJJJJGJJJJ4.......", "........4JJJ44JJJGJJJJG44JJG4........", ".........444.4NNnNnnUU4..444.........", ".............4NNiNnniU4..............", ".............4NNTNnUTU4..............", ".............4NNnNnnUU4..............", ".............4NNnNiNUU4..............", ".............4NvnninUU4..............", ".............4NNnIiIUU4..............", ".............4NNnNiUUv4..............", ".............4NNnNinUU4..............", ".............4NNvNnnNU4..............", "............4NNnnnnnnnU4.............", "...........44NNnnnnnnnUU44...........", "..........4NnnNNnnnnnNnnnN4..........", "........44NnnNNnnnnnnnNnnnN44........", ".......4NnnNnNNnnnnnnnNnnNnnN4.......", "...4444NINNnNNNnnnnnnnNNNnNNIN4444...", "444NNNNNNNnNNNnnnnnnnnnNNNnNNNNNNN444", "NNNNNNNNNNNNNNnnnnnnnnnNnNNNNNNNNNNNN", "NNNN444444NNNNnnnnnnnnnNNNN444444NNNN", "xXXxXXxXNNXNNnnnnnnnnnnnNXXNNXxXXxXXx"],tree_rd2:[".........4llll4lllllll4llll4.........", "........4lllllllWllllllllKKl4........", ".......4lllllllllllllWlKKKlKK4.......", ".....44llllWllllllKKKlKKKKKKKK44.....", "....4llllllllllKlKKKlKKKWKKKKKKK4....", "...4lllllqwlKKKlKKKKKKKKKKKKKKggg4...", "..4llWllKKlKKKlKKIKKKKKKKKKggggggg4..", "...4llKKKlKKKKKKKTKKKKKKggqwggggg4...", "....4KKKWKKKKKKKKKKKggIggggggggg44...", "...4KKKKKKKKKWKKKgggggTgggggggJJqw4..", "..4KKKKKKKKKKKgggggggggggggJIJGJJJ4..", ".4KKKKKKKKgggggggggqwgggJJJJTJJJJGJ4.", "4KKKqwKgggggggggggggJGJJJJGJJJJGJJJJ4", "4KKKgggIgggggggggJJGJJJJGJJJJGJJJJGJ4", "4ggggggTggggggIJJGJJJJGJJJJGJJJIGJJJ4", ".4ggggggggGJJJTGJJJJGJJJJGJJJqwTJJJ4.", "..444ggJGJJJqwJJJJGJJJJGJJJJGJJJ444..", ".....44JJJJGJJJJGJJJJGJJJJGJJJ44.....", ".......4JGJJJJGJJJJGJJJJGJJJJ4.......", "........4JJJ44JJJGJJJJG44JJG4........", ".........444.4NNnNnnUU4..444.........", ".............4NNINnnIU4..............", ".............4NNTNnUTU4..............", ".............4NNnNnnUU4..............", ".............4NNnNINUU4..............", ".............4NvnnInUU4..............", ".............4NNnIIIUU4..............", ".............4NNnNIUUv4..............", ".............4NNnNInUU4..............", ".............4NNvNnnNU4..............", "............4NNnnnnnnnU4.............", "............4NNnnnnnnnUU4............", "...........4NnNNnnnnnNnnN4...........", "..........4NnNNNnnnnnNNnnN4..........", ".........4NnNNNnnnnnnnNnNnN4.........", ".......44NNNnNNnnnnnnnNnnNNN44.......", ".....44NNNNNNNNnnnnnnnNnNNNNNN44.....", "....4NNNNNN4NNNnnnnnnnNNN4NNNNNN4....", "...4NNNN444NNNnnnnnnnnnNNN444NNNN4...", "...4XXxXXxNNNNnnnnnnnnnNxNNxXXxXX4..."],
 p_seed:[".lG.", "lggG", "GgGG", ".GG."],
 p_tbolt:["Nnnnnaam"]};
-const PXU={'민병':'militia','궁수':'archer','기사':'knight','대포':'cannon','고블린':'goblin','독침꾼':'dart','트롤':'troll','드래곤':'dragon','전투봇':'battlebot','드론':'drone','중장갑봇':'heavy','미사일봇':'missilebot','해골':'skeleton','레인저':'ranger','장궁수':'longbow','마법사':'elfmage','정령술사':'summoner','장로':'elder','정령':'spirit','도끼병':'axe','석궁병':'xbow','광부':'miner','망치 군주':'hammer','삼지창병':'merman','작살병':'harpoon','심해 사냥꾼':'diver','크라켄':'kraken','바위 방벽':'wall','암살자':'assassin','머스킷병':'musket','투석기':'cata','군주':'lord','좀비':'zombie','슬라임':'slime','하피':'harpy_up','듀라한':'dulla','리치':'lich','수리 드론':'repair','화염차':'flame','레일건봇':'rail','EMP봇':'emp','정원사':'gardener','사냥꾼':'hunter','조련사':'tamer','늑대':'wolf','세계수':'tree'};
-const PZ={assassin:['assassin','assassin_throw','assassin_dash','assassin_slash'],musket:['musket','musket_fire','musket_reload'],cata:['cata','cata_pull','cata_fire'],lord:['lord','lord_cast','lord_atk'],zombie:['zombie','zombie_atk'],slime:['slime','slime_atk'],dulla:['dulla','dulla_throw','dulla_empty'],lich:['lich','lich_cast'],repair:['repair','repair_fix'],flame:['flame','flame_fire'],rail:['rail','rail_ch','rail_fire'],emp:['emp','emp_cast'],gardener:['gardener','gardener_throw'],hunter:['hunter','hunter_shoot','hunter_trap'],tamer:['tamer','tamer_shoot','rider','rider_shoot'],wolf:['wolf','wolf_bite','wolf_dash'],tree:['tree','tree_root','tree_rooted','tree_cast']};  // 새 인간 유닛 자세
+const PXU={'부메랑꾼':'boomer','민병':'militia','궁수':'archer','기사':'knight','대포':'cannon','고블린':'goblin','독침꾼':'dart','트롤':'troll','드래곤':'dragon','전투봇':'battlebot','드론':'drone','중장갑봇':'heavy','미사일봇':'missilebot','해골':'skeleton','레인저':'ranger','장궁수':'longbow','마법사':'elfmage','정령술사':'summoner','장로':'elder','정령':'spirit','도끼병':'axe','석궁병':'xbow','광부':'miner','망치 군주':'hammer','삼지창병':'merman','작살병':'harpoon','심해 사냥꾼':'diver','크라켄':'kraken','바위 방벽':'wall','암살자':'assassin','머스킷병':'musket','투석기':'cata','군주':'lord','좀비':'zombie','슬라임':'slime','하피':'harpy_up','듀라한':'dulla','리치':'lich','수리 드론':'repair','화염차':'flame','레일건봇':'rail','EMP봇':'emp','정원사':'gardener','사냥꾼':'hunter','조련사':'tamer','늑대':'wolf','세계수':'tree'};
+const PZ={boom:['boomer','boomer_throw','boomer_wait'],assassin:['assassin','assassin_throw','assassin_dash','assassin_slash'],musket:['musket','musket_fire','musket_reload'],cata:['cata','cata_pull','cata_fire'],lord:['lord','lord_cast','lord_atk'],zombie:['zombie','zombie_atk'],slime:['slime','slime_atk'],dulla:['dulla','dulla_throw','dulla_empty'],lich:['lich','lich_cast'],repair:['repair','repair_fix'],flame:['flame','flame_fire'],rail:['rail','rail_ch','rail_fire'],emp:['emp','emp_cast'],gardener:['gardener','gardener_throw'],hunter:['hunter','hunter_shoot','hunter_trap'],tamer:['tamer','tamer_shoot','rider','rider_shoot'],wolf:['wolf','wolf_bite','wolf_dash'],tree:['tree','tree_root','tree_rooted','tree_cast']};  // 새 인간 유닛 자세
 const PXB=['castle','lair','factory','grove','reef','hall'];  // 진영별 기지
 const pxBase=p=>p.f===2&&p.bl?'factory'+Math.min(3,p.bl):PXB[p.f];  // 기계 기지는 강화 단계마다 외형이 바뀜
 const PXC={};
