@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.34';
+const VERSION='1.35';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -710,12 +710,12 @@ function nukeGo(side){const dir=side?-1:1,bx=side?W-30:30,ex=side?60:W-60;
   if(Math.abs(ex-tx)<=NUKE_R&&!(S.lane&&S.def===side))S.p[1-side].base-=NUKE_BASE;
   S.zones.push({x:tx,r:FALL_R,t:FALL_T,dps:FALL_DPS*m,side,src,rad:1});S.shots.push({k:'fallout',a:tx,b:tx,r:FALL_R,t:FALL_T,d:FALL_T,side});sweep()}})}
 // 사냥꾼 덫: 지상 적의 앞발이 덫에 닿으면 발동. 3초 40% 둔화 + 덫을 깐 사냥꾼이 사거리와 상관없이 사냥 화살(40)
-// 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 10%씩 줄어듦), 돌아올 때도 닿는 적에게 70% (날카로운 부메랑: 모두 100%)
+// 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 10%씩 줄어듦), 돌아올 때는 70%에서 시작해 10%씩 줄어듦 (날카로운 부메랑: 모두 100%)
 function boomStep(dt){if(!S.booms||!S.booms.length)return;
  for(const b of S.booms){const u=b.u;if(u.hp<=0||!S.units.includes(u)){b.done=1;b.sh.t=0;continue}
   b.t+=dt;const out=b.t<b.T,x=b.x0+b.dir*(out?BM_V*b.t:Math.max(0,b.D-BM_V*(b.t-b.T)));
   const set=out?b.hit:b.bk;
-  for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;hurt(e,b.dm*(b.bmS?1:out?pierceK(b.n++):BM_BACK),b.src)}
+  for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;hurt(e,b.dm*(b.bmS?1:out?pierceK(b.n++):Math.max(.1,BM_BACK-PIERCE_DEC*b.nb++)),b.src)}
   const bx=b.side?60:W-60;if(out&&!b.bh&&Math.abs(x-bx)<=30&&!(S.lane&&S.def===b.side)){b.bh=1;S.p[1-b.side].base-=b.dm}
   if(b.t>=2*b.T){b.done=1;u.bmW=0;u.wait=Math.max(u.wait,BM_CATCH);u.cchT=.3}}
  S.booms=S.booms.filter(b=>!b.done)}
@@ -1184,7 +1184,7 @@ function step(dt){
       S.shots.push({k:'rail',a:x0,b:x0+dir*L,r:u.lane,t:.4,d:.4,side:uside});ev('x');sweep()}});continue}
     if(d.kind==='boom'){u.atkT=.3;u.bmW=1;const D=range+BM_EXTRA+(A&&A.bmFar||0)+d.size/2,x0=u.x+dir*d.size*.4,T=D/BM_V;  // 부메랑꾼: 관통하는 부메랑을 사거리+30까지 던지고, 돌아올 때까지 기다림
      const sh={k:'boomr',a:x0,b:x0+dir*D,r:u.lane,t:2*T,d:2*T,side:uside};S.shots.push(sh);ev('a');
-     (S.booms||(S.booms=[])).push({u,x0,dir,D,T,t:0,hit:new Set(),bk:new Set(),n:0,bh:0,dm:u.dmg*cryOf(u),src:{side:uside,ui:u.ui},bmS:!!(A&&A.bmSharp),sh,side:uside});continue}
+     (S.booms||(S.booms=[])).push({u,x0,dir,D,T,t:0,hit:new Set(),bk:new Set(),n:0,nb:0,bh:0,dm:u.dmg*cryOf(u),src:{side:uside,ui:u.ui},bmS:!!(A&&A.bmSharp),sh,side:uside});continue}
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;if(u.amb&&!hitBase)fxAt('crit',target.x,0,u.side);
     let dmg=u.dmg*(A&&A.pack&&d.kind==='rider'&&!hitBase&&target&&target.wbT>0?A.pack:1)*(hm?1.5:1)*(u.tm===2&&A&&A.turDmg||1)*(u.amb&&!hitBase?u.amb:1)*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/200):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
@@ -1226,7 +1226,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
       if(d.kind==='harpoon'&&!hm&&!(u.pullT>0)&&!(u.empT>0)&&!bld(e)&&!air(e)&&!e.under&&e.hp>0){u.pullT=A&&A.pullCd||8;  // 작살병: 맞힌 적을 60만큼 끌어당김 (8초마다)
        let nx=Math.min(W-70,Math.max(70,e.x-dir*60*(A&&A.pullMul||1)));nx=dir>0?Math.max(nx,Math.min(e.x,from+24)):Math.min(nx,Math.max(e.x,from-24));  // 작살병 뒤로는 넘어가지 않음
        S.shots.push({k:'rope',a:from,b:e.x,r:u.lane,t:.4,d:.4,side});e.x=nx;fxAt('burst',e.x,10,side);if(A&&A.pullMark){e.vulT=A.pullMark.dur;e.vulM=A.pullMark.mul}}};
-     if(d.wave&&!fly){const len=d.wave,x0=from+dir*d.size/2,wt=len/WAVE_V;S.shots.push({k:'wave',a:x0,b:x0+dir*len,r:0,t:wt+.35,d:wt+.35,side});  // 파동: 공격할 때마다 앞으로 땅에서 차례로 솟는 파동 (공격력 50%, 메인 타겟 제외)
+     if(d.wave&&!fly){const len=d.wave,x0=from+dir*d.size/2,wt=len/WAVE_V;S.shots.push({k:'wave',a:x0,b:x0+dir*len,r:0,t:wt+.35,d:wt+.35,side});  // 파동: 공격할 때마다 앞으로 땅에서 차례로 솟는 파동 (공격력 25%, 메인 타겟 제외)
       for(const e of S.units)if(e.side===1-side&&e!==tgt&&hit(e)&&!air(e)&&!e.under&&!e.d.wall){const q=(e.x-x0)*dir;if(q>=-e.d.size/2&&q<=len+e.d.size/2)S.proj.push({t:Math.max(0,q)/WAVE_V+.04,f:()=>{if(e.hp>0&&!e.under&&!air(e))onHit(e,WAVE_K)}})}}
      if(hitBase){S.p[1-side].base-=dmg*(S.p[side].f===5||siege(d)?1.5:1);return}  // 드워프·대포·드래곤: 기지에 1.5배
      if(splash){const side70=SPLASH_K;  // 범위: 메인 타겟 100%, 주변 적 25% (모든 범위 공격)
@@ -1550,7 +1550,7 @@ $('ver').textContent='버전 '+VERSION;
 const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':d.wave?'·파동':'');
 function ability(d){
  const a=[];
- if(d.wave)a.push(`파동: 공격할 때마다 앞쪽 ${d.wave} 거리까지 땅에서 파동이 차례로 솟아올라, 지나가는 적(공격한 적 제외)에게 공격력의 50% 피해를 줍니다. 날고 있는 적과 땅속의 적은 맞지 않습니다`);
+ if(d.wave)a.push(`파동: 공격할 때마다 앞쪽 ${d.wave} 거리까지 땅에서 파동이 차례로 솟아올라, 지나가는 적(공격한 적 제외)에게 공격력의 25% 피해를 줍니다. 날고 있는 적과 땅속의 적은 맞지 않습니다`);
  if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적은 100%, 주변 적은 25% 피해를 받습니다`);
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
@@ -1567,7 +1567,7 @@ function ability(d){
  if(d.kind==='elder')a.push(`축복의 보호막: 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 ${ELDER_DUR}초 동안 줍니다. 보호막이 끝나고 ${ELDER_CD}초 뒤에 다시 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 3겹까지만 쌓입니다`);
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.kind==='garden')a.push(`씨앗 던지기: 맞은 적을 ${SEED_SLT}초 동안 ${Math.round((1-SEED_SLOW)*100)}% 느리게 합니다 (다시 맞으면 시간이 새로 시작됨)<br>둔화는 서로 겹치지 않고, 걸린 둔화 중 가장 센 것 하나만 적용됩니다`);
- if(d.kind==='boom')a.push(`부메랑 던지기: 적이 사거리 안에 들어오면 부메랑을 던집니다. 부메랑은 사거리보다 ${BM_EXTRA} 더 멀리 날아가며 닿는 적을 모두 관통합니다 (처음 맞은 적 100%, 그 뒤 적마다 10%씩 줄어듦). 돌아오는 부메랑도 닿는 적에게 70% 피해를 줍니다. 날고 있는 적과 기지도 맞습니다<br>기다리기: 부메랑이 돌아올 때까지 던진 자리에 서서 기다리며, 받은 뒤 ${BM_CATCH}초 뒤 다시 던질 수 있습니다`);
+ if(d.kind==='boom')a.push(`부메랑 던지기: 적이 사거리 안에 들어오면 부메랑을 던집니다. 부메랑은 사거리보다 ${BM_EXTRA} 더 멀리 날아가며 닿는 적을 모두 관통합니다 (처음 맞은 적 100%, 그 뒤 적마다 10%씩 줄어듦). 돌아오는 부메랑도 관통하며, 70%에서 시작해 적을 꿰뚫을 때마다 10%씩 줄어듭니다. 날고 있는 적과 기지도 맞습니다<br>기다리기: 부메랑이 돌아올 때까지 던진 자리에 서서 기다리며, 받은 뒤 ${BM_CATCH}초 뒤 다시 던질 수 있습니다`);
  if(d.kind==='hunter')a.push(`덫 놓기 (${TRAP_CD}초마다): 인식거리 ${TRAP_R} 안에서 가장 앞에 있는 지상 적이 걸어올 자리에 덫을 깝니다. 사냥꾼마다 덫은 ${TRAP_N}개까지, ${TRAP_LIFE}초 동안 유지됩니다. 상대에게는 덫이 흐릿하게 보입니다<br>덫 발동: 덫을 밟은 적은 ${TRAP_SLT}초 동안 ${Math.round((1-TRAP_SLOW)*100)}% 느려지고, 사냥꾼이 사거리와 상관없이 사냥 화살로 ${TRAP_DMG} 피해(시대 배율 적용)를 줍니다<br>날고 있는 적(하피·드래곤)과 건물은 덫을 밟지 않습니다`);
  if(d.kind==='tamer')a.push(`늑대 기수: 늑대를 탄 채 활을 쏩니다<br>내리기: 지상 적이 ${DISMOUNT_R} 안으로 다가오면 한 번 내려서 엘프 기수(원거리)와 늑대(근접)로 나뉩니다. 체력은 그때 남은 비율대로 나뉩니다<br>늑대 돌진: 내리는 순간 늑대가 다가온 적에게 한 번 돌진해 물고 ${WOLF_PUSH}만큼 밀어냅니다 (첫 돌진 한 번만)`);
  if(d.kind==='tree')a.push(`뿌리내리기: 느리게 걷다가 적이 ${TREE_ROOT} 안에 오면 1.5초 동안 뿌리를 내립니다. 뿌리내린 동안은 건물이 되어 움직이지 않고, 밀치기·공포에 걸리지 않으며, 대포·투석기·드래곤에게 1.5배 피해를 받습니다. 3초 동안 주변 ${TREE_FAR} 안에 적이 없으면 뿌리를 거두고 다시 걷습니다<br>생명의 오라: 뿌리내린 동안 반경 ${TREE_R} 안의 아군은 초당 최대 체력의 ${TREE_HEAL*100}%를 회복하고, 아군 엘프의 회피 확률이 세계수 한 그루마다 5%씩 오릅니다 (최대 3중첩, 15% → 30%)<br>뿌리 공격 (${TREE_CD}초마다): 반경 ${TREE_R} 안의 가까운 적 3명 자리에서 땅을 뚫고 뿌리가 솟아 주변(22)에 공격력만큼 피해를 줍니다. 땅에서 올라오는 공격이라 날고 있는 적은 맞지 않습니다`);
@@ -1724,7 +1724,7 @@ $('info').onclick=e=>{if(e.target.id==='info')$('info').style.display='none'};
 const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
 const TOX_R=AUG_LIST.find(a=>a[5].spread)[5].spread;
-const WAVE_V=420,WAVE_K=.5;  // 파동 이동 속도, 파동 피해 배율
+const WAVE_V=420,WAVE_K=SPLASH_K;  // 파동 이동 속도, 파동 피해 배율 (범위 공격과 같은 25%)
 const FX={seedHit:.4,trapS:.6,fix:.6,steam:.8,empX:.7,nuke:1.9,rise:1,raise:.8,hitH:.35,necroHit:.4,head:.4,necro:.4,stuck:.8,rally:1,mflash:.45,hitR:.6,fear:.9,grab:.7,jav:.3,splash:.5,ink:.6,wave:1.1,tent:.35,rope:.4,harp:.3,bless:.8,eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
