@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.29';
+const VERSION='1.30';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -439,7 +439,7 @@ const dOf=(d,xb)=>d&&d.kind==='tamer'&&((xb||0)>>2&3)>=2?RIDER:d;  // 참가자 
 function slowA(e,m,dur){if(imm(e)||bld(e))return;const c=e.slowT>0?(e.slowM??1):1;if(m<c-.001){e.slowM=m;e.slowT=dur}else if(Math.abs(m-c)<.001)e.slowT=Math.max(e.slowT||0,dur)}
 const TREE_DODGE=.05,treeN=e=>e.d.kind==='tree'||e.d===SPIRIT||e.d===WOLF||e.d.wall?0:Math.min(3,S.units.filter(t=>t.side===e.side&&t.d.kind==='tree'&&(t.rs===2||(t.rs===undefined&&t.pzS>=2))&&t.hp>0&&!(t.empT>0||t.emS)&&Math.abs(t.x-e.x)<=treeR(t)).length);  // 세계수 오라를 받는 겹 수
 const treeR=t=>{const a=augOf(t);return a&&a.lifeR||TREE_R};
-const SPIRIT=U('정령','🧚',1,0,70,11,22,30,1,22,{kind:'spirit'}),SPIRIT_GOLD=10;  // 정령 처치 보상 (거대 정령은 2배)
+const SPIRIT=U('정령','🧚',1,0,65,11,22,30,1,22,{kind:'spirit'}),SPIRIT_GOLD=10;  // 정령 처치 보상 (거대 정령은 2배)
 const ELDER_SH=40,ELDER_CD=8,ELDER_DUR=1.5,esL=u=>u.esh>0?Math.min(3,Math.ceil(u.esh/u.eshL-.01)):0;  // 남은 보호막 겹 수
   // 엘프 장로: 보호막 한 겹(시대 배율 적용), 부여 주기(초). 최대 3겹
 const WALL=U('바위 방벽','🪨',1,0,600,0,0,0,99,34,{wall:true});
