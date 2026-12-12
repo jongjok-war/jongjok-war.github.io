@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.42';
+const VERSION='1.43';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -413,7 +413,7 @@ const F=[
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'}),
   U('부메랑꾼','🪃',1,65,70,4,110,22,.5,24,{kind:'boom'}),
   U('사냥꾼','🪤',1,75,65,14,140,24,1.4,24,{kind:'hunter',fx:'arrow'}),
-  U('조련사','🐺',2,170,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
+  U('조련사','🐺',2,140,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
   U('세계수','🌳',3,280,600,35,180,18,10,50,{kind:'tree',cap:3})]},
  {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 5% 회복. 밀물 게이지는 최대 7초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 7초 동안 밀물을 부를 수 없고(썰물 고정), 고정이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
   U('삼지창병','🔱',1,65,135,20,24,26,1.1,24,{kind:'trident'}),
