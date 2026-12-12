@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.33';
+const VERSION='1.34';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -432,6 +432,7 @@ const RIDER=U('조련사','🐺',2,70,90,20,130,24,1.3,24,{kind:'rider',fx:'arro
 const RAIL_CH=3;  // 레일건봇 충전 시간
 const DISMOUNT_R=70,WOLF_PUSH=30;  // 지상 적이 70 안으로 오면 내림, 늑대 첫 돌진 밀치기 거리
 const TRAP_CD=7,TRAP_R=220,TRAP_LIFE=15,TRAP_N=2,TRAP_DMG=45,TRAP_SLOW=.6,TRAP_SLT=3;  // 사냥꾼 덫: 간격, 인식거리, 유지 시간, 사냥꾼당 최대 개수, 사냥 화살 피해, 둔화(40%), 둔화 시간
+const SPLASH_K=.25,PIERCE_DEC=.1,pierceK=i=>Math.max(.1,1-PIERCE_DEC*i);  // 범위 공격: 메인 타겟 외 25% / 관통: 맞을 때마다 10%씩 줄어듦 (1번째 100%, 2번째 90%, ...)
 const BM_EXTRA=20,BM_V=380,BM_CATCH=.4,BM_BACK=.7;  // 돌아오는 부메랑 피해 70%  // 부메랑꾼: 사거리보다 20 더 날아감, 부메랑 속도, 받은 뒤 다시 던지기까지
 const SEED_SLOW=.7,SEED_SLT=2;  // 정원사 씨앗: 30% 둔화 2초
 const TREE_ROOT=160,TREE_FAR=220,TREE_R=180,TREE_CD=10,TREE_HEAL=.02;  // 세계수: 뿌리내리는 거리, 다시 걷는 거리, 오라·뿌리 공격 범위, 뿌리 공격 간격, 초당 회복(최대 체력의 2%)
@@ -448,8 +449,8 @@ const WALL=U('바위 방벽','🪨',1,0,600,0,0,0,99,34,{wall:true});
 const AUG_LIST=[
  [0,0,'방패벽','🛡️','받는 피해가 30% 줄어듭니다',{armor:.7}],
  [0,0,'징집','📯','민병 비용이 15 줄어듭니다 (50 → 35)',{costSub:15}],
- [0,1,'폭발 화살','💥','화살이 범위 공격이 됩니다. 맞은 자리에서 반경 30으로 폭발해, 메인 타겟은 100%, 주변 적은 50% 피해를 받습니다',{boom:30}],
- [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (메인 타겟은 100%, 경로의 다른 적은 70% 피해)',{pierce:{n:5,len:300,side:.7}}],
+ [0,1,'폭발 화살','💥','화살이 범위 공격이 됩니다. 맞은 자리에서 반경 30으로 폭발해, 메인 타겟은 100%, 주변 적은 25% 피해를 받습니다',{boom:30}],
+ [0,1,'관통 화살','🏹','5번째 공격마다 앞으로 300 거리를 꿰뚫는 화살을 쏩니다 (맞을 때마다 피해가 10%씩 줄어듭니다)',{pierce:{n:5,len:300}}],
  [0,2,'기병 돌격','🐎','돌격 첫 공격 피해가 3배가 됩니다 (기본 2배)',{chargeMul:3}],
  [0,2,'기사도','⚜️','체력이 40% 늘어납니다',{hpMul:1.4,glow:'#eab308'}],
  [0,3,'군수공장','🏭','대포를 전장에 최대 8개까지 소환할 수 있습니다 (기본 3개)',{cap:8}],
@@ -491,7 +492,7 @@ const AUG_LIST=[
  [2,5,'네이팜','🔥','불길이 닿은 자리에 3초 동안 불장판이 남습니다 (초당 8 피해)',{napalm:{dur:3,dps:8,r:35}}],
  [2,5,'냉각 장치','❄️','과열되지 않고, 사거리가 50에서 70으로 늘어납니다',{noHeat:1,rangeAdd:20}],
  [2,6,'고속 충전','⚡','충전 시간이 3초에서 2초로 줄어듭니다',{railCh:2}],
- [2,6,'완전 관통','🎯','관통한 뒤쪽 적도 100% 피해를 받습니다 (원래 70%)',{railFull:1}],
+ [2,6,'완전 관통','🎯','관통한 뒤쪽 적도 모두 100% 피해를 받습니다 (원래 10%씩 줄어듦)',{railFull:1}],
  [2,7,'광역 EMP','📡','EMP 범위가 반경 70에서 100으로 넓어집니다',{empR:100}],
  [2,7,'과전류','⚡','EMP에 맞은 적이 1초 동안 기절합니다',{empStun:1}],
  [3,0,'저격','🎯','멀리 있는 적일수록 화살 피해가 커집니다. 거리 200에서 최대 1.5배',{snipe:1}],
@@ -510,7 +511,7 @@ const AUG_LIST=[
  [4,2,'재빠른 잠수','💨','다시 물속으로 들어가는 시간이 절반이 됩니다 (1.5초 → 0.75초)',{digT:.75}],
  [4,3,'거대 촉수','🐙','촉수 공격이 가까운 적 5명까지 닿습니다 (기본 3명)',{tent:5}],
  [4,3,'깊은 공포','👁️','공포가 3초 동안 이어집니다 (기본 2초)',{fear:{dur:3,cd:7}}],
- [5,0,'휠윈드','🌀','전투 중 2초마다 도끼를 휘두르며 회전해 주변(반경 45)의 적에게 공격력만큼 피해를 줍니다 (주 목표 외에는 50%)',{whirl:{cd:2,r:45}}],
+ [5,0,'휠윈드','🌀','전투 중 2초마다 도끼를 휘두르며 회전해 주변(반경 45)의 적에게 공격력만큼 피해를 줍니다 (주 목표 외에는 25%)',{whirl:{cd:2,r:45}}],
  [5,0,'광전사','😤','체력이 절반 아래일 때 준 피해의 15%만큼 체력을 회복합니다',{leech:.15}],
  [5,1,'철갑 볼트','🔩','큰 적(체력 300 이상)에게 주는 추가 피해가 +100%가 됩니다 (기본 +50%)',{bigMul:2}],
  [5,1,'치명적 일격','💢','치명타 확률이 시대에 따라 25%, 50%, 75%가 됩니다. 치명타는 공격력의 1.5배 피해를 줍니다',{crit:1}],
@@ -709,12 +710,12 @@ function nukeGo(side){const dir=side?-1:1,bx=side?W-30:30,ex=side?60:W-60;
   if(Math.abs(ex-tx)<=NUKE_R&&!(S.lane&&S.def===side))S.p[1-side].base-=NUKE_BASE;
   S.zones.push({x:tx,r:FALL_R,t:FALL_T,dps:FALL_DPS*m,side,src,rad:1});S.shots.push({k:'fallout',a:tx,b:tx,r:FALL_R,t:FALL_T,d:FALL_T,side});sweep()}})}
 // 사냥꾼 덫: 지상 적의 앞발이 덫에 닿으면 발동. 3초 40% 둔화 + 덫을 깐 사냥꾼이 사거리와 상관없이 사냥 화살(40)
-// 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 70%), 돌아올 때도 닿는 적에게 70% (날카로운 부메랑: 모두 100%)
+// 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 10%씩 줄어듦), 돌아올 때도 닿는 적에게 70% (날카로운 부메랑: 모두 100%)
 function boomStep(dt){if(!S.booms||!S.booms.length)return;
  for(const b of S.booms){const u=b.u;if(u.hp<=0||!S.units.includes(u)){b.done=1;b.sh.t=0;continue}
   b.t+=dt;const out=b.t<b.T,x=b.x0+b.dir*(out?BM_V*b.t:Math.max(0,b.D-BM_V*(b.t-b.T)));
   const set=out?b.hit:b.bk;
-  for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;hurt(e,b.dm*(b.bmS?1:out?(b.n++===0?1:.7):BM_BACK),b.src)}
+  for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;hurt(e,b.dm*(b.bmS?1:out?pierceK(b.n++):BM_BACK),b.src)}
   const bx=b.side?60:W-60;if(out&&!b.bh&&Math.abs(x-bx)<=30&&!(S.lane&&S.def===b.side)){b.bh=1;S.p[1-b.side].base-=b.dm}
   if(b.t>=2*b.T){b.done=1;u.bmW=0;u.wait=Math.max(u.wait,BM_CATCH);u.cchT=.3}}
  S.booms=S.booms.filter(b=>!b.done)}
@@ -1128,10 +1129,10 @@ function step(dt){
   if(d.kind==='miner'||d.kind==='diver'){if(u.lock==='base'){target=null;best=1e9}else{target=S.units.find(e=>e.id===u.lock);best=Math.abs(target.x-u.x)-(target.d.size+d.size)/2}}  // 광부는 노린 목표만 공격
   const baseGap=(u.side?u.x-60:W-60-u.x)-d.size/2;
   const hitBase=(d.kind!=='miner'&&d.kind!=='diver'||u.lock==='base')&&baseGap<best;
-  if(d.kind==='axe'&&A&&A.whirl){u.whT=(u.whT||0)-dt;  // 휠윈드: 전투 중 2초마다 주변을 휘둘러 공격 (주 목표 외 50%)
+  if(d.kind==='axe'&&A&&A.whirl){u.whT=(u.whT||0)-dt;  // 휠윈드: 전투 중 2초마다 주변을 휘둘러 공격 (주 목표 외 25%)
    if(u.whT<=0&&target&&!hitBase&&best<=range){u.whT=A.whirl.cd;u.spinT=.5;const dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui};
     S.shots.push({k:'whirl',a:u.x,b:u.x,r:A.whirl.r,t:.5,side:uside});ev('h');
-    for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&Math.abs(e.x-u.x)-e.d.size/2<=A.whirl.r&&!dodge(e))hurt(e,dm*(e===target?1:.5),src)}}
+    for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&Math.abs(e.x-u.x)-e.d.size/2<=A.whirl.r&&!dodge(e))hurt(e,dm*(e===target?1:SPLASH_K),src)}}
   // 삼지창병 투창(증강): 유닛마다 한 번, 중거리 적에게 삼지창을 던져 일직선 2명 관통
   if(d.kind==='trident'&&A&&A.javelin&&!u.jav&&target&&!hitBase&&!rooted&&best>=40&&best<=150){
    u.jav=1;u.throwT=.5;const tx=target.x,tt=Math.max(.08,Math.abs(tx-u.x)/650),dm=u.dmg*1.5*cryOf(u),src={side:uside,ui:u.ui};
@@ -1174,11 +1175,11 @@ function step(dt){
      S.shots.push({k:'flame',a:u.x+dir*d.size*.45,b:u.x+dir*(d.size/2+Math.min(R2,Math.max(30,Math.min(best,baseGap)+12))),r:u.lane,t:.32,d:.32,side:uside});if(u.hits%4===1)ev('a');
      if(A&&A.napalm&&u.hits%4===0){const nx=u.x+dir*(d.size/2+Math.min(R2,Math.max(20,Math.min(best,baseGap)))),z=A.napalm;S.zones.push({x:nx,r:z.r,t:z.dur,dps:z.dps*m,side:uside,src,gnd:1});S.shots.push({k:'zone',a:nx,b:nx,r:z.r,t:z.dur,d:z.dur,side:uside})}
      if(!(A&&A.noHeat)&&u.heat>=4){u.ohT=1.5;fxAt('steam',u.x,0,uside)}continue}
-    if(d.kind==='rail'){const ch=A&&A.railCh||RAIL_CH,L=range+d.size/2;u.chT=ch;  // 레일건봇: 충전 뒤 일직선 관통 탄 (첫 적 100%, 뒤의 적 70%)
+    if(d.kind==='rail'){const ch=A&&A.railCh||RAIL_CH,L=range+d.size/2;u.chT=ch;  // 레일건봇: 충전 뒤 일직선 관통 탄 (첫 적 100%, 그 뒤 적마다 10%씩 줄어듦)
      S.shots.push({k:'aim',a:u.x+dir*d.size*.5,b:u.x+dir*(d.size*.5+L),r:u.lane,t:ch,d:ch,side:uside});ev('R');
      S.proj.push({t:ch,f:()=>{if(u.hp<=0)return;u.atkT=.35;const x0=u.x+dir*d.size*.5,dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui},full=A&&A.railFull;
       const l=S.units.filter(e=>e.side!==uside&&hit(e)&&!(e.stT>0&&e!==target)&&(e.x-x0)*dir>=-e.d.size/2-d.size/2&&(e.x-x0)*dir<=L+e.d.size/2).sort((a,b)=>(a.x-b.x)*dir);
-      l.forEach((e,i)=>{if(!dodge(e))hurt(e,dm*(i===0||full?1:.7),src);fxAt('spark',e.x,0,uside)});
+      l.forEach((e,i)=>{if(!dodge(e))hurt(e,dm*(full?1:pierceK(i)),src);fxAt('spark',e.x,0,uside)});
       const ex=uside?60:W-60;if((ex-x0)*dir<=L&&!(S.lane&&S.def===uside))S.p[1-uside].base-=dm;
       S.shots.push({k:'rail',a:x0,b:x0+dir*L,r:u.lane,t:.4,d:.4,side:uside});ev('x');sweep()}});continue}
     if(d.kind==='boom'){u.atkT=.3;u.bmW=1;const D=range+BM_EXTRA+(A&&A.bmFar||0)+d.size/2,x0=u.x+dir*d.size*.4,T=D/BM_V;  // 부메랑꾼: 관통하는 부메랑을 사거리+30까지 던지고, 돌아올 때까지 기다림
@@ -1195,7 +1196,7 @@ function step(dt){
     if(A&&A.popShoot)fxAt('pop',u.x,A.id,side);
     if(A&&A.hitGold){S.p[side].gold+=A.hitGold;fxAt('gold',u.x,A.hitGold,side)}
     if(A&&A.pierce&&u.hits%A.pierce.n===0){  // 관통 화살은 바로 꿰뚫음
-     for(const e of S.units)if(e.side!==side&&hit(e)&&(e.x-u.x)*dir>=0&&(e.x-u.x)*dir<=A.pierce.len&&!dodge(e))hurt(e,dmg*(e===target?1:A.pierce.side||1),src);  // 메인 타겟 외에는 70%
+     S.units.filter(e=>e.side!==side&&hit(e)&&(e.x-u.x)*dir>=0&&(e.x-u.x)*dir<=A.pierce.len).sort((a,b)=>(a.x-b.x)*dir).forEach((e,i)=>{if(!dodge(e))hurt(e,dmg*pierceK(i),src)});  // 관통: 가까운 적부터 100%, 90%, 80% ...
      S.shots.push({k:'pierce',a:u.x,b:u.x+dir*A.pierce.len,r:0,t:FX.pierce,side})}
     const land=()=>{  // 맞는 순간: 근접은 바로, 투사체는 떨어질 때
      if(sp){if(A.nth.boom){fxAt('boom',tx,A.nth.splash,side);ev('x')}else fxAt('burst',tx,14,side);fxAt('pop',tx,A.id,side)}
@@ -1228,7 +1229,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
      if(d.wave&&!fly){const len=d.wave,x0=from+dir*d.size/2,wt=len/WAVE_V;S.shots.push({k:'wave',a:x0,b:x0+dir*len,r:0,t:wt+.35,d:wt+.35,side});  // 파동: 공격할 때마다 앞으로 땅에서 차례로 솟는 파동 (공격력 50%, 메인 타겟 제외)
       for(const e of S.units)if(e.side===1-side&&e!==tgt&&hit(e)&&!air(e)&&!e.under&&!e.d.wall){const q=(e.x-x0)*dir;if(q>=-e.d.size/2&&q<=len+e.d.size/2)S.proj.push({t:Math.max(0,q)/WAVE_V+.04,f:()=>{if(e.hp>0&&!e.under&&!air(e))onHit(e,WAVE_K)}})}}
      if(hitBase){S.p[1-side].base-=dmg*(S.p[side].f===5||siege(d)?1.5:1);return}  // 드워프·대포·드래곤: 기지에 1.5배
-     if(splash){const side70=0.5;  // 범위: 메인 타겟 100%, 주변 적 50% (모든 범위 공격)
+     if(splash){const side70=SPLASH_K;  // 범위: 메인 타겟 100%, 주변 적 25% (모든 범위 공격)
       const inR=S.units.filter(e=>e.side!==side&&hit(e)&&!(d.range<60&&air(e))&&!(gndHit(d)&&hiF(e))&&Math.abs(e.x-tx)<=splash);
       const main=gt?inR.reduce((m,e)=>!m||Math.abs(e.x-tx)<Math.abs(m.x-tx)?e:m,null):tgt;
       if(fly&&main&&main.d.kind==='slime'){onHit(main);return}  // 슬라임이 범위 투사체를 직접 받아내면 범위 효과가 사라짐 (슬라임만 맞음)
@@ -1240,7 +1241,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
      if(!fly){onHit(tgt);
       if(d.kind==='trident'){const n=A&&A.triple?2:1;let px=tgt.x;  // 어인 전사: 삼지창이 뒤의 적까지 꿰뚫음
        const bh=S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&(e.x-tgt.x)*dir>0&&(e.x-tgt.x)*dir<=40*n).sort((a,b)=>(a.x-b.x)*dir).slice(0,n);
-       for(const e of bh){onHit(e,.7);px=e.x}if(bh.length)S.shots.push({k:'pierce',a:from,b:px,r:0,t:FX.pierce,side})}
+       bh.forEach((e,j)=>{onHit(e,pierceK(j+1));px=e.x});if(bh.length)S.shots.push({k:'pierce',a:from,b:px,r:0,t:FX.pierce,side})}
       return}
      let best=null,bd=1e9;for(const e of S.units)if(e.side!==side&&hit(e)){const q=Math.abs(e.x-tx);if(q<bd){bd=q;best=e}}
      if(best&&bd<=best.d.size/2+8)onHit(best);else fxAt('miss',tx,0,side);  // 떨어진 자리에 적이 없으면 빗나감
@@ -1550,7 +1551,7 @@ const kind=d=>(d.range>60?'원거리':'근접')+(d.splash?'·범위':d.wave?'·�
 function ability(d){
  const a=[];
  if(d.wave)a.push(`파동: 공격할 때마다 앞쪽 ${d.wave} 거리까지 땅에서 파동이 차례로 솟아올라, 지나가는 적(공격한 적 제외)에게 공격력의 50% 피해를 줍니다. 날고 있는 적과 땅속의 적은 맞지 않습니다`);
- if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적은 100%, 주변 적은 50% 피해를 받습니다`);
+ if(d.splash)a.push(`범위 공격 (반경 ${d.splash}): 맞은 적은 100%, 주변 적은 25% 피해를 받습니다`);
  if(d.poison)a.push(`중독: ${d.poison.dur}초 동안 초당 ${d.poison.dps} 피해를 줍니다 (다시 맞으면 시간이 초기화됩니다)`);
  if(d.charge)a.push('돌격: 2초간 공격하지 않으면 이동속도가 2배가 되고, 부딪칠 때 첫 공격이 2배 피해를 줍니다');
  if(d.kind==='ranger')a.push(`단검 던지기 (3초마다): 목표가 중거리(40~150)에 있을 때 단검을 던져 ${d.dag?`공격력의 ${d.dag*100}%`:'공격력만큼'} 피해를 주고, 맞힌 적 앞으로 빠르게 돌진해 공격력 1.5배로 벱니다. 유닛·소환물뿐 아니라 건물과 기지에도 던지며, 건물·기지에는 2배 피해를 줍니다`);
@@ -1566,7 +1567,7 @@ function ability(d){
  if(d.kind==='elder')a.push(`축복의 보호막: 모든 아군 엘프 유닛(정령 포함)에게 보호막 ${ELDER_SH}(시대 배율 적용)을 ${ELDER_DUR}초 동안 줍니다. 보호막이 끝나고 ${ELDER_CD}초 뒤에 다시 줍니다. 보호막은 체력보다 먼저 깎이고, 장로가 여럿이어도 최대 3겹까지만 쌓입니다`);
  if(d.kind==='longbow')a.push('뒤로 대쉬 (5초마다): 적이 바짝 다가오면 뒤로 빠르게 100만큼 물러납니다');
  if(d.kind==='garden')a.push(`씨앗 던지기: 맞은 적을 ${SEED_SLT}초 동안 ${Math.round((1-SEED_SLOW)*100)}% 느리게 합니다 (다시 맞으면 시간이 새로 시작됨)<br>둔화는 서로 겹치지 않고, 걸린 둔화 중 가장 센 것 하나만 적용됩니다`);
- if(d.kind==='boom')a.push(`부메랑 던지기: 적이 사거리 안에 들어오면 부메랑을 던집니다. 부메랑은 사거리보다 ${BM_EXTRA} 더 멀리 날아가며 닿는 적을 모두 관통합니다 (처음 맞은 적 100%, 그 뒤의 적 70%). 돌아오는 부메랑도 닿는 적에게 70% 피해를 줍니다. 날고 있는 적과 기지도 맞습니다<br>기다리기: 부메랑이 돌아올 때까지 던진 자리에 서서 기다리며, 받은 뒤 ${BM_CATCH}초 뒤 다시 던질 수 있습니다`);
+ if(d.kind==='boom')a.push(`부메랑 던지기: 적이 사거리 안에 들어오면 부메랑을 던집니다. 부메랑은 사거리보다 ${BM_EXTRA} 더 멀리 날아가며 닿는 적을 모두 관통합니다 (처음 맞은 적 100%, 그 뒤 적마다 10%씩 줄어듦). 돌아오는 부메랑도 닿는 적에게 70% 피해를 줍니다. 날고 있는 적과 기지도 맞습니다<br>기다리기: 부메랑이 돌아올 때까지 던진 자리에 서서 기다리며, 받은 뒤 ${BM_CATCH}초 뒤 다시 던질 수 있습니다`);
  if(d.kind==='hunter')a.push(`덫 놓기 (${TRAP_CD}초마다): 인식거리 ${TRAP_R} 안에서 가장 앞에 있는 지상 적이 걸어올 자리에 덫을 깝니다. 사냥꾼마다 덫은 ${TRAP_N}개까지, ${TRAP_LIFE}초 동안 유지됩니다. 상대에게는 덫이 흐릿하게 보입니다<br>덫 발동: 덫을 밟은 적은 ${TRAP_SLT}초 동안 ${Math.round((1-TRAP_SLOW)*100)}% 느려지고, 사냥꾼이 사거리와 상관없이 사냥 화살로 ${TRAP_DMG} 피해(시대 배율 적용)를 줍니다<br>날고 있는 적(하피·드래곤)과 건물은 덫을 밟지 않습니다`);
  if(d.kind==='tamer')a.push(`늑대 기수: 늑대를 탄 채 활을 쏩니다<br>내리기: 지상 적이 ${DISMOUNT_R} 안으로 다가오면 한 번 내려서 엘프 기수(원거리)와 늑대(근접)로 나뉩니다. 체력은 그때 남은 비율대로 나뉩니다<br>늑대 돌진: 내리는 순간 늑대가 다가온 적에게 한 번 돌진해 물고 ${WOLF_PUSH}만큼 밀어냅니다 (첫 돌진 한 번만)`);
  if(d.kind==='tree')a.push(`뿌리내리기: 느리게 걷다가 적이 ${TREE_ROOT} 안에 오면 1.5초 동안 뿌리를 내립니다. 뿌리내린 동안은 건물이 되어 움직이지 않고, 밀치기·공포에 걸리지 않으며, 대포·투석기·드래곤에게 1.5배 피해를 받습니다. 3초 동안 주변 ${TREE_FAR} 안에 적이 없으면 뿌리를 거두고 다시 걷습니다<br>생명의 오라: 뿌리내린 동안 반경 ${TREE_R} 안의 아군은 초당 최대 체력의 ${TREE_HEAL*100}%를 회복하고, 아군 엘프의 회피 확률이 세계수 한 그루마다 5%씩 오릅니다 (최대 3중첩, 15% → 30%)<br>뿌리 공격 (${TREE_CD}초마다): 반경 ${TREE_R} 안의 가까운 적 3명 자리에서 땅을 뚫고 뿌리가 솟아 주변(22)에 공격력만큼 피해를 줍니다. 땅에서 올라오는 공격이라 날고 있는 적은 맞지 않습니다`);
@@ -1578,13 +1579,13 @@ function ability(d){
  if(d.kind==='guard')a.push('수호 역장: 주변 50 안에 있는 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받습니다. 대신 받는 피해는 25% 줄어듭니다');
  if(d.kind==='repair')a.push('보호막 수리 (4초마다): 150 안에서 보호막이 가장 많이 깎인 아군 기계 1명의 보호막을 20(시대 배율 적용)만큼 채웁니다. 일반 체력은 고치지 못합니다');
  if(d.kind==='flame')a.push('화염 방사: 앞쪽 사거리 안의 모든 적에게 0.25초마다 불길을 뿜고 화상 2초(초당 5)를 겁니다. 4초 동안 계속 뿜으면 1.5초 동안 과열되어 멈춰서 식힙니다');
- if(d.kind==='rail')a.push(`레일건: ${RAIL_CH}초 동안 충전한 뒤 사거리 끝까지 일직선 관통 탄을 쏩니다. 처음 맞은 적은 100%, 뒤의 적은 70% 피해를 받고 날고 있는 적도 맞습니다. 충전 중에는 멈춥니다`);
+ if(d.kind==='rail')a.push(`레일건: ${RAIL_CH}초 동안 충전한 뒤 사거리 끝까지 일직선 관통 탄을 쏩니다. 처음 맞은 적은 100%, 그 뒤의 적은 하나 꿰뚫을 때마다 10%씩 줄어든 피해(90%, 80% …)를 받고 날고 있는 적도 맞습니다. 충전 중에는 멈춥니다`);
  if(d.kind==='emp')a.push(`EMP (9초마다): 적이 가장 많이 모인 곳에 EMP 탄을 쏩니다. 반경 70 안의 적은 보호막(장로 보호막·기계 보호막)이 모두 사라지고, ${EMP_T}초 동안 보호막이 다시 차지 않으며 유닛 고유 능력과 증강 효과가 멈춥니다 (평타는 그대로)`);
  if(d.kind==='msl')a.push('터렛 변신: 미사일봇이 전장에 있으면 터렛 변신 버튼이 생깁니다. 누르면 1초 동안 변신해 제자리에 멈추고 사거리가 50 늘어납니다. 다시 누르면 1초 동안 변신을 풀고 걸어갑니다 (켜기/끄기, 재사용 대기 없음). 터렛 상태에서는 건물로 취급됩니다');
  if(d.kind==='axe')a.push('분노: 체력이 절반 아래로 떨어지면 공격 속도가 1.5배가 됩니다');
  if(d.kind==='xbow')a.push('탱커 사냥: 체력 300 이상인 큰 적에게 피해 +50%');
  if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 40으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
- if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 70% 피해를 줍니다');
+ if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 90% 피해를 줍니다');
  if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 속도도 원거리의 2배로 빨라집니다<br>끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
  if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나오고, 적 유닛이 없으면 적 기지를 공격합니다<br>물귀신: 튀어나올 때 그 적을 물속으로 끌고 들어가 1.5초 동안 기절시키고, 물속에서 그 적을 때립니다 (그동안 둘 다 다른 유닛에게 공격받지 않음). 적이 살아남으면 그 자리에서 함께 물 밖으로 나옵니다<br>물귀신 뒤에는 주변(간격 80)에 적이 있으면 잠수하지 않고 계속 싸우고, 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됩니다');
  if(d.kind==='kraken')a.push('촉수 공격: 사거리(100) 안에 적이 들어오면, 앞쪽 150 안의 가까운 적 3명의 발밑에서 촉수가 솟아 동시에 때립니다 (하늘 유닛도 닿음). 자기 뒤에 있는 적은 공격하지 않습니다<br>공포 (공포가 끝나고 7초 뒤 다시 사용): 기본 사거리의 1.5배(150) 안에서, 앞쪽에 있는 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 2초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
@@ -1641,7 +1642,7 @@ const TUT=()=>[
 <li>각 유닛의 증강 후보는 더보기의 유닛 탭에서 미리 볼 수 있습니다.</li></ul>`],
  ['⚔️','전투 규칙',`<ul>
 <li>근접 유닛은 앞에서 막고, 원거리 유닛은 뒤에서 쏩니다. 앞줄이 무너지면 뒷줄이 바로 위험해집니다.</li>
-<li>💥 범위 공격은 맞은 적에게 100%, 주변 적에게 50% 피해를 줍니다.</li>
+<li>💥 범위 공격은 맞은 적에게 100%, 주변 적에게 25% 피해를 줍니다.</li><li>🎯 관통 공격은 적을 하나 꿰뚫을 때마다 피해가 10%씩 줄어듭니다 (100% → 90% → 80% …).</li>
 <li>🏰 <b>건물</b>: 기지, 터렛으로 변신한 미사일봇입니다. 대포·드래곤은 건물과 기지에 1.5배 피해를 줍니다.</li>
 <li>📏 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</li>
 <li>🌊 어인족 기지 위에는 밀물 게이지가 보입니다. 어인족은 원할 때 밀물을 불러 빨라지고 회복하니, 게이지가 바닥나 썰물이 고정됐을 때를 노리세요.</li></ul>`],
