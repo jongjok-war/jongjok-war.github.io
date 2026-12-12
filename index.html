@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.41';
+const VERSION='1.42';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -457,8 +457,8 @@ const AUG_LIST=[
  [0,3,'불폭탄','🔥','포탄이 떨어진 자리에 3초 동안 반경 30의 불바다가 생깁니다 (초당 6 피해)',{zone:{dps:6,dur:3,r:30}}],
  [0,4,'은밀한 암습','🌫️','단검을 던진 뒤 1초 동안 적의 공격 목표가 되지 않습니다 (투사체나 범위 공격에는 맞을 수 있음)',{stealth:1}],
  [0,4,'의뢰','📜','적을 처치하면 그 적의 생산 비용만큼 골드를 얻습니다',{bounty:1}],
- [0,5,'저격총','🎯','탄창이 1발이 되고, 사거리가 200, 공격력이 50이 됩니다',{ammo:1,rangeAdd:30,dmgMul:50/13}],
- [0,5,'샷건','💥','탄창이 2발이 되고 사거리가 120으로 줄지만, 한 번에 총알 3발(각 13 피해)을 쏘고 가까울수록 피해가 최대 2배가 됩니다',{ammo:2,rangeAdd:-50,shot:3}],
+ [0,5,'저격총','🎯','탄창이 1발이 되고, 사거리가 180, 공격력이 50이 되며, 재장전에 3초가 걸립니다',{ammo:1,rangeAdd:10,dmgMul:50/13,rlT:3}],
+ [0,5,'샷건','💥','탄창이 2발이 되고 사거리가 110으로 줄지만, 한 번에 총알 3발(각 13 피해)을 쏘고 가까울수록 피해가 최대 1.5배가 됩니다',{ammo:2,rangeAdd:-60,shot:3}],
  [0,6,'육중한 바위','🪨','돌이 떨어진 자리에 체력 20의 바위가 1.5초 동안 남아 적이 지나가지 못하게 막습니다',{boulder:{hp:20,life:1.5}}],
  [0,6,'대형 바위','🪨','돌이 터지는 범위가 35에서 70으로 넓어집니다',{splashMul:70/35}],
  [0,7,'빠른 진군','🥁','사기 증가를 8초가 아니라 5초마다 외칩니다',{morCd:5}],
@@ -1192,7 +1192,7 @@ function step(dt){
     const sp=A&&A.nth&&u.hits%A.nth.n===0;   // 3번째 공격 같은 특수 공격
     u.idleWas=u.idle;if(u.amb&&!hitBase)fxAt('crit',target.x,0,u.side);
     let dmg=u.dmg*(A&&A.pack&&d.kind==='rider'&&!hitBase&&target&&target.wbT>0?A.pack:1)*(hm?1.5:1)*(u.tm===2&&A&&A.turDmg||1)*(u.amb&&!hitBase?u.amb:1)*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/200):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
-    if(d.kind==='musket'&&A&&A.shot){const gp=Math.min(best,baseGap);dmg*=A.shot*Math.max(1,Math.min(2,2-gp/range))}  // 샷건: 3발, 가까울수록 최대 2배
+    if(d.kind==='musket'&&A&&A.shot){const gp=Math.min(best,baseGap);dmg*=A.shot*Math.max(1,Math.min(1.5,1.5-.5*gp/range))}  // 샷건: 3발, 가까울수록 최대 1.5배
     u.amb=0;const splash=(d.splash||0)*(A&&A.splashMul||1)||(sp&&A.nth.splash)||(A&&A.boom)||0;
     const tx=hitBase?(u.side?60:W-60):target.x,src={side:u.side,ui:u.ui,inf:u.inf};
     const fly=hm?0:PROJ[d.fx],gt=fly||d.cast,side=u.side,uDmg=u.dmg,from=u.x,tgt=target;if(d.kind==='hammer')ev('h');else if(!d.cast)ev('a');
