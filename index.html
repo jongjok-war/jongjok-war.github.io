@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.40';
+const VERSION='1.41';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -406,7 +406,7 @@ const F=[
   U('화염차','🔥',1,100,160,2.5,50,22,.25,30,{kind:'flame'}),
   U('레일건봇','⚡',2,240,200,60,180,16,5,36,{kind:'rail'}),
   U('EMP봇','📡',3,260,260,20,150,18,1.5,34,{kind:'emp',fx:'laser'})]},
- {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:45,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
+ {name:'엘프',px:'fic3',icon:'🧝',style:'회피와 정밀한 원거리',base:'🌳',skill:'덩굴 속박',skillCd:35,skillDesc:'모든 적 유닛이 3초 동안 덩굴에 묶여 움직이지 못합니다 (공격은 할 수 있습니다)',passive:'모든 엘프 유닛은 적의 공격을 15% 확률로 회피합니다',units:[
   U('장궁수','🏹',1,70,55,20,200,24,1.5,24,{kind:'longbow',fx:'swift'}),
   U('정령술사','🌿',1,90,70,10,130,20,1.6,24,{kind:'summoner',fx:'wisp'}),
   U('마법사','🔮',2,150,130,40,150,24,3,30,{splash:45,cast:.6}),
@@ -439,7 +439,7 @@ const TREE_ROOT=160,TREE_FAR=220,TREE_R=180,TREE_CD=10,TREE_HEAL=.02;  // 세계
 const dOf=(d,xb)=>d&&d.kind==='tamer'&&((xb||0)>>2&3)>=2?RIDER:d;  // 참가자 화면: 내린 조련사
 // 둔화는 겹치지 않고 가장 센 것 하나만 걸림
 function slowA(e,m,dur){if(imm(e)||bld(e))return;const c=e.slowT>0?(e.slowM??1):1;if(m<c-.001){e.slowM=m;e.slowT=dur}else if(Math.abs(m-c)<.001)e.slowT=Math.max(e.slowT||0,dur)}
-const TREE_DODGE=.05,treeN=e=>e.d.kind==='tree'||e.d===SPIRIT||e.d===WOLF||e.d.wall?0:Math.min(3,S.units.filter(t=>t.side===e.side&&t.d.kind==='tree'&&(t.rs===2||(t.rs===undefined&&t.pzS>=2))&&t.hp>0&&!(t.empT>0||t.emS)&&Math.abs(t.x-e.x)<=treeR(t)).length);  // 세계수 오라를 받는 겹 수
+const TREE_CRIT=.25,CRIT_K=1.5,treeCrit=u=>{const tn=S.p[u.side].f===3?treeN(u):0;return tn>0&&Math.random()<TREE_CRIT*tn},treeN=e=>e.d.kind==='tree'||e.d===SPIRIT||e.d===WOLF||e.d.wall?0:Math.min(3,S.units.filter(t=>t.side===e.side&&t.d.kind==='tree'&&(t.rs===2||(t.rs===undefined&&t.pzS>=2))&&t.hp>0&&!(t.empT>0||t.emS)&&Math.abs(t.x-e.x)<=treeR(t)).length);  // 세계수 오라를 받는 겹 수
 const treeR=t=>{const a=augOf(t);return a&&a.lifeR||TREE_R};
 const SPIRIT=U('정령','🧚',1,0,65,11,22,30,1,22,{kind:'spirit'}),SPIRIT_GOLD=10;  // 정령 처치 보상 (거대 정령은 2배)
 const ELDER_SH=40,ELDER_CD=8,ELDER_DUR=1.5,esL=u=>u.esh>0?Math.min(3,Math.ceil(u.esh/u.eshL-.01)):0;  // 남은 보호막 겹 수
@@ -523,7 +523,7 @@ const AUG_LIST=[
  [3,4,'긴 비행','🌀','부메랑이 10 더 멀리 날아갑니다 (사거리보다 20 → 30)',{bmFar:10}],
  [3,5,'가시 덫','🪤','덫을 밟은 적이 1.5초 동안 묶여 움직이지 못합니다 (공격은 할 수 있음)',{trapRoot:1.5}],
  [3,5,'사냥 본능','🎯','덫에 걸린 적은 4초 동안 받는 피해가 20% 늘어납니다',{trapMark:1}],
- [3,6,'우두머리 늑대','🐺','늑대의 체력이 50% 늘고, 첫 돌진으로 적을 2배(60) 밀어냅니다',{wolfHp:1.5,wolfPush:60}],
+ [3,6,'우두머리 늑대','🐺','늑대의 체력이 50% 늘고, 첫 돌진으로 부딪친 적들을 2배(60) 밀어냅니다',{wolfHp:1.5,wolfPush:60}],
  [3,6,'함께 사냥','🏹','늑대가 최근 3초 안에 문 적에게 기수가 주는 피해가 30% 늘어납니다',{pack:1.3}],
  [3,7,'깊은 뿌리','🌲','세계수의 체력이 50% 늘어납니다',{hpMul:1.5}],
  [3,7,'생명의 샘','💧','뿌리내린 세계수의 회복량이 초당 3%가 되고, 오라 범위가 220으로 넓어집니다',{lifeK:.03,lifeR:220}]];
@@ -597,8 +597,8 @@ const gndHit=d=>!!d&&(d.kind==='cata'||d.name==='대포');  // 땅에 떨어져 
 function takeOff(u){if(u.flyT>0||u.flyCd>0||u.empT>0)return;u.flyT=5;fxAt('burst',u.x,22,u.side);ev('d')}  // 드래곤: 전투가 시작되면 5초 동안 날아오름 (내려온 뒤 5초 쿨타임)
 // 엘프 고유: 공격을 15% 확률로 회피
 function dodge(e){if(S.p[e.side].f!==3||e.d.wall||e.d===SPIRIT||e.d===WOLF)return false;  // 정령·늑대는 회피 없음
- const tr=treeN(e);  // 뿌리내린 세계수 오라: 한 그루마다 회피 +5% (최대 3중첩)
- if(Math.random()<.15+TREE_DODGE*tr){fxAt('dodge',e.x,0,e.side);return true}return false}
+   // (세계수 오라는 v1.41부터 회피 대신 치명타 확률)
+ if(Math.random()<.15){fxAt('dodge',e.x,0,e.side);return true}return false}
 // 바위 방벽은 상태 이상을 받지 않음
 const imm=e=>{if(e.d.wall)return true;const a=augOf(e);return !!(a&&a.immune)};
 // 전투의 함성(망치 군주 증강): 주변 100 안의 아군 공격력 +30% (망치 군주 제외, 중복 없음)
@@ -715,7 +715,7 @@ function boomStep(dt){if(!S.booms||!S.booms.length)return;
  for(const b of S.booms){const u=b.u;if(u.hp<=0||!S.units.includes(u)){b.done=1;b.sh.t=0;continue}
   b.t+=dt;const out=b.t<b.T,x=b.x0+b.dir*(out?BM_V*b.t:Math.max(0,b.D-BM_V*(b.t-b.T)));
   const set=out?b.hit:b.bk;
-  for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;hurt(e,b.dm*(b.bmS?1:out?pierceK(b.n++):Math.max(PIERCE_MIN,BM_BACK-PIERCE_DEC*b.nb++)),b.src)}
+  for(const e of S.units)if(e.side!==b.side&&hit(e)&&!(e.stT>0)&&!set.has(e.id)&&Math.abs(e.x-x)<=e.d.size/2+8){set.add(e.id);fxAt('spark',e.x,0,b.side);if(dodge(e))continue;let ck=1;if(treeCrit(u)){ck=CRIT_K;fxAt('crit',e.x,0,b.side)}hurt(e,ck*b.dm*(b.bmS?1:out?pierceK(b.n++):Math.max(PIERCE_MIN,BM_BACK-PIERCE_DEC*b.nb++)),b.src)}
   const bx=b.side?60:W-60;if(out&&!b.bh&&Math.abs(x-bx)<=30&&!(S.lane&&S.def===b.side)){b.bh=1;S.p[1-b.side].base-=b.dm}
   if(b.t>=2*b.T){b.done=1;u.bmW=0;u.wait=Math.max(u.wait,BM_CATCH);u.cchT=.3}}
  S.booms=S.booms.filter(b=>!b.done)}
@@ -731,7 +731,7 @@ function trapStep(dt){if(!S.traps||!S.traps.length)return;
  S.traps=S.traps.filter(q=>q.t>0)}
 // 조련사가 늑대에서 내림: 기수(원거리)와 늑대(근접)로 나뉨. 체력은 그때 남은 비율대로
 function dismount(u,c){const m=mult(S.p[u.side].age),A=augOf(u),fr=Math.max(.05,u.hp/u.max),dir=u.side?-1:1;
- const w=spawn(u.side,WOLF,u.x+dir*6);w.max*=A&&A.wolfHp||1;w.hp=w.max*fr;w.owner=u.id;w.lane=(u.lane+1)%4;w.dash=c.id;w.dpush=A&&A.wolfPush||WOLF_PUSH;
+ const w=spawn(u.side,WOLF,u.x+dir*6);w.max*=A&&A.wolfHp||1;w.hp=w.max*fr;w.owner=u.id;w.lane=(u.lane+1)%4;w.dash=c.id;w.dsx=w.x;w.dpush=A&&A.wolfPush||WOLF_PUSH;
  u.d=RIDER;u.max=RIDER.hp*m;u.hp=u.max*fr;u.dmg=RIDER.dmg*m;u.wait=Math.max(u.wait,.5);u.atkT=0;
  fxAt('dirt',u.x,20,u.side);S.shots.push({k:'dash',a:u.x,b:c.x,r:0,t:FX.dash,side:u.side});ev('d')}
 function nukeTick(p,dt,go){if(p.ncd>0)p.ncd-=dt;if(p.nkO>0)p.nkO-=dt;if(p.nk>0){p.nk-=dt;if(p.nk<=0){p.nk=0;p.nkO=1.6;go()}}}
@@ -1104,8 +1104,9 @@ function step(dt){
    if(!t||rooted)u.dash=undefined;
    else{const gap=Math.abs(t.x-u.x)-(t.d.size+d.size)/2;if(gap>2){u.x+=Math.sign(t.x-u.x)*Math.min(gap-1,420*dt);continue}
     u.dash=undefined;u.atkT=.3;u.wait=d.cd;ev('a');if(!dodge(t))hurt(t,u.dmg*cryOf(u),{side:uside,ui:-4});t.wbT=3;
-    if(!bld(t)&&!imm(t)&&!t.d.wall&&!t.under){t.x=Math.min(W-70,Math.max(70,t.x+dir*(u.dpush||WOLF_PUSH)));fxAt('knock',t.x,0,uside)}continue}}
-  // 세계수: 걷다가 적이 160 안에 오면 1.5초 동안 뿌리를 내림. 뿌리내린 동안은 건물이 되어 주변 아군을 치유하고 회피를 높이며, 10초마다 땅에서 뿌리가 솟아 적 3명을 공격
+    const x0=u.dsx??u.x,x1=t.x+dir*(t.d.size/2+12);  // 늑대 돌진: 지나온 길과 부딪친 자리의 지상 적을 모두 밀어냄 (공중·건물·땅속 제외)
+    for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&!bld(e)&&!imm(e)&&!e.d.wall&&!e.under&&(e.x-x0)*dir>=-e.d.size/2&&(e.x-x1)*dir<=e.d.size/2){e.x=Math.min(W-70,Math.max(70,e.x+dir*(u.dpush||WOLF_PUSH)));fxAt('knock',e.x,0,uside)}continue}}
+  // 세계수: 걷다가 적이 160 안에 오면 1.5초 동안 뿌리를 내림. 뿌리내린 동안은 건물이 되어 주변 아군을 치유하고 치명타 확률을 높이며, 10초마다 땅에서 뿌리가 솟아 적 3명을 공격
   if(d.kind==='tree'){const bg=(uside?u.x-60:W-60-u.x)-d.size/2,gp=e=>Math.abs(e.x-u.x)-(e.d.size+d.size)/2,foeIn=r=>S.units.some(e=>e.side!==uside&&hit(e)&&!e.d.wall&&gp(e)<=r);
    if(S.lane&&S.def===uside&&bg<=TREE_ROOT){const rf=Math.round(d.cost*REFUND);if(rf){S.p[uside].gold+=rf;fxAt('gold',u.x,rf,uside)}u.hp=0;u.gone=1;continue}  // 1대1대1 수비 라인: 적 기지에 닿으면 환급
    if(u.rs===0){if(foeIn(TREE_ROOT)||bg<=TREE_ROOT){u.rs=1;u.rsT=1.5;S.shots.push({k:'rootIn',a:u.x,b:u.x,r:0,t:1.5,d:1.5,side:uside});ev('h')}else if(!rooted)u.x+=dir*d.speed*boost*slow*dt;continue}
@@ -1213,6 +1214,7 @@ function step(dt){
 if(A&&A.rangedMul&&e.d.range>=60&&!bld(e))k*=A.rangedMul;  // 하피 사냥꾼의 눈
 if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁병: 큰 적 추가 피해
       if(A&&A.crit&&Math.random()<[.25,.5,.75][S.p[side].age-1]){k*=1.5;fxAt('crit',e.x,0,side)}  // 치명적 일격
+      else if(treeCrit(u)){k*=CRIT_K;fxAt('crit',e.x,0,side)}  // 세계수 오라: 한 그루마다 치명타 확률 +25% (최대 3중첩), 치명타는 1.5배
       hurt(e,dmg*k,src);
       if(A&&A.zLeech&&u.hp>0)u.hp=Math.min(u.max,u.hp+dmg*k*A.zLeech);  // 좀비 굶주림
       if(A&&A.leech&&u.hp>0&&u.hp<u.max*.5){u.hp=Math.min(u.max,u.hp+dmg*k*A.leech);fxAt('heal',u.x,0,side)}  // 광전사: 체력 절반 아래면 피해의 15% 회복
@@ -1572,8 +1574,8 @@ function ability(d){
  if(d.kind==='garden')a.push(`씨앗 던지기: 맞은 적을 ${SEED_SLT}초 동안 ${Math.round((1-SEED_SLOW)*100)}% 느리게 합니다 (다시 맞으면 시간이 새로 시작됨)<br>둔화는 서로 겹치지 않고, 걸린 둔화 중 가장 센 것 하나만 적용됩니다`);
  if(d.kind==='boom')a.push(`부메랑 던지기: 적이 사거리 안에 들어오면 부메랑을 던집니다. 부메랑은 사거리보다 ${BM_EXTRA} 더 멀리 날아가며 닿는 적을 모두 관통합니다 (처음 맞은 적 100%, 그 뒤 적마다 10%씩 줄어들며 최소 50%). 돌아오는 부메랑도 관통하며, 다시 100%에서 시작해 적을 꿰뚫을 때마다 10%씩 줄어듭니다 (최소 50%). 날고 있는 적과 기지도 맞습니다<br>기다리기: 부메랑이 돌아올 때까지 던진 자리에 서서 기다리며, 받은 뒤 ${BM_CATCH}초 뒤 다시 던질 수 있습니다`);
  if(d.kind==='hunter')a.push(`덫 놓기 (${TRAP_CD}초마다): 인식거리 ${TRAP_R} 안에서 가장 앞에 있는 지상 적이 걸어올 자리에 덫을 깝니다. 사냥꾼마다 덫은 ${TRAP_N}개까지, ${TRAP_LIFE}초 동안 유지됩니다. 상대에게는 덫이 흐릿하게 보입니다<br>덫 발동: 덫을 밟은 적은 ${TRAP_SLT}초 동안 ${Math.round((1-TRAP_SLOW)*100)}% 느려지고, 사냥꾼이 사거리와 상관없이 사냥 화살로 ${TRAP_DMG} 피해(시대 배율 적용)를 줍니다<br>날고 있는 적(하피·드래곤)과 건물은 덫을 밟지 않습니다`);
- if(d.kind==='tamer')a.push(`늑대 기수: 늑대를 탄 채 활을 쏩니다<br>내리기: 지상 적이 ${DISMOUNT_R} 안으로 다가오면 한 번 내려서 엘프 기수(원거리)와 늑대(근접)로 나뉩니다. 체력은 그때 남은 비율대로 나뉩니다<br>늑대 돌진: 내리는 순간 늑대가 다가온 적에게 한 번 돌진해 물고 ${WOLF_PUSH}만큼 밀어냅니다 (첫 돌진 한 번만)`);
- if(d.kind==='tree')a.push(`뿌리내리기: 느리게 걷다가 적이 ${TREE_ROOT} 안에 오면 1.5초 동안 뿌리를 내립니다. 뿌리내린 동안은 건물이 되어 움직이지 않고, 밀치기·공포에 걸리지 않으며, 대포·투석기·드래곤에게 1.5배 피해를 받습니다. 3초 동안 주변 ${TREE_FAR} 안에 적이 없으면 뿌리를 거두고 다시 걷습니다<br>생명의 오라: 뿌리내린 동안 반경 ${TREE_R} 안의 아군은 초당 최대 체력의 ${TREE_HEAL*100}%를 회복하고, 아군 엘프의 회피 확률이 세계수 한 그루마다 5%씩 오릅니다 (최대 3중첩, 15% → 30%)<br>뿌리 공격 (${TREE_CD}초마다): 반경 ${TREE_R} 안의 가까운 적 3명 자리에서 땅을 뚫고 뿌리가 솟아 주변(22)에 공격력만큼 피해를 줍니다. 땅에서 올라오는 공격이라 날고 있는 적은 맞지 않습니다`);
+ if(d.kind==='tamer')a.push(`늑대 기수: 늑대를 탄 채 활을 쏩니다<br>내리기: 지상 적이 ${DISMOUNT_R} 안으로 다가오면 한 번 내려서 엘프 기수(원거리)와 늑대(근접)로 나뉩니다. 체력은 그때 남은 비율대로 나뉩니다<br>늑대 돌진: 내리는 순간 늑대가 다가온 적에게 한 번 돌진해 물고, 돌진하며 부딪친 지상 적을 모두 ${WOLF_PUSH}만큼 밀어냅니다 (공중 유닛 제외, 첫 돌진 한 번만)`);
+ if(d.kind==='tree')a.push(`뿌리내리기: 느리게 걷다가 적이 ${TREE_ROOT} 안에 오면 1.5초 동안 뿌리를 내립니다. 뿌리내린 동안은 건물이 되어 움직이지 않고, 밀치기·공포에 걸리지 않으며, 대포·투석기·드래곤에게 1.5배 피해를 받습니다. 3초 동안 주변 ${TREE_FAR} 안에 적이 없으면 뿌리를 거두고 다시 걷습니다<br>생명의 오라: 뿌리내린 동안 반경 ${TREE_R} 안의 아군은 초당 최대 체력의 ${TREE_HEAL*100}%를 회복하고, 아군 엘프의 치명타 확률이 세계수 한 그루마다 25%씩 오릅니다 (최대 3중첩, 75%). 치명타는 공격력의 1.5배 피해를 줍니다<br>뿌리 공격 (${TREE_CD}초마다): 반경 ${TREE_R} 안의 가까운 적 3명 자리에서 땅을 뚫고 뿌리가 솟아 주변(22)에 공격력만큼 피해를 줍니다. 땅에서 올라오는 공격이라 날고 있는 적은 맞지 않습니다`);
  if(d.cast)a.push(`범위 마법: 바닥에 범위 표시가 먼저 뜨고 ${d.cast}초 뒤 마법이 터집니다 (그 사이 피하면 안 맞습니다)`);
  if(d.kind==='summoner')a.push(`정령 소환: 근접 공격을 하는 정령 1마리(체력 ${SPIRIT.hp}, 공격력 ${SPIRIT.dmg}, 공격 간격 ${SPIRIT.cd}초)를 부릅니다. 정령이 쓰러지면 10초 뒤 다시 소환합니다. 정령은 회피하지 못하고, 정령술사가 쓰러지면 정령도 사라집니다`);
  if(siege(d))a.push('공성: 건물과 기지에 주는 피해가 1.5배입니다');
@@ -1686,7 +1688,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
  3:[['🧝','한눈에 보기',`${pc}<ul><li><b>회피와 긴 사거리</b>의 원거리 종족입니다. 모든 유닛이 15% 확률로 공격을 피합니다.</li><li>정령이 앞줄을 맡고, 장궁수·마법사가 뒤에서 쏩니다.</li><li>👍 강점: 강한 원거리 화력, 덩굴 속박</li><li>👎 약점: 체력이 낮아 앞줄(정령)이 무너지면 한꺼번에 위험해집니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (70골드): 사거리 200. 적이 바짝 붙으면 뒤로 빠르게 물러납니다.</li><li>${u(1)} (90골드): 정령을 불러 앞줄을 맡깁니다. 정령이 쓰러지면 10초 뒤 다시 소환합니다.</li><li>${u(2)} (150골드, 2시대): 0.6초 뒤 범위 45에 40 피해 폭발. 뭉친 적에게 강합니다.</li><li>${u(3)} (170골드, 3시대): 모든 아군에게 보호막(40×시대 배율)을 1.5초 동안 주고, 끝나면 8초 뒤 다시 줍니다.</li><li>${u(4)} (65골드): 씨앗으로 적을 2초 동안 30% 느리게 합니다.</li><li>${u(5)} (75골드): 적이 걸어올 자리에 덫을 깔고, 밟은 적을 느리게 한 뒤 사거리와 상관없이 사냥 화살을 꽂습니다.</li><li>${u(6)} (170골드, 2시대): 늑대를 타고 쏘다가 적이 붙으면 내려서 기수와 늑대로 나뉩니다. 엘프에게 없던 앞줄이 생깁니다.</li><li>${u(7)} (280골드, 3시대, 1그루): 뿌리를 내리면 주변 아군을 치유하고 회피를 25%로 올리며, 뿌리로 적 3명을 공격합니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 정령술사로 앞줄을 먼저 만들고, 장궁수를 뒤에 쌓습니다.</li><li><b>중반</b>: 2시대에 마법사를 더해 뭉친 적을 범위로 지웁니다.</li><li><b>후반</b>: 장로로 보호막을 돌리며 큰 싸움을 이깁니다.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>덩굴 속박</b> (45초): 모든 적이 3초 동안 움직이지 못합니다 (공격은 함). 적이 장궁수 사거리 안에 막 들어왔을 때, 또는 돌격하는 기사·고블린 떼에 쓰세요.</li><li><b>회피 15%</b>: 운에 따라 다르니 믿고 무리하지는 마세요.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>덩굴 속박</b> (35초): 모든 적이 3초 동안 움직이지 못합니다 (공격은 함). 적이 장궁수 사거리 안에 막 들어왔을 때, 또는 돌격하는 기사·고블린 떼에 쓰세요.</li><li><b>회피 15%</b>: 운에 따라 다르니 믿고 무리하지는 마세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 고블린 러시는 속박 + 장궁수로 막습니다.</li><li>${vs(0)}: 기사 돌격은 속박으로 끊으세요.</li><li>${vs(2)}: 단단한 기계는 마법사 범위로 보호막 체력을 깎으세요.</li><li>${vs(4)}: 작살병이 장궁수를 끌어가니, 정령을 앞에 두어 막으세요.</li></ul>`]],
  4:[['🧜','한눈에 보기',`${pc}<ul><li><b>밀물을 직접 켜고 끄는</b> 바다 종족입니다.</li><li>평소에는 썰물(이동 -20%, 받는 피해 -20%)로 버티다가, 🌊 밀물 부르기(T)로 밀물(공격 속도 +50%, 이동 +30%, 초당 5% 회복)을 켭니다.</li><li>👍 강점: 짧고 강한 한타, 회복</li><li>👎 약점: 밀물 게이지(7초)를 다 쓰면 7초 동안 썰물로 고정됩니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (65골드): 삼지창이 뒤의 적까지 꿰뚫는 앞줄.</li><li>${u(1)} (80골드): 멀리서 작살을 던지고, 8초마다 맞힌 적을 끌어옵니다. 적이 붙으면 작살로 찔러 1.5배 피해에 공격 속도 2배.</li><li>${u(2)} (140골드, 2시대): 물속에서는 무적으로 헤엄쳐 적 원거리 유닛 앞에서 튀어나와, 물귀신으로 그 적을 물속에 끌고 들어가 1.5초 기절시키고 때립니다. 주변에 적이 남아 있으면 물 위에서 계속 싸우고, 다시 잠수하면 물귀신이 다시 준비됩니다.</li><li>${u(3)} (200골드, 3시대): 촉수로 3명을 동시에 때리고, 공포로 반경 50 안의 적을 2초 동안 우왕좌왕하게 만듭니다.</li></ul>`],
@@ -1707,7 +1709,7 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
    return`<div class="isub"><div class="isubh">↳ ${d.name}의 하위 유닛 · ${d.name}가 직접 불러냄 (따로 생산 불가)</div><div class="iu"><div><div class="pic"><img src="${pxSrc('spirit')}" alt=""><b>🧚 정령</b><span class="stag">하위 유닛</span></div></div>
 <div><div class="st">${ss.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4><p>${d.name}가 전장에 나오면 1초 뒤 정령 1마리를 불러 앞줄을 맡깁니다.</p><p>정령이 쓰러지면 10초 뒤 다시 소환합니다. ${d.name}가 쓰러지면 정령도 사라집니다.</p><p>적이 정령을 처치하면 ${SPIRIT_GOLD}골드를 얻습니다 (거대 정령은 ${SPIRIT_GOLD*2}골드).</p><p>엘프 유닛이지만 회피는 하지 못합니다. 시대 배율이 적용됩니다.</p></div><div class="ab"><h4>✨ 관련 증강</h4>${sa.length?sa.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join(''):'<p>없음</p>'}</div></div></div></div></div>`})():'';
   const sub=(pic,nm,ss,ab)=>`<div class="isub"><div class="isubh">↳ ${d.name}의 하위 유닛 · 늑대에서 내리면 나뉨 (따로 생산 불가)</div><div class="iu"><div><div class="pic"><img src="${pxSrc(pic)}" alt=""><b>${nm}</b><span class="stag">하위 유닛</span></div></div><div><div class="st">${ss.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ab}</div><div class="ab"><h4>✨ 관련 증강</h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div></div>`;
-  const tmH=d.kind==='tamer'?sub('rider','🏹 엘프 기수',[['형태','하위 유닛 · 원거리'],['체력',RIDER.hp],['공격력',RIDER.dmg],['공격 간격',RIDER.cd+'초'],['사거리',RIDER.range],['이동속도',RIDER.speed]],'<p>늑대에서 내린 엘프입니다. 뒤에서 활을 쏩니다.</p><p>처치 보상은 70골드 기준으로 계산됩니다. 시대 배율이 적용됩니다.</p>')+sub('wolf','🐺 늑대',[['형태','하위 유닛 · 근접'],['체력',WOLF.hp],['공격력',WOLF.dmg],['공격 간격',WOLF.cd+'초'],['사거리',WOLF.range],['이동속도',WOLF.speed]],`<p>내리는 순간 다가온 적에게 한 번 돌진해 물고 ${WOLF_PUSH}만큼 밀어냅니다 (첫 돌진 한 번만).</p><p>앞줄에서 적을 막습니다. 회피는 하지 못합니다. 처치 보상은 100골드 기준입니다.</p>`):'';
+  const tmH=d.kind==='tamer'?sub('rider','🏹 엘프 기수',[['형태','하위 유닛 · 원거리'],['체력',RIDER.hp],['공격력',RIDER.dmg],['공격 간격',RIDER.cd+'초'],['사거리',RIDER.range],['이동속도',RIDER.speed]],'<p>늑대에서 내린 엘프입니다. 뒤에서 활을 쏩니다.</p><p>처치 보상은 70골드 기준으로 계산됩니다. 시대 배율이 적용됩니다.</p>')+sub('wolf','🐺 늑대',[['형태','하위 유닛 · 근접'],['체력',WOLF.hp],['공격력',WOLF.dmg],['공격 간격',WOLF.cd+'초'],['사거리',WOLF.range],['이동속도',WOLF.speed]],`<p>내리는 순간 다가온 적에게 한 번 돌진해 물고, 돌진하며 부딪친 지상 적을 모두 ${WOLF_PUSH}만큼 밀어냅니다 (공중 유닛 제외, 첫 돌진 한 번만).</p><p>앞줄에서 적을 막습니다. 회피는 하지 못합니다. 처치 보상은 100골드 기준입니다.</p>`):'';
   return`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b>${d.kind==='summoner'?'<span class="stag">🧚 정령 소환</span>':d.kind==='tamer'?'<span class="stag">🐺 늑대 기수</span>':''}</div></div>
 <div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>${spH}${tmH}`;};
   body=`<div class="ius"><div class="isk"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}</div>${f.units.map((d,j)=>j).filter(j=>f.units[j].age===ag).map(one).join('')}</div>`;
@@ -2377,7 +2379,7 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
    g.globalAlpha=.35*(1-q);g.lineWidth=1.5*s;g.beginPath();g.ellipse(x,y,R*q,R*.3*q,0,0,7);g.stroke();
    for(let i=0;i<8;i++){const a=i*Math.PI/4+now/2500,w=((now/900)+i*.37)%1;g.globalAlpha=.6*(1-w);g.fillStyle=i%2?'#86efac':'#bbf7d0';g.fillRect(x+Math.cos(a)*R-1.5*s,y+Math.sin(a)*R*.3-w*14*s-1.5*s,3*s,3*s)}
    g.restore()}
-  if(u.d.kind==='tree'&&(u.pzS??pzOf(u))>=2){const R=treeR(u)*k,q=(now/1800)%1;g.save();  // 뿌리내린 세계수: 생명의 오라 범위 (치유 + 회피)
+  if(u.d.kind==='tree'&&(u.pzS??pzOf(u))>=2){const R=treeR(u)*k,q=(now/1800)%1;g.save();  // 뿌리내린 세계수: 생명의 오라 범위 (치유 + 치명타)
    g.globalAlpha=.13;g.fillStyle='#22c55e';g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.fill();
    g.globalAlpha=.6;g.strokeStyle='#166534';g.lineWidth=3*s;g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.stroke();g.globalAlpha=.9;g.strokeStyle='#bef264';g.lineWidth=2*s;g.setLineDash([8*s,6*s]);g.lineDashOffset=-now/90;g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.stroke();g.setLineDash([]);
    g.globalAlpha=.4*(1-q);g.lineWidth=1.5*s;g.beginPath();g.ellipse(x,y,R*q,R*.3*q,0,0,7);g.stroke();
