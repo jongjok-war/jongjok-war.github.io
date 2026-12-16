@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.47';
+const VERSION='1.48';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -413,15 +413,15 @@ const F=[
   U('장로','🧙',3,170,150,15,160,18,1.5,36,{kind:'elder',fx:'wisp'}),
   U('부메랑꾼','🪃',1,65,70,4,110,22,.5,24,{kind:'boom'}),
   U('사냥꾼','🪤',1,75,65,14,140,24,1.4,24,{kind:'hunter',fx:'arrow'}),
-  U('조련사','🐺',2,140,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
+  U('조련사','🐺',2,100,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
   U('세계수','🌳',3,280,600,35,180,18,10,50,{kind:'tree',cap:3})]},
  {name:'어인족',px:'fic5',icon:'🧜',style:'밀물에 깨어나는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물 동안 모든 어인족 유닛은 초당 최대 체력의 2%를 회복하고 이동속도가 10% 오르며, 유닛마다 밀물일 때만 쓰는 추가 능력이 깨어납니다 (평소에는 기본 공격만). 밀물 게이지는 최대 10초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 7초 동안 밀물을 부를 수 없고, 잠김이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
   U('삼지창병','🔱',1,65,135,20,24,28,1.1,24,{kind:'trident'}),
   U('작살병','🎣',1,80,80,18,100,26,1,24,{kind:'harpoon',fx:'harp'}),
   U('심해 사냥꾼','🦈',2,130,170,30,24,24,1.2,26,{kind:'diver'}),
   U('크라켄','🐙',3,200,330,22,100,28,1.6,58,{kind:'kraken',reach:150}),
-  U('거북 방패병','🐢',1,70,190,12,24,24,1.1,28,{kind:'turtle'}),
-  U('뱀장어 술사','⚡',1,70,65,12,120,25,1.3,24,{kind:'eel',fx:'zap'}),
+  U('거북 방패병','🐢',1,70,170,10,24,24,1.3,28,{kind:'turtle'}),
+  U('뱀장어 술사','⚡',1,70,65,13,120,25,1.3,24,{kind:'eel',fx:'zap'}),
   U('심해 해신관','🌀',2,160,140,14,140,24,1.5,26,{kind:'vortex',fx:'bubble'}),
   U('세이렌','🎵',3,220,220,18,150,20,1.4,30,{kind:'siren',fx:'note',cap:3})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
@@ -1297,7 +1297,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
        bh.forEach((e,j)=>{onHit(e,pierceK(j+1));px=e.x});if(bh.length)S.shots.push({k:'pierce',a:from,b:px,r:0,t:FX.pierce,side})}
       return}
      let best=null,bd=1e9;for(const e of S.units)if(e.side!==side&&hit(e)){const q=Math.abs(e.x-tx);if(q<bd){bd=q;best=e}}
-     if(best&&bd<=best.d.size/2+8){onHit(best);if(d.kind==='eel'&&tideHi(S.p[side])){let pv=best;const dn=new Set([best.id]);for(let i=0;i<(A&&A.chainN||EEL_N);i++){let nx=null,nd=EEL_HOP+1;for(const e of S.units)if(e.side!==side&&hit(e)&&!dn.has(e.id)){const q=Math.abs(e.x-pv.x);if(q<nd){nd=q;nx=e}}if(!nx)break;dn.add(nx.id);S.shots.push({k:'chain',a:pv.x,b:nx.x,r:0,t:.3,d:.3,side});onHit(nx,SPLASH_K);pv=nx}}}else fxAt('miss',tx,0,side);  // 뱀장어 술사 밀물: 번개가 가까운 적에게 튐 (25%)  // 떨어진 자리에 적이 없으면 빗나감
+     if(best&&bd<=best.d.size/2+8){onHit(best);if(d.kind==='eel'&&tideHi(S.p[side])){let pv=best;const dn=new Set([best.id]);for(let i=0;i<(A&&A.chainN||EEL_N);i++){let nx=null,nd=EEL_HOP+1;for(const e of S.units)if(e.side!==side&&hit(e)&&!dn.has(e.id)){const q=Math.abs(e.x-pv.x);if(q<nd){nd=q;nx=e}}if(!nx)break;dn.add(nx.id);S.shots.push({k:'chain',a:pv.x,b:nx.x,r:0,t:.55,d:.55,side});onHit(nx,SPLASH_K);pv=nx}}}else fxAt('miss',tx,0,side);  // 뱀장어 술사 밀물: 번개가 가까운 적에게 튐 (25%)  // 떨어진 자리에 적이 없으면 빗나감
     };
     if(d.cast){  // 엘프 마법사: 바닥에 범위 표시가 먼저 뜨고, 잠시 뒤 마법이 터짐
      const bl=A&&A.blast;S.shots.push({k:bl?'runeB':'rune',a:tx,b:tx,r:splash,t:d.cast,d:d.cast,side});fxAt('cast',from,0,side);ev('w');  // 범위 표시: warning
@@ -1782,7 +1782,7 @@ const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
 const TOX_R=AUG_LIST.find(a=>a[5].spread)[5].spread;
 const WAVE_V=420,WAVE_K=SPLASH_K;  // 파동 이동 속도, 파동 피해 배율 (범위 공격과 같은 25%)
-const FX={zapHit:.35,noteHit:.4,chain:.3,reflect:.45,trapS:.6,fix:.6,steam:.8,empX:.7,nuke:1.9,rise:1,raise:.8,hitH:.35,necroHit:.4,head:.4,necro:.4,stuck:.8,rally:1,mflash:.45,hitR:.6,fear:.9,grab:.7,jav:.3,splash:.5,ink:.6,wave:1.1,tent:.35,rope:.4,harp:.3,bless:.8,eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
+const FX={zapHit:.35,noteHit:.4,chain:.55,reflect:.45,trapS:.6,fix:.6,steam:.8,empX:.7,nuke:1.9,rise:1,raise:.8,hitH:.35,necroHit:.4,head:.4,necro:.4,stuck:.8,rally:1,mflash:.45,hitR:.6,fear:.9,grab:.7,jav:.3,splash:.5,ink:.6,wave:1.1,tent:.35,rope:.4,harp:.3,bless:.8,eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
  g.fillStyle=fill;g.beginPath();g.ellipse(x,ground,Math.max(2,R),Math.max(1,R*.3),0,0,7);g.fill();
@@ -1981,8 +1981,14 @@ function fx(t,X,ground,s,k){
   g.fillStyle='#854d0e';g.fillRect(x-4*s,y-4*s,8*s,8*s);g.fillStyle='#fde047';g.fillRect(x-3*s,y-3*s,6*s,6*s);g.fillStyle='#fffbeb';g.fillRect(x-1*s,y-1*s,2*s,2*s);
   g.strokeStyle='#a5f3fc';g.lineWidth=1.5*s;g.beginPath();for(let i=0;i<3;i++){const a=performance.now()/60+i*2.1;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*7*s,y+Math.sin(a)*7*s)}g.stroke();g.lineWidth=1;
  }else if(t.k==='zapHit'){g.globalAlpha=1-p;g.strokeStyle='#fde047';g.lineWidth=2*s;g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+p,r1=(3+10*p)*s;g.moveTo(bx,y0);g.lineTo(bx+Math.cos(a)*r1*.5+2*s,y0+Math.sin(a)*r1*.5);g.lineTo(bx+Math.cos(a)*r1,y0+Math.sin(a)*r1)}g.stroke();g.globalAlpha=1;g.lineWidth=1;
- }else if(t.k==='chain'){  // 뱀장어 술사 밀물: 적에서 적으로 튀는 번개
-  g.globalAlpha=1-p*.7;const yy=y0-4*s,n=6;for(const [c,w] of [['#ca8a04',4*s],['#fde047',2.2*s],['#fffbeb',1*s]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(ax,yy);for(let i=1;i<n;i++){const q=i/n;g.lineTo(ax+(bx-ax)*q,yy+(((i*7919+Math.floor(performance.now()/50))%9)-4)*1.6*s)}g.lineTo(bx,yy);g.stroke()}g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='chain'){  // 뱀장어 술사 밀물: 적에서 적으로 튀는 번개 (v1.48: 더 굵고 밝게, 빛 번짐 + 양 끝 섬광)
+  const yy=y0+2*s,n=8,fl=Math.floor(performance.now()/45),al=(p<.15?1:1-(p-.15)/.85)*(fl%3?1:.75);g.save();g.globalAlpha=al;
+  const pts=[[ax,yy]];for(let i=1;i<n;i++){const q=i/n;pts.push([ax+(bx-ax)*q,yy+(((i*7919+fl*131)%11)-5)*2.2*s])}pts.push([bx,yy]);
+  g.lineCap='round';g.lineJoin='round';g.shadowColor='#7dd3fc';g.shadowBlur=10*s;
+  for(const [c,w] of [['rgba(30,58,138,.85)',7*s],['#facc15',4.5*s],['#fde047',2.6*s],['#ffffff',1.3*s]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const q of pts)g.lineTo(q[0],q[1]);g.stroke()}
+  g.shadowBlur=8*s;g.strokeStyle='#fef08a';g.lineWidth=1.5*s;for(let i=2;i<n-1;i+=2){const [x,y]=pts[i],dy=((i+fl)%2?1:-1)*7*s;g.beginPath();g.moveTo(x,y);g.lineTo(x+4*s,y+dy*.6);g.lineTo(x+2*s,y+dy);g.stroke()}  // 갈래 번개
+  g.shadowBlur=0;for(const [x,r] of [[ax,4],[bx,6]]){const rr=r*s*(1+.4*Math.sin(p*20));g.fillStyle='rgba(125,211,252,.55)';g.beginPath();g.arc(x,yy,rr*1.5,0,7);g.fill();g.fillStyle='#fef9c3';g.beginPath();g.arc(x,yy,rr*.7,0,7);g.fill()}  // 양 끝 섬광
+  g.restore();g.lineWidth=1;
  }else if(t.k==='bubble'){  // 심해 해신관: 물방울
   const x=lerp(p),y=y0-8*s-Math.sin(p*Math.PI)*16*s;for(let i=1;i<4;i++){g.globalAlpha=.45-i*.12;g.fillStyle='#7dd3fc';const xx=lerp(Math.max(0,p-i*.07));g.beginPath();g.arc(xx,y,2.5*s,0,7);g.fill()}g.globalAlpha=1;
   g.fillStyle='#1e40af';g.beginPath();g.arc(x,y,5*s,0,7);g.fill();g.fillStyle='#38bdf8';g.beginPath();g.arc(x,y,4*s,0,7);g.fill();g.fillStyle='#e0f2fe';g.fillRect(x-2*s,y-3*s,2*s,2*s);
@@ -2300,8 +2306,8 @@ eel:["................", ".......CC.......", "......CttC......", ".....CtktkC...
 eel_cast:["..........j.j...", ".......CC..jyj..", "......CttC.yjyj.", ".....CtktkCjyj..", ".....Ctttttty...", "......tTtTtt....", "......TtT.......", "....CCCtCC......", "...tCCCCCCt.....", "...t.CCyCC......", "...t.CCCCC......", "....ttttttt.....", ".....tt.tt......", ".....tt.tt......", "....cTT.TTc.....", "................"],
 vortex:["...........c....", "......BBB..cj...", ".....BBBBB.jc...", "....BBtktkBc....", "....BBtttttc....", ".....BtTtTtn....", "....BBBtBB.n....", "...BBCBBBCB.n...", "...BCCBBBCCBn...", "...BBCBBBCBBn...", "...BBBBBBBBB.n..", "..BBBBBBBBBBBn..", "..BCBBBBBBBCB.n.", "..BBBBBBBBBBB...", "...tt....tt.....", "................"],
 vortex_cast:["............jc..", "......BBB..cjcj.", ".....BBBBB..cj..", "....BBtktkB.n...", "....BBttttt.n...", ".....BtTtTttn...", "....BBBtBBttn...", "...BBCBBBCB.n...", "...BCCBBBCCB.n..", "...BBCBBBCBB.n..", "...BBBBBBBBB.n..", "..BBBBBBBBBBB...", "..BCBBBBBBBCB...", "..BBBBBBBBBBB...", "...tt....tt.....", "................"],
-siren:["......ppp.........", ".....ppppp........", "....pptttpp.......", "....pptktkp.......", "...ppptttttp......", "...pp.tqtt.p..YY..", "..ppp.ttt.pp.YdY..", "..pp.cccccp.YdddY.", "..p.tcccccttYdYdY.", "..p.t.ccc...YdYdY.", "......ttt....YdY..", ".....tTtTt....Y...", "....tTtTtTt.......", "...ttTtTtTtt......", "..cttTtTtTttc.....", ".cc..ttttt..cc....", "..........c.......", ".................."],
-siren_sing:["......ppp.......w.", ".....ppppp.....ww.", "....pptttpp...w...", "....pptktkp..ww...", "...ppptttttp......", "...pp.tktt.p..YY..", "..ppp.ttt.pp.YdY..", "..pp.cccccpttYdddY", "..p.tcccccttYdYdY.", "..p.t.ccc...YdYdY.", "......ttt....YdY..", ".....tTtTt....Y...", "....tTtTtTt.......", "...ttTtTtTtt......", "..cttTtTtTttc.....", ".cc..ttttt..cc....", "..........c.......", ".................."],
+siren:["......ppp.........", ".....ppppp........", "....pptttpp.......", "....pptktkp.......", "...ppptttttp......", "...pp.tqtt.p..YY..", "..ppp.ttt.pp.YdY..", "..pp.cccccp.YdddY.", "..p.tcccccttYdYdY.", "..p.t.ccc...YdYdY.", "......ttt....YdY..", ".....tTtTt....Y...", "....tTtTtTt.......", "...ttTtTtTtt......", "..cttTtTtTttc.....", ".cc..ttttt..cc....", "..................", ".................."],
+siren_sing:["......ppp.......w.", ".....ppppp.....ww.", "....pptttpp...w...", "....pptktkp..ww...", "...ppptttttp......", "...pp.tktt.p..YY..", "..ppp.ttt.pp.YdY..", "..pp.cccccpttYdddY", "..p.tcccccttYdYdY.", "..p.t.ccc...YdYdY.", "......ttt....YdY..", ".....tTtTt....Y...", "....tTtTtTt.......", "...ttTtTtTtt......", "..cttTtTtTttc.....", ".cc..ttttt..cc....", "..................", ".................."],
 kraken:["......h......hh......h......", ".....hA.....hAAh.....Ah.....", ".....hAh...hPPPPh...hAh.....", "......hPhhPPppppPPhhPh......", "....hhPPPppZpzzpZppPPPhh....", "...hPPpppppZppppZpppppPPh...", "...PpkyYkppppppppppkYykpP...", "..hPpkYYkpkyykkyykpkYYkpPh..", "..hPPppppppkYkkYkppppppPPh..", "..hPpkyYkppppppppppkYykpPh..", "...hPPpppZhhZhhZhhZpppPPh...", "....hPPZPPPPPPPPPPPPZPPh....", "....PVVvVVvVVkkVVvVVvVVP....", "...VvVvVvVvVkkkkVvVvVvVvV...", "...VvVVvVVvVkeekVvVVvVVvV...", "..VvVvVVvVVvkkkkvVVvVVvVvV..", "..VvV.VvVVvVVkkVVvVVvV.VvV..", ".VvV.VvV.VvVVvvVVvV.VvV.VvV.", ".VvV.VvV.VvV.VV.VvV.VvV.VvV.", ".Vv..VvV..VvV..VvV..VvV..vV.", "VvV..Vv...Vv....vV...vV..VvV", "Vv..VvV..VvV....VvV..VvV..vV", "Vv..Vv...Vv......vV...vV..vV", ".vV..vV...vV....Vv...Vv..Vv.", ".Vv..Vv...Vv....vV...vV..vV.", "PVvP.vVP..vVP..PVv..PVv.PvVP", "PPPP.PPPP.PPPPPPPP.PPPP.PPPP"],
 kraken_atk:["..........h......hh......h..........", ".........hA.....hAAh.....Ah.........", ".........hAh...hPPPPh...hAh.........", "..........hPhhPPppppPPhhPh..........", "........hhPPPppZpzzpZppPPPhh........", ".......hPPpppppZppppZpppppPPh.......", ".......PpkyYkppppppppppkYykpP.......", "......hPpkYYkpkyykkyykpkYYkpPh......", "......hPPppppppkYkkYkppppppPPh......", "......hPpkyYkppppppppppkYykpPh......", ".......hPPpppZhhZhhZhhZpppPPh.......", "........hPPZPPPPPPPPPPPPZPPh........", "........PVVvVVvVVkkVVvVVvVVP........", ".......VvVvVvVvVewwkVvVvVvVvV.......", ".......VvVVvVVvVeeeeVvVVvVVvV.......", "......VvVvVVvVVvkweevVVvVVvVvV......", "......VvV.VvVVvVVkkVVvVvVVvVvV......", ".....VvV.VvV.VvVVvvVVVvVvVvVVvVvV...", ".....VvV.VvV.VvV.VV.Vv.VvV..VvVVvVvp", ".....Vv..VvV..VvV..VvV..vV.....VvVpp", "....VvV..Vv...Vv....vV..Vv.......p..", "....Vv..VvV..VvV....VvV..VvV..vV....", "....Vv..Vv...Vv......vV...vV..vV....", ".....vV..vV...vV....Vv...Vv..Vv.....", ".....Vv..Vv...Vv....vV...vV..vV.....", "....PVvP.vVP..vVP..PVv..PVv.PvVP....", "....PPPP.PPPP.PPPPPPPP.PPPP.PPPP...."],
 kraken_grab:["..........h......hh......h.....ppV..", ".........hA.....hAAh.....Ah..pVvvV..", ".........hAh...hPPPPh...hAh..Vv.vV..", "..........hPhhPPppppPPhhPh......vV..", "........hhPPPppZpzzpZppPPPhh....Vv..", ".......hPPpppppZppppZpppppPPh..vV...", ".......PpkyYkppppppppppkYykpP..Vv...", "......hPpkYYkpkyykkyykpkYYkpPhVvV...", "......hPPppppppkYkkYkppppppPPhVv....", "......hPpkyYkppppppppppkYykpPVvV....", ".......hPPpppZhhZhhZhhZpppPPhVv.....", "........hPPZPPPPPPPPPPPPZPPhVvV.....", "........PVVvVVvVVkkVVvVVvVVVvV......", ".......VvVvVvVvVewwkVvVvVvVvV.......", ".......VvVVvVVvVeeeeVvVVvVvVV.......", "......VvVvVVvVVvkweevVVvVvVvvV......", "......VvV.VvVVvVVkkVVvVVvV..........", ".....VvV.VvV.VvVVvvVVvVVv...........", ".....VvV.VvV.VvV.VV.VvV.vV..........", ".....Vv..VvV..VvV..VvV..Vv..........", "....VvV..Vv...Vv....vV...vV.........", "....Vv..VvV..VvV....VvV.............", "....Vv..Vv...Vv......vV...vV..vV....", ".....vV..vV...vV....Vv...Vv..Vv.....", ".....Vv..Vv...Vv....vV...vV..vV.....", "....PVvP.vVP..vVP..PVv..PVv.PvVP....", "....PPPP.PPPP.PPPPPPPP.PPPP.PPPP...."],
