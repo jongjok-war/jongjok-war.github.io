@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.50';
+const VERSION='1.51';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -388,7 +388,7 @@ const F=[
   U('머스킷병','🔫',1,85,70,13,170,24,.8,24,{kind:'musket',fx:'musket',ammo:5,rl:2,hum:1}),
   U('투석기','🪨',2,180,220,40,190,14,3.2,36,{kind:'cata',splash:35,fx:'rock',minR:60}),
   U('군주','👑',3,240,330,30,28,15,1.3,32,{kind:'lord',hum:1})]},
- {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:30,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'아군 유닛이 4마리 쓰러질 때마다 4번째로 쓰러진 자리에서 💀 해골(하위 유닛)이 일어나 싸웁니다 (해골은 세지 않음. 해골은 피해량과 상관없이 3대를 맞으면 쓰러짐, 공격력은 고블린과 같음)',units:[
+ {name:'몬스터',px:'fic1',icon:'👹',style:'싸고 빠른 물량',base:'🌋',skill:'광폭화',skillCd:40,skillDesc:'7초 동안 내 유닛의 이동·공격 속도가 1.4배가 됩니다',passive:'아군 유닛이 4마리 쓰러질 때마다 4번째로 쓰러진 자리에서 💀 해골(하위 유닛)이 일어나 싸웁니다 (해골은 세지 않음. 해골은 피해량과 상관없이 3대를 맞으면 쓰러짐, 공격력은 고블린과 같음)',units:[
   U('고블린','👺',1,35,70,14,22,50,.9,22),
   U('독침꾼','🦂',1,60,65,9,115,45,1.1,24,{poison:{dps:8,dur:2},fx:'dart'}),
   U('트롤','👹',2,150,400,25,28,22,1.5,40,{kind:'troll'}),
@@ -737,10 +737,10 @@ function nukeGo(side){const dir=side?-1:1,bx=side?W-30:30,ex=side?60:W-60;
   S.zones.push({x:tx,r:FALL_R,t:FALL_T,dps:FALL_DPS*m,side,src,rad:1});S.shots.push({k:'fallout',a:tx,b:tx,r:FALL_R,t:FALL_T,d:FALL_T,side});sweep()}})}
 // 사냥꾼 덫: 지상 적의 앞발이 덫에 닿으면 발동. 3초 40% 둔화 + 덫을 깐 사냥꾼이 사거리와 상관없이 사냥 화살(40)
 // 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 10%씩 줄어듦), 돌아올 때도 100%에서 시작해 10%씩 줄어듦 
-// 소용돌이: 적 진영 쪽으로 천천히 움직이며 닿은 지상 적을 가운데로 끌어당기고 초당 피해
+// 소용돌이: 세운 자리에 머물며 닿은 적(하늘 유닛 포함)을 가운데로 끌어당기고 초당 피해
 function vxStep(dt){if(!S.vx||!S.vx.length)return;
  for(const v of S.vx){v.t-=dt;v.sh.a=v.sh.b=v.x;v.sh.t=Math.max(0,v.t);
-  DOT=dt;for(const e of S.units)if(e.side!==v.side&&hit(e)&&!air(e)&&!hiF(e)&&!e.d.wall&&Math.abs(e.x-v.x)<=v.r+e.d.size/2){if(!bld(e)&&!imm(e)){const q=v.x-e.x;e.x+=Math.sign(q)*Math.min(Math.abs(q),VX_PULL*dt)}hurt(e,v.dps*dt*(e.id===v.main?1:SPLASH_K),v.src)}DOT=0}  // 범위 공격 규칙: 처음 노린 적 100%, 나머지 25%
+  DOT=dt;for(const e of S.units)if(e.side!==v.side&&hit(e)&&!e.d.wall&&Math.abs(e.x-v.x)<=v.r+e.d.size/2){if(!bld(e)&&!imm(e)){const q=v.x-e.x;e.x+=Math.sign(q)*Math.min(Math.abs(q),VX_PULL*dt)}hurt(e,v.dps*dt*(e.id===v.main?1:SPLASH_K),v.src)}DOT=0}  // 범위 공격 규칙: 처음 노린 적 100%, 나머지 25%
  S.vx=S.vx.filter(v=>v.t>0)}
 function volley(u){const side=u.side,dir=side?-1:1,src={side,ui:u.ui,u};  // 장궁수 빠른 발놀림: 뒤로 대쉬하며 앞쪽 적에게 화살 3발 (공격력의 50%씩)
  for(let i=0;i<VOLLEY_N;i++)S.proj.push({t:.08+i*.16,f:()=>{if(u.hp<=0||!S.units.includes(u)||u.stunT>0)return;let b=null,bd=1e9;
@@ -1204,7 +1204,7 @@ function step(dt){
   // 장궁수: 적이 바짝 다가오면 다음 화살을 기다리는 동안 뒤로 물러남
   if(d.kind==='longbow'&&!rooted&&u.stepT<=0&&target&&!target.d.wall&&best<45){const lim=uside?W-70:70;
    if((u.x-lim)*dir>10){u.stepT=A&&A.stepCd||5;u.back=100;S.shots.push({k:'dash',a:u.x,b:Math.max(70,Math.min(W-70,u.x-dir*100)),r:0,t:FX.dash,side:uside});ev('d');if(A&&A.volley)volley(u);continue}}
-  if(d.kind==='vortex'){u.vxT=(u.vxT??2)-dt;if(u.vxT<=0){u.vxT=.5;if(tide>0&&!(u.empT>0)&&!rooted){let c=null,cg=1e9;for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&!hiF(e)&&!e.d.wall&&!bld(e)&&(e.x-u.x)*dir>-(e.d.size+d.size)/2){const g2=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g2<=range&&g2<cg){cg=g2;c=e}}
+  if(d.kind==='vortex'){u.vxT=(u.vxT??2)-dt;if(u.vxT<=0){u.vxT=.5;if(tide>0&&!(u.empT>0)&&!rooted){let c=null,cg=1e9;for(const e of S.units)if(e.side!==uside&&hit(e)&&!e.d.wall&&!bld(e)&&(e.x-u.x)*dir>-(e.d.size+d.size)/2){const g2=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g2<=range&&g2<cg){cg=g2;c=e}}
    if(c){u.vxT=VX_CD;u.castT=.6;const A2=A,dur=A2&&A2.vxDur||VX_DUR,r=A2&&A2.vxR||VX_R,sh={k:'vort',a:c.x,b:c.x,r,t:dur,d:dur,side:uside};S.shots.push(sh);ev('w');
     (S.vx||(S.vx=[])).push({x:c.x,side:uside,t:dur,r,main:c.id,dps:VX_DPS*mult(S.p[uside].age)*cryOf(u),src:{side:uside,ui:u.ui,u},sh})}}}}  // 심해 해신관 밀물: 맨 앞 적 자리에 소용돌이
   if(d.kind==='kraken'&&!(u.grabT>0)&&!(u.empT>0)&&tide>0){  // 크라켄 공포: 기본 사거리의 1.5배 안의 가장 가까운 적을 중심으로 반경 50 안의 적에게 공포 2초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
@@ -1644,7 +1644,7 @@ function ability(d){
  if(d.kind==='kraken')a.push('촉수 공격: 사거리(100) 안에 적이 들어오면, 앞쪽 150 안의 가까운 적 3명의 발밑에서 촉수가 솟아 동시에 때립니다 (하늘 유닛도 닿음). 자기 뒤에 있는 적은 공격하지 않습니다<br>🌊 밀물일 때만 — 공포 (공포가 끝나고 7초 뒤 다시 사용): 기본 사거리의 1.5배(150) 안에서, 앞쪽에 있는 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 2초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
  if(d.kind==='turtle')a.push(`등껍질 방패: 원거리 유닛의 기본 공격(투사체·마법진·포탄 포함, 특수기 제외)으로 받는 피해가 ${TURT_SELF*100}% 줄어듭니다. 뒤쪽 ${TURT_R} 안에 있는 아군도 원거리 피해를 ${TURT_ALLY*100}% 덜 받습니다 (방패병이 여럿이어도 가장 센 효과 하나만)<br>🌊 밀물일 때만: 반사 — 막아낸 원거리 피해의 ${TURT_REF*100}%를 쏜 적에게 그대로 돌려줍니다`);
  if(d.kind==='eel')a.push(`전기 구슬: 멀리서 전기 구슬을 던져 한 명을 맞힙니다<br>🌊 밀물일 때만: 연쇄 번개 — 맞은 적에게서 번개가 ${EEL_HOP} 안의 가까운 적 ${EEL_N}명에게 차례로 튀어 25% 피해를 주고(범위 공격 규칙), 번개에 맞은 적은 모두 2초 동안 ${Math.round((1-EEL_SLOW)*100)}% 느려집니다`);
- if(d.kind==='vortex')a.push(`물방울: 멀리서 물방울을 쏩니다<br>🌊 밀물일 때만 — 소용돌이 (${VX_CD}초마다): 사거리 안 맨 앞의 지상 적 자리에 물 소용돌이를 세웁니다. 소용돌이는 ${VX_DUR}초 동안 처음 세운 자리에 그대로 머물며, 반경 ${VX_R} 안의 지상 적을 가운데로 끌어당기고, 처음 노린 적에게는 초당 ${VX_DPS}, 나머지 적에게는 25%(범위 공격 규칙) 피해를 줍니다 (시대 배율 적용, 하늘 유닛·건물은 끌려오지 않음)`);
+ if(d.kind==='vortex')a.push(`물방울: 멀리서 물방울을 쏩니다<br>🌊 밀물일 때만 — 소용돌이 (${VX_CD}초마다): 사거리 안 맨 앞의 적(하늘 유닛 포함) 자리에 물 소용돌이를 세웁니다. 소용돌이는 ${VX_DUR}초 동안 처음 세운 자리에 그대로 머물며, 반경 ${VX_R} 안의 적을 가운데로 끌어당기고, 처음 노린 적에게는 초당 ${VX_DPS}, 나머지 적에게는 25%(범위 공격 규칙) 피해를 줍니다 (시대 배율 적용, 하늘 유닛도 맞고 끌려옴, 건물은 끌려오지 않음)`);
  if(d.kind==='siren')a.push(`치유의 노래: 범위 ${SIREN_R} 안의 아군 어인족은 초당 최대 체력의 ${SIREN_HEAL*100}%를 회복합니다 (세이렌 2마리까지 겹쳐 최대 4%, 회복의 노래 증강이면 최대 7%)<br>🌊 밀물일 때: 치유의 노래는 그대로 이어지고, 전투의 노래가 함께 울려 범위 안 아군의 공격 속도가 30%, 이동속도가 20% 오릅니다 (전투의 노래는 겹치지 않음, 머리 위 금빛 음표)`);
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
@@ -1730,7 +1730,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
  1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 35골드로 가장 싼 유닛입니다.</li><li>아군이 4마리 쓰러질 때마다 4번째 자리에서 해골(피해량과 상관없이 3대 맞으면 쓰러짐)이 일어나 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (35골드): 빠른 소모품 앞줄. 쉬지 않고 계속 보내 상대를 바쁘게 만듭니다.</li><li>${u(1)} (60골드): 사거리 115. 맞은 적은 2초 동안 초당 8 독 피해를 받습니다.</li><li>${u(2)} (150골드, 2시대): 체력 400의 든든한 앞줄. 체력 20% 이하 적을 한 번 잡아먹고 회복합니다.</li><li>${u(3)} (220골드, 3시대): 범위 50 불을 뿜고, 싸우는 중 5초씩 날아올라 근접 공격을 피합니다. 건물·기지에 1.5배.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 시작부터 고블린과 독침꾼을 계속 보내 상대가 수입 증가나 시대 발전을 못 하게 압박합니다.</li><li><b>중반</b>: 상대가 버티면 2시대로 올려 트롤을 앞줄로 세웁니다.</li><li><b>후반</b>: 드래곤으로 뒷줄과 기지를 태웁니다.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 아군이 4마리 쓰러질 때마다 4번째 자리에서 해골 1마리가 일어납니다. 싸고 많이 뽑는 몬스터일수록 해골도 자주 나옵니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (40초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 아군이 4마리 쓰러질 때마다 4번째 자리에서 해골 1마리가 일어납니다. 싸고 많이 뽑는 몬스터일수록 해골도 자주 나옵니다.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비를 쓴 직후 40초가 기회입니다. 그때 몰아치세요.</li><li>${vs(2)}: 전투봇·중장갑봇의 범위 피해에 고블린이 녹으니, 트롤을 앞세우세요.</li><li>${vs(3)}: 마법사 범위를 조심하고, 빠른 고블린으로 장궁수를 덮치세요.</li><li>${vs(4)}: 어인족은 밀물이 켜져야 강해지니, 밀물이 잠겼을 때 몰아치세요.</li></ul>`]],
  2:[['🤖','한눈에 보기',`${pc}<ul><li><b>비싸고 단단한 정예</b> 종족입니다.</li><li>모든 유닛 체력의 절반이 보호막 체력(파란색)이라 싸움 사이에 다시 차오릅니다. 대신 일반 체력은 회복되지 않습니다.</li><li>👍 강점: 오래 버티는 앞줄, 범위 피해가 많음</li><li>👎 약점: 비싸서 숫자가 적고, 한 번 깎인 일반 체력은 돌아오지 않습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (80골드): 근접 범위 공격(35). 고블린 같은 물량을 잘 지웁니다.</li><li>${u(1)} (95골드): 사거리 140의 원거리 딜러.</li><li>${u(2)} (210골드, 2시대): 주변 50 안 아군이 받을 피해를 대신 맞는 방패. 범위 55 공격도 합니다.</li><li>${u(3)} (250골드, 3시대): 사거리 170, 범위 40. 🚀 터렛 변신(T)을 하면 사거리가 50 늘고 건물로 취급됩니다.</li></ul>`],
