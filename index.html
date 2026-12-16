@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.49';
+const VERSION='1.50';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -468,7 +468,7 @@ const AUG_LIST=[
  [0,7,'빠른 진군','🥁','사기 증가를 8초가 아니라 5초마다 외칩니다',{morCd:5}],
  [0,7,'결사 항전','🛡️','사기 증가를 받은 아군이 받는 피해가 10% 줄어듭니다 (사기 겹 수나 군주 수와 상관없이 10%, 중첩되지 않음)',{morDR:.1}],
  [1,0,'약탈자','💰','공격할 때마다 4골드를 더 얻습니다',{hitGold:4}],
- [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다 (추가 고블린은 체력·공격력이 2/3)',{twin:1}],
+ [1,0,'쌍둥이','👯','뽑을 때마다 항상 한 마리가 더 나옵니다 (추가 고블린은 체력 1/2, 공격력 2/3)',{twin:1}],
  [1,1,'맹독','🧪','중독 피해가 2배가 되고, 중독된 적 주변(반경 35)의 적도 같은 독 피해를 받습니다',{poisonMul:2,spread:35,popHit:1}],
  [1,1,'꼬리 강화','🦯','사거리가 25 늘어나고 (115 → 140), 사거리 안에서 아직 중독되지 않은 적을 먼저 노립니다 (모두 중독됐으면 가장 앞의 적)',{rangeAdd:25,poisonFirst:1,popShoot:1}],
  [1,2,'재생','💚','초당 최대 체력의 5%를 회복합니다',{regen:.05}],
@@ -721,7 +721,7 @@ function command(side,cmd){
  p.gold-=cost;const x0=side?W-70:70;spawn(side,d,x0);
  const a=AUG[p.aug[cmd]];
  if(a&&a.costSub)fxAt('pop',x0,a.id,side);
- if(a&&a.twin&&Math.random()<a.twin){const tw=spawn(side,d,side?W-45:45);tw.hp*=2/3;tw.max*=2/3;tw.dmg*=2/3;fxAt('pop',x0,a.id,side)}  // 쌍둥이: 추가로 나온 쪽은 체력·공격력 2/3
+ if(a&&a.twin&&Math.random()<a.twin){const tw=spawn(side,d,side?W-45:45);tw.hp*=1/2;tw.max*=1/2;tw.dmg*=2/3;fxAt('pop',x0,a.id,side)}  // 쌍둥이: 추가로 나온 쪽은 체력 1/2, 공격력 2/3
  return true;
 }
 // 핵미사일 발사: 기지 뚜껑이 열리고 미사일이 위로 날아간 뒤, 가장 앞의 적 자리로 곧게 떨어짐
