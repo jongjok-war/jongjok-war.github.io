@@ -180,7 +180,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 <div class="card"><button data-f="2"><span class="big"><img class="pxi" data-px="fic2" alt=""><b>기계</b></span>비싸고 단단한 정예<br>전투봇 · 드론 → 중장갑봇 → 미사일봇<br>근접 유닛도 주변을 함께 공격<br>특수: 보호막 (3초, 받는 피해 55% 감소)<br>고유: 체력 50%가 재생되는 보호막</button><button class="more" data-more="2">더보기</button></div>
 <div class="card"><button data-f="3"><span class="big"><img class="pxi" data-px="fic3" alt=""><b>엘프</b></span>회피와 정밀한 원거리<br>장궁수 · 정령술사 → 마법사 → 장로<br>장로: 모든 아군에게 보호막 (최대 3겹)<br>특수: 덩굴 속박 (적 전체 3초 묶기)<br>고유: 모든 공격을 15% 확률로 회피</button><button class="more" data-more="3">더보기</button></div>
 
-<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물과 썰물을 타는 바다 종족<br>삼지창병 · 작살병 → 심해 사냥꾼 → 크라켄<br>작살병: 적을 끌어당김 · 심해 사냥꾼: 물귀신<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 7초 게이지)</button><button class="more" data-more="4">더보기</button></div>
+<div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인족</b></span>밀물에 깨어나는 바다 종족<br>밀물을 켜면 유닛마다 숨은 능력 발동<br>거북 방패병 · 전기뱀장어 · 소용돌이 · 세이렌<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 10초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -375,7 +375,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.44';
+const VERSION='1.45';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -415,11 +415,15 @@ const F=[
   U('사냥꾼','🪤',1,75,65,14,140,24,1.4,24,{kind:'hunter',fx:'arrow'}),
   U('조련사','🐺',2,140,220,22,160,35,1.4,34,{kind:'tamer',fx:'arrow'}),
   U('세계수','🌳',3,280,600,35,180,18,10,50,{kind:'tree',cap:3})]},
- {name:'어인족',px:'fic5',icon:'🧜',style:'밀물과 썰물을 타는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'평소에는 썰물: 이동속도 20% 감소, 받는 피해 20% 감소. 🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 밀물: 공격 속도 50% 증가, 이동속도 30% 증가, 초당 최대 체력의 5% 회복. 밀물 게이지는 최대 7초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 7초 동안 밀물을 부를 수 없고(썰물 고정), 고정이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
-  U('삼지창병','🔱',1,65,135,20,24,26,1.1,24,{kind:'trident'}),
-  U('작살병','🎣',1,80,80,18,100,24,1,24,{kind:'harpoon',fx:'harp'}),
-  U('심해 사냥꾼','🦈',2,130,170,30,24,22,1.2,26,{kind:'diver'}),
-  U('크라켄','🐙',3,200,330,22,100,28,1.6,58,{kind:'kraken',reach:150})]},
+ {name:'어인족',px:'fic5',icon:'🧜',style:'밀물에 깨어나는 바다 종족',base:'🐚',skill:'해일',skillCd:50,skillDesc:'큰 파도가 적 진영까지 밀려가며, 파도에 맞은 아군은 체력을 50% 회복하고, 맞은 적은 뒤로 크게 밀려나 5초 동안 이동속도가 50% 느려집니다 (피해는 없음)',passive:'🌊 밀물 부르기 버튼(T)으로 밀물을 켜고 끌 수 있습니다. 모든 어인족 유닛은 밀물일 때만 쓰는 추가 능력이 있습니다 (평소에는 기본 공격만). 밀물 게이지는 최대 10초로, 밀물 동안 줄고 끄면 1초에 1초씩 다시 찹니다. 게이지를 다 쓰면 7초 동안 밀물을 부를 수 없고, 잠김이 풀리면 게이지가 가득 찬 채로 돌아옵니다',units:[
+  U('삼지창병','🔱',1,65,135,20,24,28,1.1,24,{kind:'trident'}),
+  U('작살병','🎣',1,80,80,18,100,26,1,24,{kind:'harpoon',fx:'harp'}),
+  U('심해 사냥꾼','🦈',2,130,170,30,24,24,1.2,26,{kind:'diver'}),
+  U('크라켄','🐙',3,200,330,22,100,28,1.6,58,{kind:'kraken',reach:150}),
+  U('거북 방패병','🐢',1,70,190,12,24,24,1.1,28,{kind:'turtle'}),
+  U('전기뱀장어 술사','⚡',1,70,65,12,120,25,1.3,24,{kind:'eel',fx:'zap'}),
+  U('소용돌이 주술사','🌀',2,160,140,14,140,24,1.5,26,{kind:'vortex',fx:'bubble'}),
+  U('세이렌','🎵',3,230,220,18,150,20,1.4,30,{kind:'siren',fx:'note',cap:3})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
@@ -526,7 +530,15 @@ const AUG_LIST=[
  [3,6,'우두머리 늑대','🐺','늑대의 체력이 50% 늘고, 첫 돌진으로 부딪친 적들을 2배(60) 밀어냅니다',{wolfHp:1.5,wolfPush:60}],
  [3,6,'함께 사냥','🏹','늑대가 최근 3초 안에 문 적에게 기수가 주는 피해가 30% 늘어납니다',{pack:1.3}],
  [3,7,'깊은 뿌리','🌲','세계수의 체력이 50% 늘어납니다',{hpMul:1.5}],
- [3,7,'생명의 샘','💧','뿌리내린 세계수의 회복량이 초당 3%가 되고, 오라 범위가 220으로 넓어집니다',{lifeK:.03,lifeR:220}]];
+ [3,7,'생명의 샘','💧','뿌리내린 세계수의 회복량이 초당 3%가 되고, 오라 범위가 220으로 넓어집니다',{lifeK:.03,lifeR:220}],
+ [4,4,'넓은 등껍질','🛡️','뒤쪽 아군을 지켜 주는 범위가 130으로 넓어지고(기본 80), 아군이 받는 원거리 피해 감소가 30%가 됩니다(기본 20%)',{shR:130,shAlly:.3}],
+ [4,4,'단단한 등껍질','🐢','체력이 35% 늘어납니다',{hpMul:1.35}],
+ [4,5,'과충전','⚡','밀물일 때 번개가 4명까지 더 튑니다 (기본 2명)',{chainN:4}],
+ [4,5,'감전','💫','공격할 때마다 15% 확률로 맞은 적을 0.6초 기절시킵니다',{stun:{chance:.15,dur:.6}}],
+ [4,6,'거대 소용돌이','🌀','소용돌이 반경이 90으로 커집니다 (기본 60)',{vxR:90}],
+ [4,6,'긴 소용돌이','⏳','소용돌이가 5초 동안 이어집니다 (기본 3초)',{vxDur:5}],
+ [4,7,'깊은 노래','🎶','노래 범위가 220으로 넓어집니다 (기본 150)',{sirR:220}],
+ [4,7,'회복의 노래','💗','범위 안 아군 회복량이 초당 3.5%가 됩니다 (기본 2%)',{sirHeal:.035}]];
 const AUG=AUG_LIST.map(([f,u,name,icon,desc,fx],id)=>({id,f,u,name,icon,desc,...fx}));
 const AUG_EVERY=120,AUG_FIRST=90;  // 증강 주기(초): 첫 증강은 1분 30초, 그 뒤로 2분마다
 const costOf=(side,i)=>{const p=S.p[side],d=F[p.f].units[i],a=AUG[p.aug[i]];return d.cost-(a&&a.costSub||0)};
@@ -553,13 +565,22 @@ const pkMy=f=>dkPk(f,myDk(f));
 const MOR_DUR=10,MOR_CD=8;  // 군주 사기 증가: 8초마다 한 겹(최대 3겹), 겹마다 공격력·공격 속도 +15%, 마지막으로 받은 뒤 10초 유지  // 전장에 동시에 있을 수 있는 수: 2시대 유닛 8마리, 3시대 유닛 3마리
 const capOf=(d,p)=>{const a=p&&AUG[p.aug[F[p.f].units.indexOf(d)]];return a&&a.cap||d.cap||CAPS[d.age]||0};  // 세계수는 3그루  // 증강(군수공장)이 수 제한을 바꿀 수 있음
 const on3=(side,ui)=>T3?cnt3(S.pi[side],ui):S.units.filter(u=>u.side===side&&u.ui===ui&&u.d!==SKELETON).length;
-const GHOST_DUR=1.5,GHOST_NEAR=80;  // 심해 사냥꾼 물귀신: 붙잡는 시간, 물 밖에서 계속 싸우는 주변 거리
+const GHOST_DUR=1.5,GHOST_LOW=1,GHOST_NEAR=80;  // 물귀신 기절: 밀물 1.5초, 평소 1초
+const TURT_SELF=.4,TURT_ALLY=.2,TURT_R=80,TURT_REF=.5;  // 거북 방패병: 자신 원거리 피해 -40%, 뒤쪽 80 안 아군 -20%, 밀물에 막은 피해 50% 반사
+const SIREN_R=150,SIREN_HEAL=.02;  // 세이렌: 범위 150 안 아군 초당 2% 회복 (밀물: 공격 속도 +30%, 이동 +20%)
+const VX_CD=8,VX_R=60,VX_DUR=3,VX_V=30,VX_DPS=10,VX_PULL=70;  // 소용돌이 주술사: 밀물에 8초마다 소용돌이 (반경 60, 3초, 초당 10 피해, 끌어당김)
+const EEL_N=2,EEL_HOP=70,EEL_SLOW=.7;  // 전기뱀장어 술사: 밀물에 번개가 2명 더 튐 (튈 때 25%), 맞은 적 30% 감속 2초
+const sirOf=u=>{let b=null;for(const o of S.units)if(o.side===u.side&&o.d.kind==='siren'&&o.hp>0&&!(o.empT>0||o.emS)){const A=augOf(o),r=A&&A.sirR||SIREN_R;if(Math.abs(o.x-u.x)<=r){b=o;break}}return b};  // 나를 덮는 세이렌 (여럿이어도 하나만)
+const srcD=src=>src&&src.ui>=0&&S.p[src.side]?F[S.p[src.side].f].units[src.ui]:null,rangedSrc=src=>{const sd=srcD(src);return !!(sd&&sd.range>=60)};
+function turtDR(e){if(S.p[e.side].f!==4||e.d.wall)return null;let best=null,bk=0;const dr=e.side?-1:1;  // 거북 방패병이 막아 주는 원거리 피해 비율
+ for(const t of S.units)if(t.side===e.side&&t.d.kind==='turtle'&&t.hp>0&&!(t.empT>0)&&!t.under){const A=augOf(t);let k=0;if(t===e)k=TURT_SELF;else{const q=(t.x-e.x)*dr;if(q>=0&&q<=(A&&A.shR||TURT_R))k=A&&A.shAlly||TURT_ALLY}if(k>bk){bk=k;best=t}}
+ return best?{t:best,k:bk}:null}  // 심해 사냥꾼 물귀신: 붙잡는 시간, 물 밖에서 계속 싸우는 주변 거리
 const ECO=[{cost:250,mul:1.15},{cost:300,mul:1.3},{cost:350,mul:1.45},{cost:400,mul:1.6},{cost:450,mul:1.75}];  // 최대 5단계  // 수입 증가 단계: 비용과 초당 수입 배율
 const ecoMul=p=>p.eco?ECO[p.eco-1].mul:1;
 // 어인족 조류: 평소에는 썰물. '밀물 부르기' 버튼으로 밀물을 켜고 끔
 // p.tc: 밀물 게이지(초, 최대 TMAX). 밀물 동안 1초에 1씩 줄고, 꺼 두면 1초에 1씩 다시 참. 게이지를 다 쓰면 TLOCK초 동안 썰물 고정(p.lk)
 // p.on: 밀물을 켰는지, p.sg: 해일로 일어난 밀물 남은 시간 (그동안 게이지는 줄지 않음)
-const TMAX=7,TLOCK=7,SURGE=10,tideHi=p=>p.sg>0||!!p.on;
+const TMAX=10,TLOCK=7,SURGE=10,tideHi=p=>p.sg>0||!!p.on;
 const tideStep=(p,dt)=>{if(p.f!==4)return;if(p.tc===undefined)p.tc=TMAX;
  if(p.sg>0){p.sg=Math.max(0,p.sg-dt);return}
  if(p.on){p.tc-=dt;if(p.tc<=0){p.tc=0;p.on=0;p.lk=TLOCK}}
@@ -605,7 +626,7 @@ const imm=e=>{if(e.d.wall)return true;const a=augOf(e);return !!(a&&a.immune)};
 function cry0(u){if(u.d.kind==='hammer'||u.d.wall)return 1;for(const h of S.units)if(h.side===u.side&&h.hp>0&&h.d.kind==='hammer'){const a=augOf(h);if(a&&a.warcry&&Math.abs(h.x-u.x)<=a.warcry.r)return a.warcry.mul}return 1}
 const morOf=u=>u.morT>0?u.mor||0:0;
 // 새 인간 유닛 자세 번호 (참가자 화면으로도 보냄)
-const pzOf=u=>{const k=u.d.kind;return k==='ranger'?(u.dash!==undefined?2:u.thT>0?1:u.atkT>0?3:0):k==='musket'?(u.rlT>0?2:u.atkT>0?1:0):k==='cata'?(u.chT>0?1:u.atkT>0?2:0):k==='lord'?(u.castT>0?1:u.atkT>0?2:0):k==='zombie'||k==='slime'?(u.atkT>0?1:0):k==='dulla'?(u.thT>0?1:u.hlT>0?2:0):k==='lich'?(u.castT>0||u.atkT>0?1:0):k==='repair'||k==='emp'?(u.castT>0?1:0):k==='flame'?(u.atkT>0?1:0):k==='rail'?(u.chT>0?1:u.atkT>0?2:0):k==='boom'?(u.bmW?2:u.atkT>0?1:0):k==='garden'||k==='tamer'?(u.atkT>0?1:0):k==='rider'?(u.atkT>0?3:2):k==='hunter'?(u.tpA>0?2:u.atkT>0?1:0):k==='wolf'?(u.dash!==undefined?2:u.atkT>0?1:0):k==='tree'?(u.rs===1||u.rs===3?1:u.rs===2?(u.castT>0?3:2):0):0};  // 군주 사기 증가 겹 수
+const pzOf=u=>{const k=u.d.kind;return k==='ranger'?(u.dash!==undefined?2:u.thT>0?1:u.atkT>0?3:0):k==='musket'?(u.rlT>0?2:u.atkT>0?1:0):k==='cata'?(u.chT>0?1:u.atkT>0?2:0):k==='lord'?(u.castT>0?1:u.atkT>0?2:0):k==='zombie'||k==='slime'?(u.atkT>0?1:0):k==='dulla'?(u.thT>0?1:u.hlT>0?2:0):k==='lich'?(u.castT>0||u.atkT>0?1:0):k==='repair'||k==='emp'?(u.castT>0?1:0):k==='flame'?(u.atkT>0?1:0):k==='rail'?(u.chT>0?1:u.atkT>0?2:0):k==='boom'?(u.bmW?2:u.atkT>0?1:0):k==='garden'||k==='tamer'?(u.atkT>0?1:0):k==='rider'?(u.atkT>0?3:2):k==='hunter'?(u.tpA>0?2:u.atkT>0?1:0):k==='wolf'?(u.dash!==undefined?2:u.atkT>0?1:0):k==='tree'?(u.rs===1||u.rs===3?1:u.rs===2?(u.castT>0?3:2):0):k==='turtle'||k==='eel'||k==='vortex'||k==='siren'?(u.castT>0||u.atkT>0?1:0):0};  // 군주 사기 증가 겹 수
 function cryOf(u){return cry0(u)*(1+.15*morOf(u))}
 // 중장갑봇: 주변 50 안의 아군(다른 중장갑봇 제외)이 받는 피해를 대신 받음
 const GUARD_K=.75;  // 중장갑봇이 대신 받는 피해: 25% 줄여서 받음
@@ -616,7 +637,8 @@ function hurt(e,dmg,src,nog){if(e.under)return;
   e.skH=(e.skH||0)+1;const N=e.skN||3;e.hp=e.skH>=N?0:e.max*(1-e.skH/N);if(src)e.killer=src;return}
  if(!nog&&e.d.kind!=='guard'&&!e.d.wall&&e.hp>0){const gd=guardOf(e);if(gd){if(!(gd.gfxT>0)){gd.gfxT=.3;S.shots.push({k:'guard',a:e.x,b:gd.x,r:0,t:.4,side:e.side})}hurt(gd,dmg*GUARD_K,src,1);return}}
 if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&bld(e)&&(S.p[src.side].f===5||siege(F[S.p[src.side].f].units[src.ui])))dmg*=1.5;  // 드워프 유닛·대포·드래곤: 건물에 1.5배
- let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1)*(S.p[e.side].f===4&&!e.d.wall&&!tideHi(S.p[e.side])?.8:1);  // 어인족 썰물: 받는 피해 20% 감소
+ let d=dmg*(S.p[e.side].shield>0?0.45:1)*(a&&a.armor||1);  // (v1.45: 썰물 피해 감소 없음)
+ if(src&&!nog&&rangedSrc(src)){const tr=turtDR(e);if(tr){const bl=d*tr.k;d-=bl;if(tideHi(S.p[e.side])&&src.u&&src.u.hp>0&&src.u!==e&&!DOT){const at=src.u;S.proj.push({t:0,f:()=>{if(at.hp>0&&hit(at)){hurt(at,bl*TURT_REF,{side:e.side,ui:tr.t.ui});fxAt('reflect',at.x,0,e.side)}}})}}}  // 거북 방패병: 원거리 피해 감소, 밀물이면 막은 피해의 50%를 쏜 적에게 돌려줌
  if(e.vulT>0)d*=e.vulM||1.2;
  if(a&&a.fDR&&src&&src.ui>=0){const sd=F[S.p[src.side].f].units[src.ui];if(sd&&sd.range>=60)d*=1-a.fDR}  // 하피 깃털 갑옷: 원거리 공격 피해 감소
  if(e.morT>0&&e.morDR)d*=1-e.morDR;  // 결사 항전: 사기 증가를 받은 아군은 받는 피해 감소
@@ -631,9 +653,9 @@ if(e.d.kind==='dragon'&&e.hp>0)takeOff(e);const a=augOf(e);if(src&&src.ui>=0&&bl
   if((e.x-lim)*dr>10){e.back=100;S.shots.push({k:'dash',a:e.x,b:Math.max(70,Math.min(W-70,e.x-dr*100)),r:0,t:FX.dash,side:e.side});ev('d')}fxAt('pop',e.x,a.id,e.side)}}
 const fxAt=(k,x,r,side)=>S.shots.push({k,a:x,b:x,r,t:FX[k],side});
 // 투사체: 쏜 순간의 목표 지점으로 날아가 떨어질 때 피해 (그 사이 적이 움직이면 빗나감)
-const PROJ={seed:380,rock:260,musket:2200,harp:430,arrow:520,swift:1100,dart:460,cannon:300,fire:560,laser:1800,missile:340,bolt:600,wisp:420,necro:480,feather:620};
+const PROJ={seed:380,rock:260,musket:2200,harp:430,arrow:520,swift:1100,dart:460,cannon:300,fire:560,laser:1800,missile:340,bolt:600,wisp:420,necro:480,feather:620,zap:520,bubble:420,note:460};
 const TUR_R=180,TUR_DMG=16,TUR_CD=1.2;  // 드워프 기지 포탑: 사거리, 피해(시대마다 +50%), 공격 간격  // 날아가는 속도(초당 거리)
-const HIT={seed:'seedHit',rock:'hitR',musket:'spark',harp:'spark',cannon:'hitC',fire:'hitF',missile:'hitM',dart:'puff',arrow:'spark',swift:'spark',laser:'spark',bolt:'spark',wisp:'wispHit',necro:'necroHit',feather:'spark'};  // 떨어질 때 이펙트
+const HIT={seed:'seedHit',rock:'hitR',musket:'spark',harp:'spark',cannon:'hitC',fire:'hitF',missile:'hitM',dart:'puff',arrow:'spark',swift:'spark',laser:'spark',bolt:'spark',wisp:'wispHit',necro:'necroHit',feather:'spark',zap:'zapHit',bubble:'splash',note:'noteHit'};  // 떨어질 때 이펙트
 // 효과음 이벤트: 방장이 계산한 공격·폭발 소리를 손님·관전자에게도 보냄
 function ev(k){sfxEv(k);if(mode==='host')S.evq.push(k)}
 // 증강 후보: 지금 뽑을 수 있는(시대가 열린) 유닛 중 아직 증강이 없는 유닛의 증강 전부
@@ -711,6 +733,11 @@ function nukeGo(side){const dir=side?-1:1,bx=side?W-30:30,ex=side?60:W-60;
   S.zones.push({x:tx,r:FALL_R,t:FALL_T,dps:FALL_DPS*m,side,src,rad:1});S.shots.push({k:'fallout',a:tx,b:tx,r:FALL_R,t:FALL_T,d:FALL_T,side});sweep()}})}
 // 사냥꾼 덫: 지상 적의 앞발이 덫에 닿으면 발동. 3초 40% 둔화 + 덫을 깐 사냥꾼이 사거리와 상관없이 사냥 화살(40)
 // 부메랑: 나갈 때 닿는 적을 모두 관통 (처음 맞은 적 100%, 그 뒤 10%씩 줄어듦), 돌아올 때도 100%에서 시작해 10%씩 줄어듦 
+// 소용돌이: 적 진영 쪽으로 천천히 움직이며 닿은 지상 적을 가운데로 끌어당기고 초당 피해
+function vxStep(dt){if(!S.vx||!S.vx.length)return;
+ for(const v of S.vx){v.t-=dt;const dr=v.side?-1:1;v.x=Math.min(W-70,Math.max(70,v.x+dr*VX_V*dt));v.sh.a=v.sh.b=v.x;v.sh.t=Math.max(0,v.t);
+  DOT=dt;for(const e of S.units)if(e.side!==v.side&&hit(e)&&!air(e)&&!hiF(e)&&!e.d.wall&&Math.abs(e.x-v.x)<=v.r+e.d.size/2){if(!bld(e)&&!imm(e)){const q=v.x-e.x;e.x+=Math.sign(q)*Math.min(Math.abs(q),VX_PULL*dt)}hurt(e,v.dps*dt,v.src)}DOT=0}
+ S.vx=S.vx.filter(v=>v.t>0)}
 function boomStep(dt){if(!S.booms||!S.booms.length)return;
  for(const b of S.booms){const u=b.u;if(u.hp<=0||!S.units.includes(u)){b.done=1;b.sh.t=0;continue}
   b.t+=dt;const out=b.t<b.T,x=b.x0+b.dir*(out?BM_V*b.t:Math.max(0,b.D-BM_V*(b.t-b.T)));
@@ -769,7 +796,7 @@ const AI_AUG=[['폭발 화살','기사도','방패벽','결사 항전','대형 �
  ['쌍둥이','맹독','감염','재생','해골 군단','사냥꾼의 눈','연쇄 튕김','지옥불','약탈자','꼬리 강화','거대화','긴 숨결','깃털 갑옷','뼈 갑옷','유령마','역병 보균'],
  ['증강 장갑','과충전','과부하 수리','고속 충전','과전류','냉각 장치','포탑 화력','강화 장갑','중력장','충격파','장거리 유도','나노 수리','냉각총','광역 EMP','네이팜','자폭 장치'],
  ['저격','두터운 축복','정령 둘','마력 폭주','생명의 샘','함께 사냥','사냥 본능','빠른 발놀림','빠른 축복','거대 정령','폭렬 마법','깊은 뿌리','우두머리 늑대','가시 덫','긴 비행'],
- ['삼중 찌르기','거대 촉수','심해의 일격','약점 포착','물살 흡수','재빠른 잠수','깊은 공포','긴 밧줄'],
+ ['삼중 찌르기','거대 촉수','넓은 등껍질','과충전','거대 소용돌이','깊은 노래','심해의 일격','약점 포착','물살 흡수','감전','회복의 노래','긴 소용돌이','단단한 등껍질','재빠른 잠수','깊은 공포','긴 밧줄'],
  ['휠윈드','치명적 일격','전투의 함성','빠른 곡괭이질','광전사','대지 분쇄','철갑 볼트','다이너마이트']];
 // 작전 후보 [내 진영][상대 진영]
 const AI_PLANS=[
@@ -783,10 +810,10 @@ const AI_DEF=[
  [[[0,1],[1,1]],[[0,1,1],[0,0,1]],[[0,1],[1,1]]]];       // 기계: 몬스터 상대는 전투봇1+드론2 또는 전투봇2+드론1
 const AI_NAME=['인간','몬스터','기계'];
 // 적응형 AI(인간·기계·엘프) 자료
-const AI_PR=[['F','R','F','S','F','R','S','FP'],['F','R','F','S','F','R','F','RP'],['FS','R','FS','RS','P','FS','R','RP'],['R','F','S','P','R','R','FR','FP'],['F','R','P','S'],['F','R','F','S']];  // 유닛(풀 번호)별 역할: F 앞줄, R 원거리, S 범위, P 보조
+const AI_PR=[['F','R','F','S','F','R','S','FP'],['F','R','F','S','F','R','F','RP'],['FS','R','FS','RS','P','FS','R','RP'],['R','F','S','P','R','R','FR','FP'],['F','R','P','S','F','RS','RS','P'],['F','R','F','S']];  // 유닛(풀 번호)별 역할: F 앞줄, R 원거리, S 범위, P 보조
 const aiRole=(f,dk)=>['F','R','S','P'].map(c=>dk.map((j,i)=>(AI_PR[f]||AI_PR[0])[j].includes(c)?i:-1).filter(i=>i>=0));  // 덱 칸 번호로 본 [앞줄, 원거리, 범위, 보조]
 // 컴퓨터 덱: [내 진영][상대 진영] 후보 중 하나를 판마다 고름 (덱 칸 0·1=1시대 앞줄·원거리, 2=2시대, 3=3시대)
-const AI_DECKS=[[[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]]],[[[4,5,6,7],[4,1,6,7]],[[4,1,6,3]],[[4,1,6,3],[0,1,6,7]],[[4,1,6,7],[4,1,6,3]],[[0,5,6,7],[0,5,6,3]]],[[[5,1,6,3],[0,1,6,7]],[[0,4,6,7],[0,4,6,3],[0,1,6,3]],[[0,4,6,7],[0,4,6,3],[0,1,6,3]],[[0,4,6,7]],[[0,4,6,7],[0,4,6,3],[0,1,6,3]]],[[[0,5,6,7],[0,1,6,7]],[[0,1,2,3],[0,4,2,7]],[[0,1,2,3],[0,1,6,3]],[[0,1,6,3],[0,1,6,7]],[[0,1,6,7],[0,1,2,3]]]];
+const AI_DECKS=[[[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]],[[0,1,2,3],[0,1,6,7],[0,1,6,3]]],[[[4,5,6,7],[4,1,6,7]],[[4,1,6,3]],[[4,1,6,3],[0,1,6,7]],[[4,1,6,7],[4,1,6,3]],[[0,5,6,7],[0,5,6,3]]],[[[5,1,6,3],[0,1,6,7]],[[0,4,6,7],[0,4,6,3],[0,1,6,3]],[[0,4,6,7],[0,4,6,3],[0,1,6,3]],[[0,4,6,7]],[[0,4,6,7],[0,4,6,3],[0,1,6,3]]],[[[0,5,6,7],[0,1,6,7]],[[0,1,2,3],[0,4,2,7]],[[0,1,2,3],[0,1,6,3]],[[0,1,6,3],[0,1,6,7]],[[0,1,6,7],[0,1,2,3]]],[[[4,0,6,3],[4,1,6,7]],[[0,5,6,7],[0,5,2,3]],[[4,0,6,3],[4,5,6,3]],[[4,0,6,7],[4,1,6,3]],[[0,5,6,7],[4,0,2,3]]]];
 function aiDeck(f,of){if(window.AIX&&AIX.dk&&AIX.dk[f])return AIX.dk[f];const c=((AI_DECKS[f]||[])[of]||[]).filter(d=>dkOk(f,d));return c.length?c[Math.floor(Math.random()*c.length)]:DK0}
 const aiPk=(f,of)=>dkPk(f,aiDeck(f,of));  // 컴퓨터 상대: 종족 + 상대에 맞춘 덱
 const AI_BASE=[[[1,1.6,0,0],[.5,1.3,1.3,0],[.3,1.1,1.2,1]],[[1,1.5,0,0],[.8,1.3,1,0],[.6,1.1,1,1]],[[1.4,1,0,0],[.6,1,1.5,0],[.4,.9,1.3,1.2]],[[1.5,1,0,0],[1.2,.9,1.2,0],[1.2,.9,1.2,.6]],[[1.4,1.2,0,0],[1.3,1,.8,0],[1.2,.9,.7,.8]],[[1.5,1,0,0],[1.5,1,.6,0],[1.5,1,.6,1]]];  // 시대별 기본 비율
@@ -981,11 +1008,11 @@ function step(dt){
   if(u.empT>0)u.empT-=dt;  // EMP: 보호막 재생·능력 봉인
   else if(u.shMax)u.sh=Math.min(u.shMax,u.sh+(u.max+u.shMax)*((S.p[u.side].bl||0)>=2?.04:.03)*dt);  // 기계 고유: 보호막 체력만 초당 최대 체력의 3% 회복 (기지 강화 2단계부터 4%)
   const tide=S.p[u.side].f===4&&!u.d.wall?(tideHi(S.p[u.side])?1:-1):0;  // 어인족 조류: 1 밀물, -1 썰물
-  if(tide>0)u.hp=Math.min(u.max,u.hp+u.max*.05*dt);  // 밀물: 초당 최대 체력 5% 회복 (썰물에는 받는 피해 20% 감소)
+  const sir=tide&&!(u.empT>0)?sirOf(u):null,sirB=!!sir&&tide>0;if(sir&&u.hp>0){const sa=augOf(sir);u.hp=Math.min(u.max,u.hp+u.max*(sa&&sa.sirHeal||SIREN_HEAL)*dt)}  // 세이렌: 범위 안 아군 회복, 밀물이면 공격 속도·이동속도도 오름 (v1.45: 공통 밀물 버프·썰물 효과 없음)
   if(u.pullT>0)u.pullT-=dt;if(u.grabT>0)u.grabT-=dt;if(u.gAnT>0)u.gAnT-=dt;if(u.vulT>0)u.vulT-=dt;
   if(u.harpT>0){u.harpT-=dt;u.wait-=dt;if(u.harpT>0)continue}  // 작살병: 던진 작살이 돌아올 때까지(0.5초) 그 자리에 서 있음. 공격 대기 시간은 그동안에도 줄어듦
   if(u.throwT>0){u.throwT-=dt;continue}             // 삼지창병: 투창 던지는 중
-  const d=u.d,dir=u.side?-1:1,boost=S.p[u.side].rage>0?1.4:tide>0?1.3:1,slow=(u.slowT>0?u.slowM:1)*(tide<0?.8:1);u.wait-=dt*(S.p[u.side].rage>0?1.4:tide>0?1.5:1)*(1+.15*morOf(u))*(u.polT>0?.8:1);if(u.polT>0)u.polT-=dt;if(u.wbT>0)u.wbT-=dt;  // 꽃가루: 공격 속도 -20%if(u.morT>0)u.morT-=dt;  // 사기 증가: 공격 속도 +15%/겹  // 밀물: 공격 속도 50%, 이동속도 30%
+  const d=u.d,dir=u.side?-1:1,boost=(S.p[u.side].rage>0?1.4:1)*(sirB?1.2:1),slow=u.slowT>0?u.slowM:1;u.wait-=dt*(S.p[u.side].rage>0?1.4:1)*(sirB?1.3:1)*(d.kind==='trident'&&tide>0?1.3:1)*(1+.15*morOf(u))*(u.polT>0?.8:1);if(u.polT>0)u.polT-=dt;if(u.wbT>0)u.wbT-=dt;  // 꽃가루: 공격 속도 -20%if(u.morT>0)u.morT-=dt;  // 사기 증가: 공격 속도 +15%/겹  
   const rooted=u.rootT>0,uside=u.side;
   if(u.slamT>0){u.slamT-=dt;  // 망치 군주 평타: 0.3초 동안 들어 올린 뒤 내려찍어 바위를 솟게 함 (맞으면 기절 0.5초)
    if(u.slamT<=.25&&!u.slamHit){u.slamHit=1;const qm=A&&A.quakeMul||1,len=90*qm,st=.5,x0=u.x,dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui};
@@ -1037,7 +1064,7 @@ function step(dt){
    const wet=d.kind==='diver';
    if(u.ghT>0){  // 물귀신: 물속에서 끌고 들어간 적을 때림 (심해 사냥꾼과 적 모두 물속이라 다른 적은 못 때림)
     u.ghT-=dt;const e=S.units.find(o=>o.id===u.ghE&&o.hp>0);
-    if(e){u.gw-=dt*(tide>0?1.5:1);if(u.gw<=0){u.gw=d.cd;e.under=false;if(!dodge(e))hurt(e,u.dmg*cryOf(u)*(A&&A.ghostMul||1),{side:uside,ui:u.ui});e.under=e.hp>0;fxAt('splash',e.x,8,uside);ev('a')}}
+    if(e){u.gw-=dt;if(u.gw<=0){u.gw=d.cd;e.under=false;if(!dodge(e))hurt(e,u.dmg*cryOf(u)*(A&&A.ghostMul||1),{side:uside,ui:u.ui});e.under=e.hp>0;fxAt('splash',e.x,8,uside);ev('a')}}
     if(!e||u.ghT<=0){u.ghT=0;u.under=false;u.wait=Math.max(u.wait,.3);fxAt('splash',u.x,24,uside);ev('w');  // 물귀신이 끝나면 시전한 자리에서 함께 물 밖으로
      if(e){e.under=false;e.drgT=0;e.stunT=0;fxAt('splash',e.x,24,uside);u.lock=e.id}else u.lock=undefined}
     continue}
@@ -1048,9 +1075,9 @@ function step(dt){
     const t=near(fw.filter(e=>e.d.range>60))||near(fw);
     let gx2=t?t.x-dir*((t.d.size+d.size)/2+2):(uside?60+d.size/2+10:W-60-d.size/2-10);  // 목표 바로 앞(내 쪽), 없으면 적 기지 앞
     gx2=Math.min(W-70,Math.max(70,gx2));
-    const mv=40*(wet?(tide>0?2:tide<0?.8:1):boost)*dt;  // 광부 땅속 이동 속도 40 (심해 사냥꾼은 밀물이면 2배)
+    const mv=40*(wet?(tide>0?2:1):boost)*dt;  // 광부 땅속 이동 속도 40 (심해 사냥꾼은 밀물이면 2배)
     if(Math.abs(gx2-u.x)<=mv+.5&&wet&&u.gh&&t&&!bld(t)){  // 물귀신: 튀어나오며 적을 물속으로 끌고 들어가 기절시킴
-     const gd=A&&A.ghostDur||GHOST_DUR;u.x=gx2;u.gh=0;u.ghT=gd;u.ghE=t.id;u.gw=.25;t.under=true;t.drgT=gd+.15;t.stunT=Math.max(t.stunT||0,gd);t.fearT=0;t.dash=undefined;fxAt('splash',t.x,24,uside);ev('w');continue}
+     const gd=A&&A.ghostDur||(tide>0?GHOST_DUR:GHOST_LOW);u.x=gx2;u.gh=0;u.ghT=gd;u.ghE=t.id;u.gw=.25;t.under=true;t.drgT=gd+.15;t.stunT=Math.max(t.stunT||0,gd);t.fearT=0;t.dash=undefined;fxAt('splash',t.x,24,uside);ev('w');continue}
     if(Math.abs(gx2-u.x)<=mv+.5){u.x=gx2;u.under=false;u.lock=t?t.id:'base';u.wait=Math.max(u.wait,.35);fxAt(wet?'splash':'dirt',u.x,24,uside);ev('w');
      if(A&&A.emerge){fxAt('boom',u.x,A.emerge.r,uside);for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&Math.abs(e.x-u.x)<=A.emerge.r&&!dodge(e))hurt(e,A.emerge.dmg*mult(S.p[uside].age),{side:uside,ui:u.ui})}}
     else u.x+=Math.sign(gx2-u.x)*mv;
@@ -1167,7 +1194,10 @@ function step(dt){
   // 장궁수: 적이 바짝 다가오면 다음 화살을 기다리는 동안 뒤로 물러남
   if(d.kind==='longbow'&&!rooted&&u.stepT<=0&&target&&!target.d.wall&&best<45){const lim=uside?W-70:70;
    if((u.x-lim)*dir>10){u.stepT=A&&A.stepCd||5;u.back=100;S.shots.push({k:'dash',a:u.x,b:Math.max(70,Math.min(W-70,u.x-dir*100)),r:0,t:FX.dash,side:uside});ev('d');continue}}
-  if(d.kind==='kraken'&&!(u.grabT>0)&&!(u.empT>0)){  // 크라켄 공포: 기본 사거리의 1.5배 안의 가장 가까운 적을 중심으로 반경 50 안의 적에게 공포 2초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
+  if(d.kind==='vortex'){u.vxT=(u.vxT??2)-dt;if(u.vxT<=0){u.vxT=.5;if(tide>0&&!(u.empT>0)&&!rooted){let c=null,cg=1e9;for(const e of S.units)if(e.side!==uside&&hit(e)&&!air(e)&&!hiF(e)&&!e.d.wall&&!bld(e)&&(e.x-u.x)*dir>-(e.d.size+d.size)/2){const g2=Math.abs(e.x-u.x)-(e.d.size+d.size)/2;if(g2<=range&&g2<cg){cg=g2;c=e}}
+   if(c){u.vxT=VX_CD;u.castT=.6;const A2=A,dur=A2&&A2.vxDur||VX_DUR,r=A2&&A2.vxR||VX_R,sh={k:'vort',a:c.x,b:c.x,r,t:dur,d:dur,side:uside};S.shots.push(sh);ev('w');
+    (S.vx||(S.vx=[])).push({x:c.x,side:uside,t:dur,r,dps:VX_DPS*mult(S.p[uside].age)*cryOf(u),src:{side:uside,ui:u.ui},sh})}}}}  // 소용돌이 주술사 밀물: 맨 앞 적 자리에 소용돌이
+  if(d.kind==='kraken'&&!(u.grabT>0)&&!(u.empT>0)&&tide>0){  // 크라켄 공포: 기본 사거리의 1.5배 안의 가장 가까운 적을 중심으로 반경 50 안의 적에게 공포 2초 (공격 못 하고 빨라진 채로 앞뒤로 우왕좌왕)
    const fr=A&&A.fear,ok=e=>e.side!==uside&&hit(e)&&!bld(e)&&!e.d.wall&&!imm(e)&&(e.x-u.x)*dir>-(e.d.size+d.size)/2,c=S.units.filter(e=>ok(e)&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=range*1.5).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
    const l=c?S.units.filter(e=>ok(e)&&Math.abs(e.x-c.x)<=50):[];
    if(l.length){const fd=fr?fr.dur:2;u.grabT=fd+(fr?fr.cd:7);/* 재사용 대기는 공포가 끝난 뒤부터 */u.gAnT=.9;for(const e of l){e.fst=e.fearT>0?Math.min(3,(e.fst||1)+1):1;e.fearT=Math.max(e.fearT||0,fd);e.fdT=0}  // 공포 중에 또 걸리면 받는 피해 증가가 10%씩 쌓임 (최대 30%)
@@ -1177,7 +1207,7 @@ function step(dt){
    const hm=d.kind==='harpoon'&&Math.min(best,baseGap)<=26;  // 작살병: 붙어 있으면 작살로 찌르기 (공격 속도 2배, 피해 1.5배), 떨어져 있으면 작살 던지기
    if(u.wait<=0){u.wait=(A&&A.blast?8:d.cd)/(d.kind==='axe'&&u.hp<u.max*.5?1.5:1)*(hm?.5:1);if(hm)u.atkT=.3;
     if(d.kind==='musket'){u.atkT=.3;u.lsT=0;S.shots.push({k:'mflash',a:u.x+dir*d.size*.6,b:u.x,r:0,t:FX.mflash,side:u.side});if(--u.ammo<=0)u.rlT=A&&A.rlT||d.rl}  // 머스킷병: 5발 쏘면 재장전  // 도끼병: 체력이 절반 아래면 공격 속도 증가 / 폭렬 마법: 8초
-    u.hits++;if(d.kind==='dulla')u.lmT=0;if(S.p[u.side].f===5&&u.d!==WALL)u.hasteT=7;if(d.kind==='trident'||d.kind==='kraken'||d.kind==='ranger'||d.kind==='lord'||d.kind==='zombie'||d.kind==='slime'||d.kind==='lich'||d.kind==='harpy'||d.kind==='garden'||d.kind==='hunter'||d.kind==='tamer'||d.kind==='rider'||d.kind==='wolf')u.atkT=.3;if(d.kind==='dragon'){if(!hitBase)takeOff(u);u.atkT=.45}
+    u.hits++;if(d.kind==='dulla')u.lmT=0;if(S.p[u.side].f===5&&u.d!==WALL)u.hasteT=7;if(d.kind==='trident'||d.kind==='kraken'||d.kind==='ranger'||d.kind==='lord'||d.kind==='zombie'||d.kind==='slime'||d.kind==='lich'||d.kind==='harpy'||d.kind==='garden'||d.kind==='hunter'||d.kind==='tamer'||d.kind==='rider'||d.kind==='wolf'||d.kind==='turtle'||d.kind==='eel'||d.kind==='vortex'||d.kind==='siren')u.atkT=.3;if(d.kind==='dragon'){if(!hitBase)takeOff(u);u.atkT=.45}
     if(d.kind==='hammer'&&!hitBase){u.slamT=.55;ev('h');continue}  // 망치 군주: 모든 평타가 망치를 들어 올렸다가 내려찍음
     if(d.kind==='flame'){const dm=u.dmg*cryOf(u),src={side:uside,ui:u.ui},m=mult(S.p[uside].age),R2=range;u.atkT=.3;u.hgT=0;u.heat=(u.heat||0)+d.cd;  // 화염차: 앞쪽 사거리 안의 모든 적에게 불길 + 화상 2초
      const fr=e=>(e.x-u.x)*dir>-(e.d.size+d.size)/2&&Math.abs(e.x-u.x)-(e.d.size+d.size)/2<=R2;
@@ -1201,7 +1231,7 @@ function step(dt){
     let dmg=u.dmg*(A&&A.pack&&d.kind==='rider'&&!hitBase&&target&&target.wbT>0?A.pack:1)*(hm?1.5:1)*(u.tm===2&&A&&A.turDmg||1)*(u.amb&&!hitBase?u.amb:1)*(d.charge&&u.idle>=2?(A&&A.chargeMul||2):1)*(sp&&A.nth.mult||1)*cryOf(u)*(A&&A.snipe&&!hitBase?1+.5*Math.min(1,Math.abs(target.x-u.x)/200):1);u.idle=0;  // 저격: 거리 210에서 최대 1.5배
     if(d.kind==='musket'&&A&&A.shot){const gp=Math.min(best,baseGap);dmg*=A.shot*Math.max(1,Math.min(1.5,1.5-.5*gp/range))}  // 샷건: 3발, 가까울수록 최대 1.5배
     u.amb=0;const splash=(d.splash||0)*(A&&A.splashMul||1)||(sp&&A.nth.splash)||(A&&A.boom)||0;
-    const tx=hitBase?(u.side?60:W-60):target.x,src={side:u.side,ui:u.ui,inf:u.inf};
+    const tx=hitBase?(u.side?60:W-60):target.x,src={side:u.side,ui:u.ui,inf:u.inf,u};
     const fly=hm?0:PROJ[d.fx],gt=fly||d.cast,side=u.side,uDmg=u.dmg,from=u.x,tgt=target;if(d.kind==='hammer')ev('h');else if(!d.cast)ev('a');
     if(A&&A.chargeMul&&d.charge&&u.idleWas>=2){fxAt('burst',tx,20,side);fxAt('pop',tx,A.id,side)}
     if(A&&A.popShoot)fxAt('pop',u.x,A.id,side);
@@ -1235,7 +1265,8 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
       if(A&&A.slow)slowA(e,A.slow.mul,A.slow.dur);
       if(d.kind==='garden'){slowA(e,SEED_SLOW,SEED_SLT);if(A&&A.pollen&&e.slowT>0)e.polT=SEED_SLT}  // 정원사 씨앗: 30% 둔화 (꽃가루: 공격 속도도 -20%)
       if(d.kind==='wolf')e.wbT=3;  // 함께 사냥: 늑대가 문 적 표시
-      if(d.kind==='harpoon'&&!hm&&!(u.pullT>0)&&!(u.empT>0)&&!bld(e)&&!air(e)&&!e.under&&e.hp>0){u.pullT=A&&A.pullCd||8;  // 작살병: 맞힌 적을 60만큼 끌어당김 (8초마다)
+      if(d.kind==='eel'&&tideHi(S.p[side]))slowA(e,EEL_SLOW,2);  // 전기뱀장어 술사 밀물: 감전 감속
+      if(d.kind==='harpoon'&&tideHi(S.p[side])&&!hm&&!(u.pullT>0)&&!(u.empT>0)&&!bld(e)&&!air(e)&&!e.under&&e.hp>0){u.pullT=A&&A.pullCd||8;  // 작살병: 맞힌 적을 60만큼 끌어당김 (8초마다)
        let nx=Math.min(W-70,Math.max(70,e.x-dir*60*(A&&A.pullMul||1)));nx=dir>0?Math.max(nx,Math.min(e.x,from+24)):Math.min(nx,Math.max(e.x,from-24));  // 작살병 뒤로는 넘어가지 않음
        S.shots.push({k:'rope',a:from,b:e.x,r:u.lane,t:.4,d:.4,side});e.x=nx;fxAt('burst',e.x,10,side);if(A&&A.pullMark){e.vulT=A.pullMark.dur;e.vulM=A.pullMark.mul}}};
      if(d.wave&&!fly){const len=d.wave,x0=from+dir*d.size/2,wt=len/WAVE_V;S.shots.push({k:'wave',a:x0,b:x0+dir*len,r:0,t:wt+.35,d:wt+.35,side});  // 파동: 공격할 때마다 앞으로 땅에서 차례로 솟는 파동 (공격력 25%, 메인 타겟 제외)
@@ -1251,12 +1282,12 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
       const n=A&&A.tent||3,kd=side?-1:1,l=S.units.filter(e=>e.side!==side&&hit(e)&&(e.x-from)*kd>-(e.d.size+d.size)/2&&Math.abs(e.x-from)-(e.d.size+d.size)/2<=range+(d.reach-d.range)).sort((a,b)=>Math.abs(a.x-from)-Math.abs(b.x-from)).slice(0,n);
       for(const e of l){onHit(e);S.shots.push({k:'tent',a:from,b:e.x,r:0,t:.6,d:.6,side})}return}
      if(!fly){onHit(tgt);
-      if(d.kind==='trident'){const n=A&&A.triple?2:1;let px=tgt.x;  // 어인 전사: 삼지창이 뒤의 적까지 꿰뚫음
+      if(d.kind==='trident'&&tideHi(S.p[side])){const n=A&&A.triple?2:1;let px=tgt.x;  // 어인 전사: 삼지창이 뒤의 적까지 꿰뚫음
        const bh=S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&(e.x-tgt.x)*dir>0&&(e.x-tgt.x)*dir<=40*n).sort((a,b)=>(a.x-b.x)*dir).slice(0,n);
        bh.forEach((e,j)=>{onHit(e,pierceK(j+1));px=e.x});if(bh.length)S.shots.push({k:'pierce',a:from,b:px,r:0,t:FX.pierce,side})}
       return}
      let best=null,bd=1e9;for(const e of S.units)if(e.side!==side&&hit(e)){const q=Math.abs(e.x-tx);if(q<bd){bd=q;best=e}}
-     if(best&&bd<=best.d.size/2+8)onHit(best);else fxAt('miss',tx,0,side);  // 떨어진 자리에 적이 없으면 빗나감
+     if(best&&bd<=best.d.size/2+8){onHit(best);if(d.kind==='eel'&&tideHi(S.p[side])){let pv=best;const dn=new Set([best.id]);for(let i=0;i<(A&&A.chainN||EEL_N);i++){let nx=null,nd=EEL_HOP+1;for(const e of S.units)if(e.side!==side&&hit(e)&&!dn.has(e.id)){const q=Math.abs(e.x-pv.x);if(q<nd){nd=q;nx=e}}if(!nx)break;dn.add(nx.id);S.shots.push({k:'chain',a:pv.x,b:nx.x,r:0,t:.3,d:.3,side});onHit(nx,SPLASH_K);pv=nx}}}else fxAt('miss',tx,0,side);  // 전기뱀장어 술사 밀물: 번개가 가까운 적에게 튐 (25%)  // 떨어진 자리에 적이 없으면 빗나감
     };
     if(d.cast){  // 엘프 마법사: 바닥에 범위 표시가 먼저 뜨고, 잠시 뒤 마법이 터짐
      const bl=A&&A.blast;S.shots.push({k:bl?'runeB':'rune',a:tx,b:tx,r:splash,t:d.cast,d:d.cast,side});fxAt('cast',from,0,side);ev('w');  // 범위 표시: warning
@@ -1277,7 +1308,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
    if(b&&q2<=b.d.size/2+8){S.shots.push({k:'spark',a:tx,b:tx,r:0,t:FX.spark,side:i});if(!dodge(b))hurt(b,dm,src)}else fxAt('miss',tx,0,i)}});
  });
  for(const q of S.proj){q.t-=dt;if(q.t<=0)q.f()}S.proj=S.proj.filter(q=>q.t>0);  // 날아가던 투사체가 떨어짐
- trapStep(dt);boomStep(dt);
+ trapStep(dt);boomStep(dt);vxStep(dt);
  for(const z of S.zones){z.t-=dt;for(const e of S.units)if(e.side!==z.side&&hit(e)&&!(z.gnd&&hiF(e))&&Math.abs(e.x-z.x)<=z.r){DOT=dt;hurt(e,z.dps*dt,z.src);DOT=0}}
  S.zones=S.zones.filter(z=>z.t>0);
  sweep();
@@ -1597,10 +1628,14 @@ function ability(d){
  if(d.kind==='axe')a.push('분노: 체력이 절반 아래로 떨어지면 공격 속도가 1.5배가 됩니다');
  if(d.kind==='xbow')a.push('탱커 사냥: 체력 300 이상인 큰 적에게 피해 +50%');
  if(d.kind==='miner')a.push('땅굴: 땅속에서는 피해를 받지 않고 속도 40으로 움직입니다. 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나와 공격하고, 적 유닛이 없으면 적 기지를 공격합니다. 목표를 처리하면 1.5초 동안 땅을 파서(그동안은 피해를 받음) 다시 땅속으로 들어갑니다');
- if(d.kind==='trident')a.push('삼지창 관통: 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 90% 피해를 줍니다');
- if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 속도도 원거리의 2배로 빨라집니다<br>끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
- if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나오고, 적 유닛이 없으면 적 기지를 공격합니다<br>물귀신: 튀어나올 때 그 적을 물속으로 끌고 들어가 1.5초 동안 기절시키고, 물속에서 그 적을 때립니다 (그동안 둘 다 다른 유닛에게 공격받지 않음). 적이 살아남으면 그 자리에서 함께 물 밖으로 나옵니다<br>물귀신 뒤에는 주변(간격 80)에 적이 있으면 잠수하지 않고 계속 싸우고, 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됩니다');
- if(d.kind==='kraken')a.push('촉수 공격: 사거리(100) 안에 적이 들어오면, 앞쪽 150 안의 가까운 적 3명의 발밑에서 촉수가 솟아 동시에 때립니다 (하늘 유닛도 닿음). 자기 뒤에 있는 적은 공격하지 않습니다<br>공포 (공포가 끝나고 7초 뒤 다시 사용): 기본 사거리의 1.5배(150) 안에서, 앞쪽에 있는 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 2초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
+ if(d.kind==='trident')a.push('🌊 밀물일 때만: 삼지창 관통 — 양손으로 찌른 공격이 바로 뒤(40 안)에 있는 적 한 명까지 꿰뚫어 90% 피해를 주고, 공격 속도가 30% 빨라집니다. 평소에는 앞의 적 한 명만 찌릅니다');
+ if(d.kind==='harpoon')a.push('작살 던지기 (원거리): 밧줄 달린 작살을 던지고, 작살이 돌아올 때까지 제자리에 서 있습니다<br>작살 찌르기 (근거리): 적이 바로 앞에 붙으면 작살로 찔러 1.5배 피해를 주고, 공격 속도도 원거리의 2배로 빨라집니다<br>🌊 밀물일 때만 — 끌어당기기 (8초마다): 맞힌 적을 내 쪽으로 60만큼 끌어옵니다 (작살병 앞까지만 끌려오고 뒤로 넘어가지 않습니다). 적의 원거리 유닛을 앞줄로 끌어낼 수 있습니다 (건물·하늘·물속·땅속 유닛 제외)');
+ if(d.kind==='diver')a.push('잠수: 물속에서는 피해를 받지 않고 속도 40으로 헤엄칩니다 (🌊 밀물이면 2배). 1순위 적 원거리 유닛, 2순위 근접 유닛 앞에서 튀어나오고, 적 유닛이 없으면 적 기지를 공격합니다<br>물귀신: 튀어나올 때 그 적을 물속으로 끌고 들어가 기절시키고(평소 1초, 🌊 밀물이면 1.5초), 물속에서 그 적을 때립니다 (그동안 둘 다 다른 유닛에게 공격받지 않음). 적이 살아남으면 그 자리에서 함께 물 밖으로 나옵니다<br>물귀신 뒤에는 주변(간격 80)에 적이 있으면 잠수하지 않고 계속 싸우고, 주변에 적이 없어 다시 잠수하면 물귀신이 다시 준비됩니다');
+ if(d.kind==='kraken')a.push('촉수 공격: 사거리(100) 안에 적이 들어오면, 앞쪽 150 안의 가까운 적 3명의 발밑에서 촉수가 솟아 동시에 때립니다 (하늘 유닛도 닿음). 자기 뒤에 있는 적은 공격하지 않습니다<br>🌊 밀물일 때만 — 공포 (공포가 끝나고 7초 뒤 다시 사용): 기본 사거리의 1.5배(150) 안에서, 앞쪽에 있는 가장 가까운 적이 있는 곳에 공포를 일으켜, 그 주변 반경 50 안의 모든 적 유닛에게 공포를 겁니다. 공포에 걸린 적은 2초 동안 공격하지 못하고, 빨라진 채로 앞뒤로 우왕좌왕하며, 받는 피해가 10% 늘어납니다. 공포에 걸린 채로 또 걸리면 10%씩 더 늘어나 최대 30%까지 쌓입니다 (건물은 걸리지 않음)');
+ if(d.kind==='turtle')a.push(`등껍질 방패: 원거리 유닛의 기본 공격(투사체·마법진·포탄 포함, 특수기 제외)으로 받는 피해가 ${TURT_SELF*100}% 줄어듭니다. 뒤쪽 ${TURT_R} 안에 있는 아군도 원거리 피해를 ${TURT_ALLY*100}% 덜 받습니다 (방패병이 여럿이어도 가장 센 효과 하나만)<br>🌊 밀물일 때만: 반사 — 막아낸 원거리 피해의 ${TURT_REF*100}%를 쏜 적에게 그대로 돌려줍니다`);
+ if(d.kind==='eel')a.push(`전기 구슬: 멀리서 전기 구슬을 던져 한 명을 맞힙니다<br>🌊 밀물일 때만: 연쇄 번개 — 맞은 적에게서 번개가 ${EEL_HOP} 안의 가까운 적 ${EEL_N}명에게 차례로 튀어 25% 피해를 주고(범위 공격 규칙), 번개에 맞은 적은 모두 2초 동안 ${Math.round((1-EEL_SLOW)*100)}% 느려집니다`);
+ if(d.kind==='vortex')a.push(`물방울: 멀리서 물방울을 쏩니다<br>🌊 밀물일 때만 — 소용돌이 (${VX_CD}초마다): 사거리 안 맨 앞의 지상 적 자리에 물 소용돌이를 세웁니다. 소용돌이는 ${VX_DUR}초 동안 적 진영 쪽으로 천천히 움직이며, 반경 ${VX_R} 안의 지상 적을 가운데로 끌어당기고 초당 ${VX_DPS} 피해를 줍니다 (시대 배율 적용, 하늘 유닛·건물은 끌려오지 않음)`);
+ if(d.kind==='siren')a.push(`치유의 노래: 범위 ${SIREN_R} 안의 아군 어인족은 초당 최대 체력의 ${SIREN_HEAL*100}%를 회복합니다 (세이렌이 여럿이어도 겹치지 않음)<br>🌊 밀물일 때만: 전투의 노래 — 범위 안 아군의 공격 속도가 30%, 이동속도가 20% 오릅니다 (머리 위 금빛 음표)`);
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
@@ -1657,7 +1692,7 @@ const TUT=()=>[
 <li>💥 범위 공격은 맞은 적에게 100%, 주변 적에게 25% 피해를 줍니다.</li><li>🎯 관통 공격은 적을 하나 꿰뚫을 때마다 피해가 10%씩 줄어들며 50% 밑으로는 내려가지 않습니다 (100% → 90% → 80% … 50%).</li>
 <li>🏰 <b>건물</b>: 기지, 터렛으로 변신한 미사일봇입니다. 대포·드래곤은 건물과 기지에 1.5배 피해를 줍니다.</li>
 <li>📏 전장 길이는 1000입니다. 이동속도 30이면 끝에서 끝까지 약 30초 걸립니다.</li>
-<li>🌊 어인족 기지 위에는 밀물 게이지가 보입니다. 어인족은 원할 때 밀물을 불러 빨라지고 회복하니, 게이지가 바닥나 썰물이 고정됐을 때를 노리세요.</li></ul>`],
+<li>🌊 어인족 기지 위에는 밀물 게이지가 보입니다. 어인족은 원할 때 밀물을 불러 유닛들의 숨은 능력을 깨우니, 게이지가 바닥나 밀물이 잠겼을 때를 노리세요.</li></ul>`],
  ['🔺','1대1대1 모드',`<ul>
 <li>세 기지가 삼각형으로 이어지고, A→B→C→A 순서로 공격합니다. 내 기지는 항상 아래 가운데입니다.</li>
 <li>유닛을 뽑을 때 <b>⚔ 공격</b>(내가 공격할 상대 쪽) 또는 <b>🛡 수비</b>(나를 공격하는 상대 쪽)를 고릅니다. 키보드 1~4 공격, Q·W·E·R 수비.</li>
@@ -1681,12 +1716,12 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (50골드): 싸고 단단한 앞줄. 초반 내내 뽑아도 손해가 없습니다.</li><li>${u(1)} (75골드): 사거리 150. 앞줄 뒤에서 꾸준히 피해를 넣습니다. 앞줄 없이 혼자 두면 금방 쓰러집니다.</li><li>${u(2)} (160골드, 2시대): 2초 동안 싸우지 않으면 돌격 상태가 되어 다음 공격이 2배입니다. 앞줄이 비었을 때 밀어 넣으면 강합니다.</li><li>${u(3)} (200골드, 3시대): 사거리 160, 범위 35. 건물·기지에 1.5배 피해를 줘서 마무리에 좋습니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 민병 2 + 궁수 1~2로 버티면서 수입 증가를 1~2단계 사 둡니다.</li><li><b>중반</b>: 세금이 들어오는 때에 맞춰 2시대로 올리고, 기사로 앞줄을 바꿉니다.</li><li><b>후반</b>: 3시대에 대포 3대를 뒤에 두고 기사·민병으로 앞을 지키며 밀어붙입니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>화살비</b> (40초): 모든 적 유닛에게 55 피해(시대 배율). 체력이 낮은 적이 많을 때(고블린, 독침꾼, 장궁수 떼) 쓰면 한 번에 정리됩니다.</li><li><b>세금</b>: 1분마다 100골드. 위쪽 세금 타이머를 보고, 곧 들어올 때 시대 발전이나 수입 증가를 미리 계획하세요.</li></ul>`],
-  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 초반 고블린 러시를 민병 앞줄과 화살비로 막으면, 그다음은 골드 차이로 이깁니다.</li><li>${vs(2)}: 보호막 체력이 단단하니 대포의 범위 피해로 깎으세요. 적이 보호막 특수기를 쓰면 3초 기다렸다 싸웁니다.</li><li>${vs(3)}: 장궁수 사거리(200)가 궁수보다 기니, 기사 돌격으로 파고드세요.</li><li>${vs(4)}: 밀물을 켰을 때는 무리하지 말고, 게이지를 다 써서 썰물이 고정됐을 때 밀어붙이세요.</li></ul>`]],
+  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 초반 고블린 러시를 민병 앞줄과 화살비로 막으면, 그다음은 골드 차이로 이깁니다.</li><li>${vs(2)}: 보호막 체력이 단단하니 대포의 범위 피해로 깎으세요. 적이 보호막 특수기를 쓰면 3초 기다렸다 싸웁니다.</li><li>${vs(3)}: 장궁수 사거리(200)가 궁수보다 기니, 기사 돌격으로 파고드세요.</li><li>${vs(4)}: 밀물을 켰을 때는 무리하지 말고, 게이지를 다 써서 밀물이 잠겼을 때 밀어붙이세요.</li></ul>`]],
  1:[['👹','한눈에 보기',`${pc}<ul><li><b>싸고 빠른 물량</b> 종족입니다. 고블린은 30골드로 가장 싼 유닛입니다.</li><li>아군이 4마리 쓰러질 때마다 4번째 자리에서 해골(피해량과 상관없이 3대 맞으면 쓰러짐)이 일어나 다시 싸웁니다.</li><li>👍 강점: 초반 러시, 숫자, 빠른 이동</li><li>👎 약점: 한 마리 한 마리가 약해서 범위 공격에 한꺼번에 녹습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (30골드): 빠른 소모품 앞줄. 쉬지 않고 계속 보내 상대를 바쁘게 만듭니다.</li><li>${u(1)} (60골드): 사거리 115. 맞은 적은 2초 동안 초당 8 독 피해를 받습니다.</li><li>${u(2)} (150골드, 2시대): 체력 400의 든든한 앞줄. 체력 20% 이하 적을 한 번 잡아먹고 회복합니다.</li><li>${u(3)} (220골드, 3시대): 범위 50 불을 뿜고, 싸우는 중 5초씩 날아올라 근접 공격을 피합니다. 건물·기지에 1.5배.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 시작부터 고블린과 독침꾼을 계속 보내 상대가 수입 증가나 시대 발전을 못 하게 압박합니다.</li><li><b>중반</b>: 상대가 버티면 2시대로 올려 트롤을 앞줄로 세웁니다.</li><li><b>후반</b>: 드래곤으로 뒷줄과 기지를 태웁니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>광폭화</b> (30초): 7초 동안 이동·공격 속도 1.4배. 큰 싸움이 붙었을 때나 기지 앞에서 마무리할 때 쓰세요. 쿨이 짧아 자주 쓸 수 있습니다.</li><li><b>해골</b>: 아군이 4마리 쓰러질 때마다 4번째 자리에서 해골 1마리가 일어납니다. 싸고 많이 뽑는 몬스터일수록 해골도 자주 나옵니다.</li></ul>`],
-  ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비를 쓴 직후 40초가 기회입니다. 그때 몰아치세요.</li><li>${vs(2)}: 전투봇·중장갑봇의 범위 피해에 고블린이 녹으니, 트롤을 앞세우세요.</li><li>${vs(3)}: 마법사 범위를 조심하고, 빠른 고블린으로 장궁수를 덮치세요.</li><li>${vs(4)}: 크라켄은 느리니 독침꾼으로 멀리서 깎고, 공포가 끝난 뒤 다시 들어가세요.</li></ul>`]],
+  ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비를 쓴 직후 40초가 기회입니다. 그때 몰아치세요.</li><li>${vs(2)}: 전투봇·중장갑봇의 범위 피해에 고블린이 녹으니, 트롤을 앞세우세요.</li><li>${vs(3)}: 마법사 범위를 조심하고, 빠른 고블린으로 장궁수를 덮치세요.</li><li>${vs(4)}: 어인족은 밀물이 켜져야 강해지니, 밀물이 잠겼을 때 몰아치세요.</li></ul>`]],
  2:[['🤖','한눈에 보기',`${pc}<ul><li><b>비싸고 단단한 정예</b> 종족입니다.</li><li>모든 유닛 체력의 절반이 보호막 체력(파란색)이라 싸움 사이에 다시 차오릅니다. 대신 일반 체력은 회복되지 않습니다.</li><li>👍 강점: 오래 버티는 앞줄, 범위 피해가 많음</li><li>👎 약점: 비싸서 숫자가 적고, 한 번 깎인 일반 체력은 돌아오지 않습니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (80골드): 근접 범위 공격(35). 고블린 같은 물량을 잘 지웁니다.</li><li>${u(1)} (95골드): 사거리 140의 원거리 딜러.</li><li>${u(2)} (210골드, 2시대): 주변 50 안 아군이 받을 피해를 대신 맞는 방패. 범위 55 공격도 합니다.</li><li>${u(3)} (250골드, 3시대): 사거리 170, 범위 40. 🚀 터렛 변신(T)을 하면 사거리가 50 늘고 건물로 취급됩니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 전투봇 1 + 드론 1로 시작합니다. 싸움을 끊어 가며 보호막 체력이 다시 찰 시간을 법니다.</li><li><b>중반</b>: 2시대에 중장갑봇을 앞에 세워 뒷줄을 지킵니다.</li><li><b>후반</b>: 미사일봇을 뒤에 두고, 적이 다가오면 터렛으로 바꿔 멀리서 쏩니다.</li></ul>`],
@@ -1697,11 +1732,11 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['📋','운영 순서',`<ul><li><b>초반</b>: 정령술사로 앞줄을 먼저 만들고, 장궁수를 뒤에 쌓습니다.</li><li><b>중반</b>: 2시대에 마법사를 더해 뭉친 적을 범위로 지웁니다.</li><li><b>후반</b>: 장로로 보호막을 돌리며 큰 싸움을 이깁니다.</li></ul>`],
   ['✨','특수기 · 고유 능력',`<ul><li><b>덩굴 속박</b> (35초): 모든 적이 3초 동안 움직이지 못합니다 (공격은 함). 적이 장궁수 사거리 안에 막 들어왔을 때, 또는 돌격하는 기사·고블린 떼에 쓰세요.</li><li><b>회피 15%</b>: 운에 따라 다르니 믿고 무리하지는 마세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 고블린 러시는 속박 + 장궁수로 막습니다.</li><li>${vs(0)}: 기사 돌격은 속박으로 끊으세요.</li><li>${vs(2)}: 단단한 기계는 마법사 범위로 보호막 체력을 깎으세요.</li><li>${vs(4)}: 작살병이 장궁수를 끌어가니, 정령을 앞에 두어 막으세요.</li></ul>`]],
- 4:[['🧜','한눈에 보기',`${pc}<ul><li><b>밀물을 직접 켜고 끄는</b> 바다 종족입니다.</li><li>평소에는 썰물(이동 -20%, 받는 피해 -20%)로 버티다가, 🌊 밀물 부르기(T)로 밀물(공격 속도 +50%, 이동 +30%, 초당 5% 회복)을 켭니다.</li><li>👍 강점: 짧고 강한 한타, 회복</li><li>👎 약점: 밀물 게이지(7초)를 다 쓰면 7초 동안 썰물로 고정됩니다.</li></ul>`],
-  ['🗡️','유닛 역할',`<ul><li>${u(0)} (65골드): 삼지창이 뒤의 적까지 꿰뚫는 앞줄.</li><li>${u(1)} (80골드): 멀리서 작살을 던지고, 8초마다 맞힌 적을 끌어옵니다. 적이 붙으면 작살로 찔러 1.5배 피해에 공격 속도 2배.</li><li>${u(2)} (140골드, 2시대): 물속에서는 무적으로 헤엄쳐 적 원거리 유닛 앞에서 튀어나와, 물귀신으로 그 적을 물속에 끌고 들어가 1.5초 기절시키고 때립니다. 주변에 적이 남아 있으면 물 위에서 계속 싸우고, 다시 잠수하면 물귀신이 다시 준비됩니다.</li><li>${u(3)} (200골드, 3시대): 촉수로 3명을 동시에 때리고, 공포로 반경 50 안의 적을 2초 동안 우왕좌왕하게 만듭니다.</li></ul>`],
-  ['📋','운영 순서',`<ul><li><b>초반</b>: 삼지창병 앞 + 작살병 뒤. 썰물의 피해 감소로 버티다가 싸움이 붙으면 밀물을 켭니다.</li><li><b>중반</b>: 2시대 심해 사냥꾼으로 상대 원거리 유닛을 사냥합니다.</li><li><b>후반</b>: 크라켄의 공포로 적 앞줄을 무너뜨리고 밀어붙입니다.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>밀물 부르기</b>: 큰 싸움이 시작될 때 켜고, 끝나면 바로 끄세요. 꺼 두면 게이지가 1초에 1초씩 찹니다. 다 쓰면 7초 동안 썰물 고정이지만, 풀릴 때 게이지가 가득 찬 채로 돌아옵니다.</li><li><b>해일</b> (50초): 아군 체력 50% 회복 + 적을 밀어내고 5초 동안 50% 감속. 밀물 회복과 겹치면 버티는 힘이 아주 커집니다.</li></ul>`],
-  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 물량은 썰물 피해 감소로 받아내고, 크라켄 공포로 흩으세요.</li><li>${vs(0)}: 뒤쪽 궁수·대포를 심해 사냥꾼이 노립니다.</li><li>${vs(2)}: 적이 보호막 특수기를 쓰면 밀물을 끄고 3초 기다렸다 다시 켜세요.</li><li>${vs(3)}: 작살병으로 장궁수를 끌어오고, 심해 사냥꾼으로 뒷줄을 노리세요.</li></ul>`]]};
+ 4:[['🧜','한눈에 보기',`${pc}<ul><li><b>밀물을 직접 켜고 끄는</b> 바다 종족입니다.</li><li>평소에는 모든 유닛이 기본 공격만 하고, 🌊 밀물 부르기(T)로 밀물을 켜면 유닛마다 숨겨진 능력이 깨어납니다 (관통, 끌어오기, 공포, 연쇄 번개, 소용돌이, 반사, 전투의 노래).</li><li>👍 강점: 밀물을 켠 짧은 한타가 아주 강합니다.</li><li>👎 약점: 밀물 게이지(10초)를 다 쓰면 7초 동안 밀물을 부를 수 없습니다.</li></ul>`],
+  ['🗡️','유닛 역할',`<ul><li>${u(0)} (1시대): 근접 딜러. 밀물에 뒤의 적까지 꿰뚫고 공격 속도 +30%.</li><li>${u(1)} (1시대): 원거리 견제. 밀물에 8초마다 맞힌 적을 끌어옵니다.</li><li>${u(4)} (1시대): 원거리 상대용 탱커. 자신과 뒤쪽 아군의 원거리 피해를 줄이고, 밀물에 막은 피해를 되돌려 줍니다.</li><li>${u(5)} (1시대): 물량 처리. 밀물에 번개가 튀며 적을 느리게 합니다.</li><li>${u(2)} (2시대): 물속으로 다가가 물귀신으로 적 원거리 유닛을 잡습니다 (기절 평소 1초, 밀물 1.5초).</li><li>${u(6)} (2시대): 밀물에 소용돌이로 적을 한데 모읍니다.</li><li>${u(3)} (3시대): 촉수로 3명을 때리고, 밀물에 공포를 겁니다.</li><li>${u(7)} (3시대): 주변 아군을 치유하고, 밀물에 공격 속도·이동속도를 올립니다.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>덱</b>: 1시대 두 칸은 상대에 맞게 고르세요. 원거리가 많은 상대에는 거북 방패병, 물량 상대에는 전기뱀장어 술사가 좋습니다.</li><li><b>초반</b>: 평소에는 밀물을 아껴 두고, 싸움이 크게 붙을 때 켭니다.</li><li><b>중반</b>: 심해 사냥꾼으로 뒷줄을 잡거나, 소용돌이 주술사로 적을 모아 한 번에 칩니다.</li><li><b>후반</b>: 크라켄 공포나 세이렌 전투의 노래에 맞춰 밀물을 켜고 밀어붙입니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>밀물 부르기</b>: 큰 싸움이 시작될 때 켜고, 끝나면 바로 끄세요. 꺼 두면 게이지가 1초에 1초씩 찹니다. 다 쓰면 7초 동안 잠기지만, 풀릴 때 게이지가 가득 찬 채로 돌아옵니다.</li><li><b>해일</b> (50초): 아군 체력 50% 회복 + 적을 밀어내고 5초 동안 50% 감속. 해일이 지나는 동안에도 밀물 능력이 켜집니다.</li></ul>`],
+  ['⚔️','상대별 요령',`<ul><li>${vs(1)}: 몰려오는 물량은 전기뱀장어 연쇄 번개와 소용돌이로 모아서 처리하세요.</li><li>${vs(0)}: 궁수·머스킷병 앞에 거북 방패병을 세우고, 심해 사냥꾼으로 대포를 노리세요.</li><li>${vs(2)}: 적이 보호막 특수기를 쓰면 밀물을 끄고 3초 기다렸다 다시 켜세요. 드론·미사일봇에는 거북 방패병이 좋습니다.</li><li>${vs(3)}: 장궁수가 많으면 거북 방패병을 앞세우고 작살병으로 끌어오세요.</li></ul>`]]};
  return G[i]||[[f.icon,'한눈에 보기',`${pc}<p>${f.style}</p>`]]};
 let tutP=0;
 function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 한 유닛) + 종족 가이드 탭. 옆으로 밀 필요 없음
@@ -1737,7 +1772,7 @@ const cv=$('c'),g=cv.getContext('2d');
 // 공격 이펙트: 종류별 지속시간(초)
 const TOX_R=AUG_LIST.find(a=>a[5].spread)[5].spread;
 const WAVE_V=420,WAVE_K=SPLASH_K;  // 파동 이동 속도, 파동 피해 배율 (범위 공격과 같은 25%)
-const FX={seedHit:.4,trapS:.6,fix:.6,steam:.8,empX:.7,nuke:1.9,rise:1,raise:.8,hitH:.35,necroHit:.4,head:.4,necro:.4,stuck:.8,rally:1,mflash:.45,hitR:.6,fear:.9,grab:.7,jav:.3,splash:.5,ink:.6,wave:1.1,tent:.35,rope:.4,harp:.3,bless:.8,eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
+const FX={zapHit:.35,noteHit:.4,chain:.3,reflect:.45,trapS:.6,fix:.6,steam:.8,empX:.7,nuke:1.9,rise:1,raise:.8,hitH:.35,necroHit:.4,head:.4,necro:.4,stuck:.8,rally:1,mflash:.45,hitR:.6,fear:.9,grab:.7,jav:.3,splash:.5,ink:.6,wave:1.1,tent:.35,rope:.4,harp:.3,bless:.8,eat:.7,crit:.6,heal:.6,bigboom:.9,dodge:.6,vine:.6,magic:.5,cast:.5,dash:.25,slash:.3,summon:.7,wallup:.6,dirt:.5,wispHit:.35,hitC:.45,hitF:.45,hitM:.5,puff:.35,spark:.25,miss:.35,spore:.5,zone:3,pierce:.35,knock:.4,pop:.7,ring:.5,gold:.9,burst:.35,boom:.5,aura:.8,arrow:.35,cannon:.7,dart:.25,fire:.5,laser:.15,missile:.7,shock:.3,rain:.5};
 function blast(x,ground,R,e,s,fill,stroke,icon){  // 땅 위 범위 표시 + 폭발
  g.globalAlpha=Math.max(0,1-e);
  g.fillStyle=fill;g.beginPath();g.ellipse(x,ground,Math.max(2,R),Math.max(1,R*.3),0,0,7);g.fill();
@@ -1931,6 +1966,25 @@ function fx(t,X,ground,s,k){
  }else if(t.k==='rise'){  // 좀비가 되살아나는 중: 흙더미를 뚫고 손이 올라옴
   g.fillStyle='#5b3a1d';g.beginPath();g.ellipse(bx,ground,12*s,4*s,0,Math.PI,0);g.fill();g.fillStyle='#7a5230';g.fillRect(bx-9*s,ground-2*s,3*s,2*s);g.fillRect(bx+6*s,ground-3*s,3*s,3*s);
   const h=Math.min(1,p*1.5)*12*s;g.fillStyle='#7b8f3a';g.fillRect(bx-2*s,ground-h,4*s,h);if(h>3*s){g.fillRect(bx-4*s,ground-h-3*s,2*s,3*s);g.fillRect(bx-1*s,ground-h-4*s,2*s,4*s);g.fillRect(bx+2*s,ground-h-3*s,2*s,3*s)}
+ }else if(t.k==='zap'){  // 전기뱀장어 술사: 지지직거리는 전기 구슬
+  const x=lerp(p),y=y0-8*s-Math.sin(p*Math.PI)*10*s;for(let i=1;i<4;i++){g.globalAlpha=.5-i*.12;g.fillStyle='#fde047';const xx=lerp(Math.max(0,p-i*.06));g.fillRect(xx-2*s,y-2*s,4*s,4*s)}g.globalAlpha=1;
+  g.fillStyle='#854d0e';g.fillRect(x-4*s,y-4*s,8*s,8*s);g.fillStyle='#fde047';g.fillRect(x-3*s,y-3*s,6*s,6*s);g.fillStyle='#fffbeb';g.fillRect(x-1*s,y-1*s,2*s,2*s);
+  g.strokeStyle='#a5f3fc';g.lineWidth=1.5*s;g.beginPath();for(let i=0;i<3;i++){const a=performance.now()/60+i*2.1;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*7*s,y+Math.sin(a)*7*s)}g.stroke();g.lineWidth=1;
+ }else if(t.k==='zapHit'){g.globalAlpha=1-p;g.strokeStyle='#fde047';g.lineWidth=2*s;g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+p,r1=(3+10*p)*s;g.moveTo(bx,y0);g.lineTo(bx+Math.cos(a)*r1*.5+2*s,y0+Math.sin(a)*r1*.5);g.lineTo(bx+Math.cos(a)*r1,y0+Math.sin(a)*r1)}g.stroke();g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='chain'){  // 전기뱀장어 술사 밀물: 적에서 적으로 튀는 번개
+  g.globalAlpha=1-p*.7;const yy=y0-4*s,n=6;for(const [c,w] of [['#ca8a04',4*s],['#fde047',2.2*s],['#fffbeb',1*s]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(ax,yy);for(let i=1;i<n;i++){const q=i/n;g.lineTo(ax+(bx-ax)*q,yy+(((i*7919+Math.floor(performance.now()/50))%9)-4)*1.6*s)}g.lineTo(bx,yy);g.stroke()}g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='bubble'){  // 소용돌이 주술사: 물방울
+  const x=lerp(p),y=y0-8*s-Math.sin(p*Math.PI)*16*s;for(let i=1;i<4;i++){g.globalAlpha=.45-i*.12;g.fillStyle='#7dd3fc';const xx=lerp(Math.max(0,p-i*.07));g.beginPath();g.arc(xx,y,2.5*s,0,7);g.fill()}g.globalAlpha=1;
+  g.fillStyle='#1e40af';g.beginPath();g.arc(x,y,5*s,0,7);g.fill();g.fillStyle='#38bdf8';g.beginPath();g.arc(x,y,4*s,0,7);g.fill();g.fillStyle='#e0f2fe';g.fillRect(x-2*s,y-3*s,2*s,2*s);
+ }else if(t.k==='note'){  // 세이렌: 날아가는 음표
+  const x=lerp(p),y=y0-12*s-Math.sin(p*Math.PI)*12*s+Math.sin(p*20)*3*s;g.fillStyle='#be185d';g.fillRect(x-4*s,y+1*s,5*s,4*s);g.fillRect(x,y-8*s,2*s,10*s);g.fillRect(x,y-8*s,5*s,2*s);g.fillStyle='#f9a8d4';g.fillRect(x-3*s,y+2*s,3*s,2*s);
+ }else if(t.k==='noteHit'){g.globalAlpha=1-p;for(let i=0;i<5;i++){const a=i*1.26,rr=(4+12*p)*s;g.fillStyle=i%2?'#f9a8d4':'#fde68a';g.fillRect(bx+Math.cos(a)*rr-1.5*s,y0-p*8*s+Math.sin(a)*rr-1.5*s,3*s,3*s)}g.globalAlpha=1;
+ }else if(t.k==='reflect'){  // 거북 방패병 밀물: 막은 원거리 피해를 되돌려 줌
+  g.globalAlpha=1-p;g.strokeStyle='#67e8f9';g.lineWidth=2.5*s;g.beginPath();g.arc(bx,y0-6*s,(6+10*p)*s,0,7);g.stroke();g.fillStyle='#ecfeff';for(let i=0;i<4;i++){const a=i*Math.PI/2+p*3;g.fillRect(bx+Math.cos(a)*(8+10*p)*s-1.5*s,y0-6*s+Math.sin(a)*(8+10*p)*s-1.5*s,3*s,3*s)}g.globalAlpha=1;g.lineWidth=1;
+ }else if(t.k==='vort'){  // 소용돌이: 바닥에서 하늘로 휘몰아치는 물기둥
+  const R2=R||40*k,H=R2*1.9,al=Math.min(1,t.t*2,(T-t.t)*4);g.save();g.globalAlpha=.25*al;g.fillStyle='#0ea5e9';g.beginPath();g.ellipse(bx,ground,R2,R2*.3,0,0,7);g.fill();
+  for(let i=0;i<14;i++){const q=i/14,yy=ground-q*H,w=R2*(.25+.75*q),a=performance.now()/140+i*.9;g.globalAlpha=al*(.55+.3*Math.sin(a));g.strokeStyle=i%3?'#38bdf8':'#e0f2fe';g.lineWidth=(3-q*1.5)*s;g.beginPath();g.ellipse(bx+Math.sin(a*.7)*4*s*q,yy,w,w*.22,0,a%6.28,a%6.28+3.6);g.stroke()}
+  for(let i=0;i<8;i++){const q=((performance.now()/700)+i/8)%1,a=performance.now()/200+i;g.globalAlpha=al*(1-q);g.fillStyle='#bae6fd';g.fillRect(bx+Math.cos(a)*R2*(.3+.7*q)-1.5*s,ground-q*H-1.5*s,3*s,3*s)}g.restore();g.lineWidth=1;
  }else if(t.k==='wisp'){  // 정령술사의 빛 구슬
   const y=y0-10*s-Math.sin(p*Math.PI)*14*s;for(let i=1;i<4;i++){g.globalAlpha=.5-i*.12;g.fillStyle='#5eead4';const xx=lerp(Math.max(0,p-i*.07));g.fillRect(xx-3*s,y-3*s,6*s,6*s)}g.globalAlpha=1;pxRot('p_wisp',lerp(p),y,0,3.4*s);
  }else if(t.k==='wispHit'){g.globalAlpha=1-p;for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=(4+12*p)*s;g.fillStyle=i%2?'#5eead4':'#ecfeff';g.fillRect(bx+Math.cos(a)*rr-1.5*s,y0+Math.sin(a)*rr-1.5*s,3*s,3*s)}g.globalAlpha=1;
@@ -2229,6 +2283,14 @@ harpoon:[".............m..", "............mam.", "......cc....aAa.", ".....cttt.
 harpoon_throw:["................", "................", "......cc........", ".....cttt.......", "....ctktkt......", "....cttttt.....m", ".....tTtT..nnaAm", "......tTtttt...m", "....xXtttXx.....", "...txXXXXXX.....", "..NtNXXXXXX.....", "..NNNttttttt....", ".....tt..tt.....", ".....tt..tt.....", "....cTT..TTc....", "...ccc....ccc..."],
 harpoon_stab:["................", "................", "......cc........", ".....cttt.......", "....ctktkt......", "....cttttt......", ".....tTtT.......", "......tTt.....m.", "....xXtttttnnnaA", "...txXXXXXX...m.", "..NtNXXXXXX.....", "..NNNttttttt....", ".....tt..tt.....", ".....tt..tt.....", "....cTT..TTc....", "...ccc....ccc..."],
 harpoon_empty:["................", "................", "......cc........", ".....cttt.......", "....ctktkt......", "....cttttt......", ".....tTtT.......", "......tTttttNNNN", "....xXtttXx.....", "...txXXXXXX.....", "..NtNXXXXXX.....", "..NNNttttttt....", ".....tt..tt.....", ".....tt..tt.....", "....cTT..TTc....", "...ccc....ccc..."],
+turtle:["..................", "......IIII........", ".....IIIIII.......", "....IIkIIkI.......", "....IIIIIIII..aa..", "..VVV.IIIII..aVVa.", ".VvvvV.III..aVNvVa", "VvNvvNVLLLLLaVNvVa", "VvvNNvVLIIILaVvNVa", "VvNvvNVLLLLIaVNvVa", ".VvvvV.LLLL..aVVa.", "..VVV.LLLLL...aa..", "......II.II.......", "......II.II.......", ".....LLL.LLL......", ".................."],
+turtle_atk:["..................", "......IIII........", ".....IIIIII.......", "....IIkIIkI.......", "....IIIIIIII...aa.", "..VVV.IIIII...aVVa", ".VvvvV.III...aVNvV", "VvNvvNVLLLLIIaVNvV", "VvvNNvVLIIIIIaVvNV", "VvNvvNVLLLL..aVNvV", ".VvvvV.LLLL...aVVa", "..VVV.LLLLL....aa.", "......II..II......", ".....II....II.....", "....LLL....LLL....", ".................."],
+eel:["................", ".......CC.......", "......CttC......", ".....CtktkC.....", ".....Ctttttj....", "......tTtTjyj...", "......TtT..jy...", "....CCCtCC.y....", "...tCCCCCCtt....", "...t.CCyCC......", "...t.CCCCC......", "....ttttttt.....", ".....tt.tt......", ".....tt.tt......", "....cTT.TTc.....", "................"],
+eel_cast:["..........j.j...", ".......CC..jyj..", "......CttC.yjyj.", ".....CtktkCjyj..", ".....Ctttttty...", "......tTtTtt....", "......TtT.......", "....CCCtCC......", "...tCCCCCCt.....", "...t.CCyCC......", "...t.CCCCC......", "....ttttttt.....", ".....tt.tt......", ".....tt.tt......", "....cTT.TTc.....", "................"],
+vortex:["...........c....", "......BBB..cj...", ".....BBBBB.jc...", "....BBtktkBc....", "....BBtttttc....", ".....BtTtTtn....", "....BBBtBB.n....", "...BBCBBBCB.n...", "...BCCBBBCCBn...", "...BBCBBBCBBn...", "...BBBBBBBBB.n..", "..BBBBBBBBBBBn..", "..BCBBBBBBBCB.n.", "..BBBBBBBBBBB...", "...tt....tt.....", "................"],
+vortex_cast:["............jc..", "......BBB..cjcj.", ".....BBBBB..cj..", "....BBtktkB.n...", "....BBttttt.n...", ".....BtTtTttn...", "....BBBtBBttn...", "...BBCBBBCB.n...", "...BCCBBBCCB.n..", "...BBCBBBCBB.n..", "...BBBBBBBBB.n..", "..BBBBBBBBBBB...", "..BCBBBBBBBCB...", "..BBBBBBBBBBB...", "...tt....tt.....", "................"],
+siren:["......ppp.........", ".....ppppp........", "....pptttpp.......", "....pptktkp.......", "...ppptttttp......", "...pp.tqtt.p..YY..", "..ppp.ttt.pp.YdY..", "..pp.cccccp.YdddY.", "..p.tcccccttYdYdY.", "..p.t.ccc...YdYdY.", "......ttt....YdY..", ".....tTtTt....Y...", "....tTtTtTt.......", "...ttTtTtTtt......", "..cttTtTtTttc.....", ".cc..ttttt..cc....", "..........c.......", ".................."],
+siren_sing:["......ppp.......w.", ".....ppppp.....ww.", "....pptttpp...w...", "....pptktkp..ww...", "...ppptttttp......", "...pp.tktt.p..YY..", "..ppp.ttt.pp.YdY..", "..pp.cccccpttYdddY", "..p.tcccccttYdYdY.", "..p.t.ccc...YdYdY.", "......ttt....YdY..", ".....tTtTt....Y...", "....tTtTtTt.......", "...ttTtTtTtt......", "..cttTtTtTttc.....", ".cc..ttttt..cc....", "..........c.......", ".................."],
 kraken:["......h......hh......h......", ".....hA.....hAAh.....Ah.....", ".....hAh...hPPPPh...hAh.....", "......hPhhPPppppPPhhPh......", "....hhPPPppZpzzpZppPPPhh....", "...hPPpppppZppppZpppppPPh...", "...PpkyYkppppppppppkYykpP...", "..hPpkYYkpkyykkyykpkYYkpPh..", "..hPPppppppkYkkYkppppppPPh..", "..hPpkyYkppppppppppkYykpPh..", "...hPPpppZhhZhhZhhZpppPPh...", "....hPPZPPPPPPPPPPPPZPPh....", "....PVVvVVvVVkkVVvVVvVVP....", "...VvVvVvVvVkkkkVvVvVvVvV...", "...VvVVvVVvVkeekVvVVvVVvV...", "..VvVvVVvVVvkkkkvVVvVVvVvV..", "..VvV.VvVVvVVkkVVvVVvV.VvV..", ".VvV.VvV.VvVVvvVVvV.VvV.VvV.", ".VvV.VvV.VvV.VV.VvV.VvV.VvV.", ".Vv..VvV..VvV..VvV..VvV..vV.", "VvV..Vv...Vv....vV...vV..VvV", "Vv..VvV..VvV....VvV..VvV..vV", "Vv..Vv...Vv......vV...vV..vV", ".vV..vV...vV....Vv...Vv..Vv.", ".Vv..Vv...Vv....vV...vV..vV.", "PVvP.vVP..vVP..PVv..PVv.PvVP", "PPPP.PPPP.PPPPPPPP.PPPP.PPPP"],
 kraken_atk:["..........h......hh......h..........", ".........hA.....hAAh.....Ah.........", ".........hAh...hPPPPh...hAh.........", "..........hPhhPPppppPPhhPh..........", "........hhPPPppZpzzpZppPPPhh........", ".......hPPpppppZppppZpppppPPh.......", ".......PpkyYkppppppppppkYykpP.......", "......hPpkYYkpkyykkyykpkYYkpPh......", "......hPPppppppkYkkYkppppppPPh......", "......hPpkyYkppppppppppkYykpPh......", ".......hPPpppZhhZhhZhhZpppPPh.......", "........hPPZPPPPPPPPPPPPZPPh........", "........PVVvVVvVVkkVVvVVvVVP........", ".......VvVvVvVvVewwkVvVvVvVvV.......", ".......VvVVvVVvVeeeeVvVVvVVvV.......", "......VvVvVVvVVvkweevVVvVVvVvV......", "......VvV.VvVVvVVkkVVvVvVVvVvV......", ".....VvV.VvV.VvVVvvVVVvVvVvVVvVvV...", ".....VvV.VvV.VvV.VV.Vv.VvV..VvVVvVvp", ".....Vv..VvV..VvV..VvV..vV.....VvVpp", "....VvV..Vv...Vv....vV..Vv.......p..", "....Vv..VvV..VvV....VvV..VvV..vV....", "....Vv..Vv...Vv......vV...vV..vV....", ".....vV..vV...vV....Vv...Vv..Vv.....", ".....Vv..Vv...Vv....vV...vV..vV.....", "....PVvP.vVP..vVP..PVv..PVv.PvVP....", "....PPPP.PPPP.PPPPPPPP.PPPP.PPPP...."],
 kraken_grab:["..........h......hh......h.....ppV..", ".........hA.....hAAh.....Ah..pVvvV..", ".........hAh...hPPPPh...hAh..Vv.vV..", "..........hPhhPPppppPPhhPh......vV..", "........hhPPPppZpzzpZppPPPhh....Vv..", ".......hPPpppppZppppZpppppPPh..vV...", ".......PpkyYkppppppppppkYykpP..Vv...", "......hPpkYYkpkyykkyykpkYYkpPhVvV...", "......hPPppppppkYkkYkppppppPPhVv....", "......hPpkyYkppppppppppkYykpPVvV....", ".......hPPpppZhhZhhZhhZpppPPhVv.....", "........hPPZPPPPPPPPPPPPZPPhVvV.....", "........PVVvVVvVVkkVVvVVvVVVvV......", ".......VvVvVvVvVewwkVvVvVvVvV.......", ".......VvVVvVVvVeeeeVvVVvVvVV.......", "......VvVvVVvVVvkweevVVvVvVvvV......", "......VvV.VvVVvVVkkVVvVVvV..........", ".....VvV.VvV.VvVVvvVVvVVv...........", ".....VvV.VvV.VvV.VV.VvV.vV..........", ".....Vv..VvV..VvV..VvV..Vv..........", "....VvV..Vv...Vv....vV...vV.........", "....Vv..VvV..VvV....VvV.............", "....Vv..Vv...Vv......vV...vV..vV....", ".....vV..vV...vV....Vv...Vv..Vv.....", ".....Vv..Vv...Vv....vV...vV..vV.....", "....PVvP.vVP..vVP..PVv..PVv.PvVP....", "....PPPP.PPPP.PPPPPPPP.PPPP.PPPP...."],
@@ -2255,8 +2317,8 @@ tree_rooted:[".........4llll4lllllll4llll4.........", "........4lllllllWllllllll
 tree_cast:[".....W...4llll4lllllll4llll4...W.....", "........4lllllllWllllllllKKl4........", ".......4lllllllllllllWlKKKlKK4.......", ".....44llllWllllllKKKlKKKKKKKK44.iW..", "..Wi4llllllllllKlKKKlKKKWKKKKKKK4....", "...4lllllqwlKKKlKKKKKKKKKKKKKKggg4...", "..4llWllKKlKKKlKKiKKKKKKKKKggggggg4..", "...4llKKKlKKKKKKKTKKKKKKggqwggggg4...", "....4KKKWKKKKKKKKKKKggiggggggggg44...", "...4KKKKKKKKKWKKKgggggTgggggggJJqw4..", "..4KKKKKKKKKKKgggggggggggggJiJGJJJ4..", ".4KKKKKKKKgggggggggqwgggJJJJTJJJJGJ4.", "4WKKqwKgggggggggggggJGJJJJGJJJJGJJJJ4", "4KKKgggigggggggggJJGJJJJGJJJJGJJJJGW4", "4ggggggTggggggiJJGJJJJGJJJJGJJJiGJJJ4", ".4ggggggggGJJJTGJJJJGJJJJGJJJqwTJJJ4.", "..444ggJGJJJqwJJJJGJJJJGJJJJGJJJ444..", ".....44JJJJGJJJJGJJJJGJJJJGJJJ44.....", ".......4JGJJJJGJJJJGJJJJGJJJJ4.......", "........4JJJ44JJJGJJJJG44JJG4........", ".........444.4NNnNnnUU4..444.........", ".............4NNiNnniU4..............", ".............4NNTNnUTU4..............", ".............4NNnNnnUU4..............", ".............4NNnNiNUU4..............", ".............4NvnninUU4..............", ".............4NNnIiIUU4..............", ".............4NNnNiUUv4..............", ".............4NNnNinUU4..............", ".............4NNvNnnNU4..............", "............4NNnnnnnnnU4.............", "...........44NNnnnnnnnUU44...........", "..........4NnnNNnnnnnNnnnN4..........", "........44NnnNNnnnnnnnNnnnN44........", ".......4NnnNnNNnnnnnnnNnnNnnN4.......", "...4444NINNnNNNnnnnnnnNNNnNNIN4444...", "444NNNNNNNnNNNnnnnnnnnnNNNnNNNNNNN444", "NNNNNNNNNNNNNNnnnnnnnnnNnNNNNNNNNNNNN", "NNNN444444NNNNnnnnnnnnnNNNN444444NNNN", "xXXxXXxXNNXNNnnnnnnnnnnnNXXNNXxXXxXXx"],tree_rd2:[".........4llll4lllllll4llll4.........", "........4lllllllWllllllllKKl4........", ".......4lllllllllllllWlKKKlKK4.......", ".....44llllWllllllKKKlKKKKKKKK44.....", "....4llllllllllKlKKKlKKKWKKKKKKK4....", "...4lllllqwlKKKlKKKKKKKKKKKKKKggg4...", "..4llWllKKlKKKlKKIKKKKKKKKKggggggg4..", "...4llKKKlKKKKKKKTKKKKKKggqwggggg4...", "....4KKKWKKKKKKKKKKKggIggggggggg44...", "...4KKKKKKKKKWKKKgggggTgggggggJJqw4..", "..4KKKKKKKKKKKgggggggggggggJIJGJJJ4..", ".4KKKKKKKKgggggggggqwgggJJJJTJJJJGJ4.", "4KKKqwKgggggggggggggJGJJJJGJJJJGJJJJ4", "4KKKgggIgggggggggJJGJJJJGJJJJGJJJJGJ4", "4ggggggTggggggIJJGJJJJGJJJJGJJJIGJJJ4", ".4ggggggggGJJJTGJJJJGJJJJGJJJqwTJJJ4.", "..444ggJGJJJqwJJJJGJJJJGJJJJGJJJ444..", ".....44JJJJGJJJJGJJJJGJJJJGJJJ44.....", ".......4JGJJJJGJJJJGJJJJGJJJJ4.......", "........4JJJ44JJJGJJJJG44JJG4........", ".........444.4NNnNnnUU4..444.........", ".............4NNINnnIU4..............", ".............4NNTNnUTU4..............", ".............4NNnNnnUU4..............", ".............4NNnNINUU4..............", ".............4NvnnInUU4..............", ".............4NNnIIIUU4..............", ".............4NNnNIUUv4..............", ".............4NNnNInUU4..............", ".............4NNvNnnNU4..............", "............4NNnnnnnnnU4.............", "............4NNnnnnnnnUU4............", "...........4NnNNnnnnnNnnN4...........", "..........4NnNNNnnnnnNNnnN4..........", ".........4NnNNNnnnnnnnNnNnN4.........", ".......44NNNnNNnnnnnnnNnnNNN44.......", ".....44NNNNNNNNnnnnnnnNnNNNNNN44.....", "....4NNNNNN4NNNnnnnnnnNNN4NNNNNN4....", "...4NNNN444NNNnnnnnnnnnNNN444NNNN4...", "...4XXxXXxNNNNnnnnnnnnnNxNNxXXxXX4..."],
 p_seed:[".lG.", "lggG", "GgGG", ".GG."],
 p_tbolt:["Nnnnnaam"]};
-const PXU={'부메랑꾼':'boomer','민병':'militia','궁수':'archer','기사':'knight','대포':'cannon','고블린':'goblin','독침꾼':'dart','트롤':'troll','드래곤':'dragon','전투봇':'battlebot','드론':'drone','중장갑봇':'heavy','미사일봇':'missilebot','해골':'skeleton','레인저':'ranger','장궁수':'longbow','마법사':'elfmage','정령술사':'summoner','장로':'elder','정령':'spirit','도끼병':'axe','석궁병':'xbow','광부':'miner','망치 군주':'hammer','삼지창병':'merman','작살병':'harpoon','심해 사냥꾼':'diver','크라켄':'kraken','바위 방벽':'wall','암살자':'assassin','머스킷병':'musket','투석기':'cata','군주':'lord','좀비':'zombie','슬라임':'slime','하피':'harpy_up','듀라한':'dulla','리치':'lich','수리 드론':'repair','화염차':'flame','레일건봇':'rail','EMP봇':'emp','정원사':'gardener','사냥꾼':'hunter','조련사':'tamer','늑대':'wolf','세계수':'tree'};
-const PZ={boom:['boomer','boomer_throw','boomer_wait'],assassin:['assassin','assassin_throw','assassin_dash','assassin_slash'],musket:['musket','musket_fire','musket_reload'],cata:['cata','cata_pull','cata_fire'],lord:['lord','lord_cast','lord_atk'],zombie:['zombie','zombie_atk'],slime:['slime','slime_atk'],dulla:['dulla','dulla_throw','dulla_empty'],lich:['lich','lich_cast'],repair:['repair','repair_fix'],flame:['flame','flame_fire'],rail:['rail','rail_ch','rail_fire'],emp:['emp','emp_cast'],gardener:['gardener','gardener_throw'],hunter:['hunter','hunter_shoot','hunter_trap'],tamer:['tamer','tamer_shoot','rider','rider_shoot'],wolf:['wolf','wolf_bite','wolf_dash'],tree:['tree','tree_root','tree_rooted','tree_cast']};  // 새 인간 유닛 자세
+const PXU={'부메랑꾼':'boomer','민병':'militia','궁수':'archer','기사':'knight','대포':'cannon','고블린':'goblin','독침꾼':'dart','트롤':'troll','드래곤':'dragon','전투봇':'battlebot','드론':'drone','중장갑봇':'heavy','미사일봇':'missilebot','해골':'skeleton','레인저':'ranger','장궁수':'longbow','마법사':'elfmage','정령술사':'summoner','장로':'elder','정령':'spirit','도끼병':'axe','석궁병':'xbow','광부':'miner','망치 군주':'hammer','삼지창병':'merman','작살병':'harpoon','심해 사냥꾼':'diver','크라켄':'kraken','바위 방벽':'wall','암살자':'assassin','머스킷병':'musket','투석기':'cata','군주':'lord','좀비':'zombie','슬라임':'slime','하피':'harpy_up','듀라한':'dulla','리치':'lich','수리 드론':'repair','화염차':'flame','레일건봇':'rail','EMP봇':'emp','정원사':'gardener','사냥꾼':'hunter','조련사':'tamer','늑대':'wolf','세계수':'tree','거북 방패병':'turtle','전기뱀장어 술사':'eel','소용돌이 주술사':'vortex','세이렌':'siren'};
+const PZ={boom:['boomer','boomer_throw','boomer_wait'],assassin:['assassin','assassin_throw','assassin_dash','assassin_slash'],musket:['musket','musket_fire','musket_reload'],cata:['cata','cata_pull','cata_fire'],lord:['lord','lord_cast','lord_atk'],zombie:['zombie','zombie_atk'],slime:['slime','slime_atk'],dulla:['dulla','dulla_throw','dulla_empty'],lich:['lich','lich_cast'],repair:['repair','repair_fix'],flame:['flame','flame_fire'],rail:['rail','rail_ch','rail_fire'],emp:['emp','emp_cast'],gardener:['gardener','gardener_throw'],hunter:['hunter','hunter_shoot','hunter_trap'],tamer:['tamer','tamer_shoot','rider','rider_shoot'],wolf:['wolf','wolf_bite','wolf_dash'],tree:['tree','tree_root','tree_rooted','tree_cast'],turtle:['turtle','turtle_atk'],eel:['eel','eel_cast'],vortex:['vortex','vortex_cast'],siren:['siren','siren_sing']};  // 새 인간 유닛 자세
 const PXB=['castle','lair','factory','grove','reef','hall'];  // 진영별 기지
 const pxBase=p=>p.f===2&&p.bl?'factory'+Math.min(3,p.bl):PXB[p.f];  // 기계 기지는 강화 단계마다 외형이 바뀜
 const PXC={};
@@ -2326,7 +2388,7 @@ function tideGauge(p,cx,cy,w,h,s,now){const ph=tidePh(p);if(ph<0)return;  // 밀
  g.restore();g.textBaseline='bottom'}
 function tideToasts(ps,meI,who){if(!tPh||tPh.length!==ps.length){tPh=ps.map(tidePh);return}
  ps.forEach((p,i)=>{const ph=tidePh(p);if(ph===tPh[i])return;tPh[i]=ph;if(ph<=0)return;const mine=i===meI&&!spec;
-  const t=ph===2?'🌊 해일! 10초 동안 밀물이 이어집니다 (게이지는 줄지 않음)':ph===1?'🌊 밀물! 어인족 공격 속도 +50%, 이동 +30%, 초당 5% 회복':ph===3?'🏖 밀물을 다 썼습니다! 7초 동안 썰물 (이동 -20%, 받는 피해 -20%)':'';
+  const t=ph===2?'🌊 해일! 10초 동안 밀물이 이어집니다 (게이지는 줄지 않음)':ph===1?'🌊 밀물! 어인족 유닛들의 밀물 능력이 깨어납니다':ph===3?'🏖 밀물을 다 썼습니다! 7초 동안 밀물을 부를 수 없습니다':'';
   toast(mine?t:`${who(i)} · ${t}`,mine?'me':'fo')})}
 function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·1대1대1 공통). x,yg: 화면에서 발밑 위치
   const ag=augOf(u),z=u.d.size*s*(ag&&ag.big||u.big||1),fl=(u.fly??u.flyT>0)?z*1.5+Math.sin(now/170+u.id)*3*s:u.d.kind==='harpy'?z*.9+Math.sin(now/220+u.id)*2*s:0,y=yg-fl;
@@ -2392,6 +2454,15 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
    g.globalAlpha=.4*(1-q);g.lineWidth=1.5*s;g.beginPath();g.ellipse(x,y,R*q,R*.3*q,0,0,7);g.stroke();
    for(let i=0;i<10;i++){const a=i*Math.PI/5+now/3000,w=((now/1100)+i*.31)%1;g.globalAlpha=.7*(1-w);g.fillStyle=i%3?'#86efac':'#fde68a';const lx=x+Math.cos(a)*R*.9,ly=y+Math.sin(a)*R*.27-w*20*s;g.fillRect(lx-2*s,ly-1*s,4*s,2*s);g.fillRect(lx-1*s,ly-2*s,2*s,4*s)}
    g.restore()}
+  if(u.d.kind==='siren'&&!(u.emS||u.empT>0)){const A=augOf(u),R=(A&&A.sirR||SIREN_R)*k,on=tideHi(S.p[u.side]),q=(now/1500)%1;g.save();  // 세이렌 노래 범위: 평소 분홍(회복), 밀물이면 금빛(전투의 노래)
+   const c1=on?'#facc15':'#f472b6',c2=on?'#a16207':'#9d174d';g.globalAlpha=.1;g.fillStyle=c1;g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.fill();
+   g.globalAlpha=.7;g.strokeStyle=c1;g.lineWidth=2*s;g.setLineDash([6*s,6*s]);g.lineDashOffset=-now/80;g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.stroke();g.setLineDash([]);
+   g.globalAlpha=.45*(1-q);g.strokeStyle=c2;g.beginPath();g.ellipse(x,y,R*q,R*.3*q,0,0,7);g.stroke();
+   for(let i=0;i<4;i++){const w=((now/1300)+i/4)%1,lx=x+Math.sin(i*2.1+now/900)*R*.6;g.globalAlpha=.8*(1-w);g.fillStyle=c1;const ly=y-z*.6-w*z;g.fillRect(lx-2*s,ly+2*s,4*s,3*s);g.fillRect(lx+1*s,ly-4*s,1.5*s,7*s)}g.restore()}
+  if(u.d.kind==='turtle'&&!(u.emS||u.empT>0)&&!u.under){const A=augOf(u),R=(A&&A.shR||TURT_R)*k,dr=face>0?1:-1,on=tideHi(S.p[u.side]);g.save();  // 거북 방패병: 뒤쪽 보호 범위 (밀물이면 반짝임)
+   const gr=g.createLinearGradient(x,0,x-dr*R,0);gr.addColorStop(0,on?'rgba(103,232,249,.32)':'rgba(56,189,248,.2)');gr.addColorStop(1,'rgba(56,189,248,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x-dr*R/2,y,R/2,R*.12+3*s,0,0,7);g.fill();
+   g.globalAlpha=on?.55+.25*Math.sin(now/150+u.id):.35;g.strokeStyle=on?'#a5f3fc':'#7dd3fc';g.lineWidth=2*s;g.beginPath();g.arc(x+dr*z*.25,y-z*.45,z*.62,(dr>0?0:Math.PI)-1.1,(dr>0?0:Math.PI)+1.1);g.stroke();g.restore()}
+  if(S.p[u.side].f===4&&!u.d.wall&&u.d.kind!=='siren'&&tideHi(S.p[u.side])&&sirOf(u)){g.save();const lx=x+z/2-2*s,ly=y-z-18*s,b=Math.sin(now/200+u.id)*1.5*s;g.fillStyle='#a16207';g.fillRect(lx-1*s,ly+b-1*s,7*s,7*s);g.fillStyle='#facc15';g.fillRect(lx,ly+b+3*s,3*s,2*s);g.fillRect(lx+2*s,ly+b,1.2*s,5*s);g.fillRect(lx+2*s,ly+b,3*s,1.2*s);g.restore()}  // 세이렌 전투의 노래를 받는 아군: 머리 위 금빛 음표
   if(S.p[u.side].f===3){const tn=treeN(u);if(tn>0){g.save();  // 세계수 오라 버프: 발밑 초록 빛 + 도는 잎 (겹 수만큼) + 머리 위 잎 표식
    const pl=.5+.5*Math.sin(now/300+u.id);g.globalAlpha=.25+.1*pl;g.fillStyle='#4ade80';g.beginPath();g.ellipse(x,y,z*.55,z*.16,0,0,7);g.fill();
    g.globalAlpha=.75;g.strokeStyle='#bef264';g.lineWidth=1.2*s;g.beginPath();g.ellipse(x,y,z*.55,z*.16,0,0,7);g.stroke();
