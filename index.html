@@ -182,7 +182,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 
 <div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인</b></span>밀물에 깨어나는 바다 종족<br>밀물을 켜면 유닛마다 숨은 능력 발동<br>거북 방패병 · 뱀장어 술사 · 심해 해신관 · 세이렌<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 10초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <div class="card"><button data-f="5"><span class="big"><img class="pxi" data-px="fic6" alt=""><b>천사</b></span>빠르고 가벼운 하늘 군단<br>수호 천사 · 빛의 궁수 → 치유 천사 → 대천사<br>특수: 부활의 빛 (방금 쓰러진 아군 4명 부활)<br>고유: 빛의 낙인 (5개가 쌓이면 빛기둥)</button><button class="more" data-more="5">더보기</button></div>
-<div class="card"><button data-f="6"><span class="big"><img class="pxi" data-px="fic7" alt=""><b>악마</b></span>피와 영혼을 대가로 몰아치는 군단<br>임프 · 저주술사 → 지옥견 → 대악마<br>골드가 모자라면 기지 체력으로 계약<br>특수: 지옥문 (영혼 100이면 임프 소환)<br>고유: 피의 계약 · 영혼 게이지</button><button class="more" data-more="6">더보기</button></div>
+<div class="card"><button data-f="6"><span class="big"><img class="pxi" data-px="fic7" alt=""><b>악마</b></span>피와 영혼을 대가로 몰아치는 군단<br>임프 · 저주술사 → 지옥견 → 대악마<br>골드가 모자라면 기지 체력으로 계약<br>특수: 지옥문 (영혼 60으로 강화 임프 8마리)<br>고유: 피의 계약 · 영혼 게이지</button><button class="more" data-more="6">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -388,7 +388,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.68';
+const VERSION='1.69';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -446,7 +446,7 @@ const F=[
   U('순례 수도사','📿',1,60,150,16,24,28,1.2,24,{kind:'monk',ang:1}),
   U('심판관','⚖️',2,170,230,44,160,20,2.2,30,{kind:'judge',fx:'smite',ang:1}),
   U('세라핌','🔥',3,250,300,26,150,26,1.3,38,{kind:'seraph',fx:'light',fly:1,cap:3,ang:1})]},
- {name:'악마',px:'fic7',icon:'😈',style:'피와 영혼을 대가로 몰아치는 군단',base:'🔥',skill:'지옥문',skillCd:5,skillDesc:'영혼 게이지가 100일 때만 쓸 수 있습니다. 내 맨 앞 유닛 뒤에 지옥문이 10초 동안 열려, 1초마다 임프가 1마리씩 나옵니다 (최대 8마리, 처치 보상 없음)',passive:'<b>피의 계약</b>: 골드가 모자라면 모자란 만큼을 기지 체력으로 냅니다 (1골드당 기지 체력 2, 기지 체력 30% 아래로는 못 씀). <b>영혼 게이지</b>: 적 유닛이 쓰러지면 +5, 아군이 쓰러지면 +3 (최대 100).',units:[
+ {name:'악마',px:'fic7',icon:'😈',style:'피와 영혼을 대가로 몰아치는 군단',base:'🔥',skill:'지옥문',skillCd:5,skillDesc:'영혼 60을 써서 내 맨 앞 유닛 뒤에 지옥문을 엽니다. 0.5초마다 임프가 1마리씩, 4초 동안 8마리가 쏟아집니다. 문에서 나온 임프는 체력·공격력 +30%, 쓰러질 때 폭발 피해 2배 (처치 보상 없음)',passive:'<b>피의 계약</b>: 골드가 모자라면 모자란 만큼을 기지 체력으로 냅니다 (1골드당 기지 체력 2, 기지 체력 30% 아래로는 못 씀). <b>영혼 게이지</b>: 적 유닛이 쓰러지면 +5, 아군이 쓰러지면 +3 (최대 100).',units:[
   U('임프','👿',1,40,65,10,22,46,.8,18,{kind:'imp',dem:1}),
   U('저주술사','🔮',1,80,80,16,140,26,1.3,24,{kind:'curser',fx:'curse',dem:1}),
   U('지옥견','🐕',2,150,320,30,24,50,1,30,{kind:'hound',dem:1}),
@@ -488,11 +488,11 @@ const lvK=l=>1+HERO_UP*(l-1);
 // ---- 천사: 빛의 낙인 / 부활의 빛 / 유닛 능력 수치
 const MK_N=5,MK_K=.1,MK_CAP=60,AG_CD=10,HEAL_CD=1.5,HEAL_AMT=22,HEAL_R=160,DIVE_CD=10,DIVE_R=220,DIVE_MUL=1.5,SER_CD=8,SER_R=150,SER_D=12,MONK_HEAL=.2,MONK_R=80,REV_T=10,REV_N=4;
 // ---- 악마: 피의 계약 / 영혼 게이지 / 지옥문 / 유닛 능력 수치
-const SOUL_MAX=100,SOUL_FOE=5,SOUL_OWN=3,GATE_T=10,GATE_I=1,GATE_N=8,BC_K=2,BC_MIN=300,IMP_R=30,IMP_D=15,CURSE_K=1.15,CURSE_T=4,HOUND_R=180,HOUND_HEAL=.3,DST_R=200,DST_MAX=10,DST_K=.05,ZEAL_SELF=.03,CHARM_CD=6,CHARM_T=2,AH_T=5,AH_M=.5;
+const SOUL_MAX=100,SOUL_FOE=5,SOUL_OWN=3,GATE_T=4.5,GATE_I=.5,GATE_N=8,GATE_C=60,GATE_K=1.3,GATE_BOOM=2,BC_K=2,BC_MIN=300,IMP_R=30,IMP_D=15,CURSE_K=1.15,CURSE_T=4,HOUND_R=180,HOUND_HEAL=.3,DST_R=200,DST_MAX=10,DST_K=.05,ZEAL_SELF=.03,CHARM_CD=6,CHARM_T=2,AH_T=5,AH_M=.5;
 const bcOk=(p,need)=>p.f===6&&need>0&&p.base-need*BC_K>=BC_MIN;  // 피의 계약: 모자란 골드를 기지 체력으로 (30% 아래로는 안 됨)
 const hK=e=>e.ahT>0?(e.ahM||AH_M):1;  // 타락천사에게 맞은 적: 회복량 감소
-function gateStep(dt){if(!S.gates||!S.gates.length)return;  // 지옥문: 1초마다 임프 (최대 8마리)
- for(const q of S.gates){q.t-=dt;q.c-=dt;if(q.c<=0&&q.n<GATE_N&&q.t>0){q.c=GATE_I;q.n++;const im=spawn(q.side,F[S.p[q.side].f].units[0]||F[6].units[0],q.x);im.gi=1;fxAt('pop',q.x,0,q.side)}}
+function gateStep(dt){if(!S.gates||!S.gates.length)return;  // 지옥문: 0.5초마다 임프 (최대 8마리, 체력·공격 +30%, 자폭 2배)
+ for(const q of S.gates){q.t-=dt;q.c-=dt;if(q.c<=0&&q.n<GATE_N&&q.t>0){q.c=GATE_I;q.n++;const im=spawn(q.side,F[S.p[q.side].f].units[0]||F[6].units[0],q.x);im.gi=1;im.hp*=GATE_K;im.max*=GATE_K;im.dmg*=GATE_K;fxAt('pop',q.x,0,q.side)}}
  S.gates=S.gates.filter(q=>q.t>0)}
 const revL=side=>((S.adl||[])[side]||[]).filter(q=>(S.clock||0)-q.t<=REV_T);
 const RIDER=U('조련사','🐺',2,70,90,20,130,24,1.3,24,{kind:'rider',fx:'arrow'}),WOLF=U('늑대','🐺',2,100,130,18,24,40,1,26,{kind:'wolf'});
@@ -816,7 +816,7 @@ function command(side,cmd){
   if(p.hs===1){const r=heroUnit(p);if(!r||(p.hl||1)<HR_LV||p.hr>0)return false;const [L,h]=r,keep=S;S=L;let ok=false;try{ok=heroUlt(L.p.indexOf(p),h)}finally{S=keep}if(ok)p.hr=HR_CD;return ok}
   if(p.hs===2||p.age<HERO_AGE||p.gold<HERO_COST)return false;p.gold-=HERO_COST;heroSpawn(side);return true}
  if(cmd==='skill'){
-  if(p.skill>0)return false;if(p.f===5&&!revL(side).length)return false;if(p.f===6&&(p.soul||0)<SOUL_MAX)return false;p.skill=F[p.f].skillCd;
+  if(p.skill>0)return false;if(p.f===5&&!revL(side).length)return false;if(p.f===6&&(p.soul||0)<GATE_C)return false;p.skill=F[p.f].skillCd;
   if(p.f===0){const x0=side?W-60:60,dm=55*mult(p.age),done=new Set();  // 화살비: 기지에서 화살이 높이 날아올라 적 위로 비스듬히 쏟아짐. 떨어진 자리(반경 30)의 적이 피해를 받음
    for(const e of S.units){if(e.side===side||!hit(e))continue;const tx=e.x,tt=.55+Math.abs(tx-x0)/1100;
     S.shots.push({k:'volley',a:x0,b:tx,r:e.id%7,t:tt,d:tt,side});
@@ -831,7 +831,7 @@ function command(side,cmd){
    for(const e of S.units){if(!hit(e)||e.d.wall)continue;const dl=Math.max(0,Math.min(1.1,(e.x-a0)*dir/(W-120)*1.1));
     if(e.side===side)S.proj.push({t:dl,f:()=>{if(e.hp>0){e.hp=Math.min(e.max,e.hp+(e.max*hl)*hK(e));fxAt('heal',e.x,0,side)}}});
     else if(!bld(e)&&!air(e)&&!e.under)S.proj.push({t:dl,f:()=>{if(e.hp>0&&!e.under){e.x=Math.min(W-70,Math.max(70,e.x+dir*85));e.slowM=e.slowT>0?Math.min(e.slowM||1,.5):.5;e.slowT=Math.max(e.slowT||0,5);fxAt('splash',e.x,14,side)}}})}}
-  else if(p.f===6){p.soul=0;const dir=side?-1:1,mineU=S.units.filter(u=>u.side===side&&hit(u)&&!u.d.wall);  // 지옥문: 내 맨 앞 유닛 조금 뒤에 10초 동안 열림
+  else if(p.f===6){p.soul=Math.max(0,(p.soul||0)-GATE_C);const dir=side?-1:1,mineU=S.units.filter(u=>u.side===side&&hit(u)&&!u.d.wall);  // 지옥문: 내 맨 앞 유닛 조금 뒤에 10초 동안 열림
    let x=mineU.length?Math.max(...mineU.map(u=>u.x*dir))*dir-dir*30:(side?W-130:130);x=Math.min(W-90,Math.max(90,x));
    (S.gates||(S.gates=[])).push({x,side,t:GATE_T+.3,c:.3,n:0});S.shots.push({k:'hgate',a:x,b:x,r:0,t:GATE_T+.6,d:GATE_T+.6,side});ev('x')}
   else if(p.f===5){const all=S.adl[side],l=revL(side).slice(-REV_N);  // 부활의 빛: 최근 10초 안에 쓰러진 아군을 그 자리에서 50%로
@@ -913,7 +913,7 @@ function sweep(){
   if(u.d.kind==='summoner')for(const e of S.units)if(e.owner===u.id){e.hp=0;e.noGold=1;fxAt('summon',e.x,0,e.side)}  // 정령술사가 쓰러지면 정령도 사라짐
   if(u.d.kind==='monk'&&!u.gone){const ma=augOf(u),hk=ma&&ma.martyr||MONK_HEAL;fxAt('mburst',u.x,MONK_R,u.side);for(const e of S.units)if(e.side===u.side&&e.hp>0&&!e.d.wall&&Math.abs(e.x-u.x)<=MONK_R){e.hp=Math.min(e.max,e.hp+(e.max*hk)*hK(e));fxAt('heal',e.x,0,e.side)}}  // 순례 수도사: 쓰러지며 주변 아군 회복
   if(u.gone)continue;  // 수비 유닛 환급
-  if(u.d.kind==='imp'&&!u.d.hero){const ia=augOf(u),dm=IMP_D*mult(S.p[u.side].age)*(ia&&ia.impMul||1),src={side:u.side,ui:u.ui,u};let mn=null,md=1e9;  // 임프: 쓰러지며 폭발 (가장 가까운 적 100%, 나머지 25%)
+  if(u.d.kind==='imp'&&!u.d.hero){const ia=augOf(u),dm=IMP_D*mult(S.p[u.side].age)*(ia&&ia.impMul||1)*(u.gi?GATE_BOOM:1),src={side:u.side,ui:u.ui,u};let mn=null,md=1e9;  // 임프: 쓰러지며 폭발 (가장 가까운 적 100%, 나머지 25%)
    const l=S.units.filter(e=>e.side!==u.side&&hit(e)&&!e.d.wall&&Math.abs(e.x-u.x)-e.d.size/2<=IMP_R);for(const e of l){const q=Math.abs(e.x-u.x);if(q<md){md=q;mn=e}}
    fxAt('boom',u.x,IMP_R,u.side);for(const e of l)if(!dodge(e))hurt(e,dm*(e===mn?1:SPLASH_K),src)}
   S.p.forEach((pp,si)=>{if(pp.f!==6||u.d===SKELETON)return;let g=0;if(u.side!==si){const ku=u.killer&&u.killer.u,ka=ku&&ku.d.kind==='reaper'?augOf(ku):null;g=SOUL_FOE*(ku&&ku.d.kind==='reaper'&&ku.side===si?(ka&&ka.soulX||2):1)}else if(!u.gi)g=SOUL_OWN;pp.soul=Math.min(SOUL_MAX,(pp.soul||0)+g)});  // 영혼 게이지
@@ -1011,7 +1011,7 @@ function think(side){
   else if(f===1){if(oSh&&!(foeNear.length>=4));else if(engaged>=4||(own.length>=5&&omax>W*0.55)||(foeNear.length>=3&&engaged>=2))command(side,'skill')}
   else if(f===2){if(engaged>=2&&oBuff)command(side,'skill');else if(engaged>=3&&val(foe.filter(u=>own.some(e=>Math.abs(e.x-u.x)<e.d.range+50)))>=250)command(side,'skill')}
   else if(f===3){if(engaged>=2&&oBuff)command(side,'skill');else if(foe.filter(u=>!u.under&&own.some(e=>Math.abs(e.x-u.x)<e.d.range+60)).length>=3||foeNear.length>=3)command(side,'skill')}  // 엘프: 적이 몰려오면 묶기
-  else if(f===6){if((p.soul||0)>=SOUL_MAX&&(engaged>=2||foeNear.length>=2))command(side,'skill')}
+  else if(f===6){if((p.soul||0)>=GATE_C&&(engaged>=2||foeNear.length>=2))command(side,'skill')}
   else if(f===5){const rl=revL(side).length;if(rl>=3||(rl>=1&&engaged>=3))command(side,'skill')}
   else if(f===4){if(engaged>=2&&oRage)command(side,'skill');else if(engaged>=3&&own.some(u=>u.hp<u.max*.55)||foe.filter(u=>!u.under).length>=6)command(side,'skill')}  // 어인: 싸움이 붙어 아군이 다쳤거나 적이 몰려오면 해일
   if(f===4){const tc=p.tc??TMAX;if(!p.on&&!(p.lk>0)&&engaged>=2&&tc>=4)command(side,'tide');else if(p.on&&(engaged===0||tc<1.5))command(side,'tide')}  // 어인 밀물: 싸울 때만 켜고, 게이지가 바닥나기 전에 끔
@@ -1971,8 +1971,8 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
   ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비가 체력 낮은 천사들을 한꺼번에 노리니, 화살비가 빠진 뒤 몰아치세요.</li><li>${vs(1)}: 고블린 물량은 근접이라 하늘 유닛을 못 때립니다. 케루빔·세라핌을 늘리세요. 하피는 빛의 궁수로 잡습니다.</li><li>${vs(2)}: 드론·미사일봇이 하늘 유닛을 잘 잡으니, 수도사·수호 천사 앞줄을 두껍게 하세요.</li><li>${vs(3)}: 장궁수가 많으면 대천사 강림으로 뒷줄을 끊으세요.</li><li>${vs(4)}: 밀물이 켜졌을 때는 물러서 버티고, 밀물이 잠기면 밀어붙이세요.</li></ul>`]]};
  G[6]=[['😈','한눈에 보기',`${pc}<ul><li><b>피와 영혼을 대가로 몰아치는 군단</b>입니다. 싸고 공격적인 유닛으로 계속 밀어붙입니다.</li><li><b>피의 계약</b>: 골드가 모자라도 기지 체력(1골드당 2)으로 유닛을 뽑을 수 있습니다. 모자란 골드를 낼 수 있으면 버튼 막대가 붉게 바뀝니다. 기지 체력 300 아래로는 쓸 수 없습니다.</li><li>👍 강점: 빠른 물량, 싸움이 길어질수록 차는 영혼과 대악마의 분노</li><li>👎 약점: 회복이 거의 없고, 계약을 너무 쓰면 기지가 위험해집니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (40골드): 빠른 소모용. 쓰러지며 폭발합니다.</li><li>${u(4)} (55골드): 공격력이 높지만 때릴 때마다 자기 체력을 잃습니다.</li><li>${u(1)} (80골드): 원거리. 맞힌 적이 받는 피해 +15%.</li><li>${u(5)} (85골드): 원거리. 6초마다 적 하나를 2초 동안 홀립니다.</li><li>${u(2)} (150골드, 2시대): 체력이 가장 낮은 적을 물어 끝내고 회복합니다.</li><li>${u(6)} (170골드, 2시대): 뒤의 적까지 베고, 처치하면 영혼 2배.</li><li>${u(3)} (270골드, 3시대): 주변 아군이 쓰러질수록 강해지는 괴물.</li><li>${u(7)} (250골드, 3시대): 날아다니는 원거리. 적의 회복을 절반으로 줄입니다.</li></ul>`],
-  ['📋','운영 순서',`<ul><li><b>초반</b>: 임프·광신도로 앞을 채우고 저주술사로 피해를 늘립니다. 골드가 조금 모자라면 피의 계약으로 먼저 뽑아 주도권을 잡으세요.</li><li><b>중반</b>: 지옥견으로 다친 적을 정리하고, 영혼 수확자로 영혼을 빨리 모읍니다.</li><li><b>후반</b>: 대악마를 아군 사이에 두어 분노를 쌓고, 영혼이 100이 되면 지옥문을 여세요.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>영혼 게이지</b>: 적이 쓰러지면 +5, 아군이 쓰러지면 +3 (지옥문 임프 제외). 특수기 버튼에 표시됩니다.</li><li><b>지옥문</b>: 영혼 100을 모두 써서 내 맨 앞 유닛 뒤에 문을 열고, 10초 동안 1초마다 임프를 1마리씩 (최대 8마리) 내보냅니다. 문에서 나온 임프는 처치 보상이 없습니다.</li><li><b>피의 계약</b>: 모자란 골드만큼 기지 체력 2배를 냅니다.</li></ul>`],
+  ['📋','운영 순서',`<ul><li><b>초반</b>: 임프·광신도로 앞을 채우고 저주술사로 피해를 늘립니다. 골드가 조금 모자라면 피의 계약으로 먼저 뽑아 주도권을 잡으세요.</li><li><b>중반</b>: 지옥견으로 다친 적을 정리하고, 영혼 수확자로 영혼을 빨리 모읍니다.</li><li><b>후반</b>: 대악마를 아군 사이에 두어 분노를 쌓고, 영혼이 60이 되면 지옥문을 여세요.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>영혼 게이지</b>: 적이 쓰러지면 +5, 아군이 쓰러지면 +3 (지옥문 임프 제외). 특수기 버튼에 표시됩니다.</li><li><b>지옥문</b>: 영혼 60을 써서 내 맨 앞 유닛 뒤에 문을 열고, 0.5초마다 임프를 1마리씩 4초 동안 8마리 내보냅니다. 문에서 나온 임프는 체력·공격력 +30%, 자폭 피해 2배이고 처치 보상이 없습니다.</li><li><b>피의 계약</b>: 모자란 골드만큼 기지 체력 2배를 냅니다.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비에 임프가 한꺼번에 쓰러지지만 영혼이 빨리 찹니다. 지옥문은 화살비가 빠진 뒤 여세요.</li><li>${vs(1)}: 물량 싸움입니다. 영혼 수확자와 대악마로 길게 싸우세요.</li><li>${vs(2)}: 보호막을 쓴 동안에는 밀지 말고, 저주술사를 늘려 단단한 기계를 녹이세요.</li><li>${vs(3)}: 장궁수 뒷줄은 서큐버스 매혹과 지옥견으로 끊으세요.</li><li>${vs(5)}: 치유 천사·부활은 타락천사로 막고, 하늘 유닛은 저주술사로 잡습니다.</li></ul>`]];
  return G[i]||[[f.icon,'한눈에 보기',`${pc}<p>${f.style}</p>`]]};
 let tutP=0;
@@ -3042,7 +3042,7 @@ function ui(){
  const ch=running&&S.over===null&&!spec?augChoices(me):[];augBar.style.display=ch.length?'grid':'none';
  augArw.forEach((b,i)=>{b.style.visibility=ch.some(x=>x.u===dkOf(a)[i])?'visible':'hidden'});
  augModal(ch);
- {const p=btns[4].p;setT(p.l1,`✨ ${f.skill}`);if(a.f===6){const so=Math.floor(a.soul||0);setT(p.l2,so>=SOUL_MAX&&!(a.skill>0)?'사용 가능':`👻 영혼 ${so}/${SOUL_MAX}`);p.pg.style.width=so/SOUL_MAX*100+'%';p.pg.style.background=so>=SOUL_MAX?'#dc2626':'#7f1d1d';btns[4].disabled=so<SOUL_MAX||a.skill>0}else{  // 악마: 영혼 게이지
+ {const p=btns[4].p;setT(p.l1,`✨ ${f.skill}`);if(a.f===6){const so=Math.floor(a.soul||0);setT(p.l2,so>=GATE_C&&!(a.skill>0)?`사용 가능 (👻${so})`:`👻 영혼 ${so}/${GATE_C}`);p.pg.style.width=Math.min(1,so/GATE_C)*100+'%';p.pg.style.background=so>=GATE_C?'#dc2626':'#7f1d1d';btns[4].disabled=so<GATE_C||a.skill>0}else{  // 악마: 영혼 게이지
   setT(p.l2,a.skill>0?`${Math.ceil(a.skill)}초 남음`:'사용 가능');
   p.pg.style.width=(a.skill>0?(1-a.skill/f.skillCd)*100:100)+'%';p.pg.style.background=a.skill>0?'#93c5fd':'#3b82f6';btns[4].disabled=a.skill>0}}
  {const tb=$('tur'),mine=a.f===2&&!spec&&running&&S.over===null?S.units.filter(u=>u.side===me&&u.d.kind==='msl'):[];  // 기계: 미사일봇이 있으면 터렛 변신 버튼
