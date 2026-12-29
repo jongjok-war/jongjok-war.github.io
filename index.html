@@ -388,7 +388,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.75';
+const VERSION='1.76';const NO_HERO=1;  // 영웅 시스템 꺼둠 (코드는 남겨둠)
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -437,24 +437,24 @@ const F=[
   U('뱀장어 술사','⚡',1,70,65,13,120,25,1.3,24,{kind:'eel',fx:'zap'}),
   U('심해 해신관','🌀',2,160,140,14,140,24,1.5,26,{kind:'vortex',fx:'bubble'}),
   U('세이렌','🎵',3,220,220,18,150,20,1.4,30,{kind:'siren',fx:'note',cap:3})]},
- {name:'천사',px:'fic6',icon:'😇',style:'빠르고 가벼운 하늘 군단',base:'⛪',skill:'부활의 빛',skillCd:50,skillDesc:'최근 10초 안에 쓰러진 아군 유닛을 최대 4명까지, 쓰러진 자리에서 체력 50%로 되살립니다 (되살릴 유닛이 없으면 쓸 수 없음)',passive:'천사 유닛이 적을 때릴 때마다 빛의 낙인이 1개 쌓입니다 (케루빔은 2개). 낙인이 5개가 되면 빛기둥이 내려와 그 적에게 최대 체력의 5%(최대 60) 피해를 주고 낙인이 사라집니다. 낙인이 터진 적에게는 1초 동안 낙인이 쌓이지 않습니다. 하늘을 나는 유닛이 많아 근접 유닛은 이들을 때리지 못합니다',units:[
+ {name:'천사',px:'fic6',icon:'😇',style:'빠르고 가벼운 하늘 군단',base:'⛪',skill:'부활의 빛',skillCd:50,skillDesc:'최근 10초 안에 쓰러진 아군 유닛을 최대 4명까지, 쓰러진 자리에서 체력 50%로 되살립니다 (되살릴 유닛이 없으면 쓸 수 없음)',passive:'천사 유닛이 적을 때릴 때마다 빛의 낙인이 1개 쌓입니다 (케루빔은 2개). 낙인이 5개가 되면 빛기둥이 내려와 그 적에게 최대 체력의 5%(최대 60) 피해를 주고 낙인이 사라집니다. 하늘을 나는 유닛이 많아 근접 유닛은 이들을 때리지 못합니다',units:[
   U('수호 천사','🛡️',1,65,130,18,24,30,.9,24,{kind:'aguard',ang:1}),
   U('천궁수','🏹',1,75,70,17,150,28,1.3,24,{kind:'aarcher',fx:'light',ang:1}),
   U('치유 천사','💖',2,150,170,5,140,28,1.4,28,{kind:'ahealer',fx:'light',fly:1,ang:1}),
-  U('대천사','⚔️',3,260,450,40,30,30,1.2,40,{kind:'archangel',fly:1,ang:1}),
+  U('대천사','⚔️',3,220,380,34,30,30,1.2,40,{kind:'archangel',fly:1,ang:1}),
   U('케루빔','👼',1,55,50,8,100,40,.8,20,{kind:'cherub',fx:'light',fly:1,ang:1}),
   U('수도사','📿',1,70,150,16,24,28,1.2,24,{kind:'monk',ang:1}),
   U('심판관','⚖️',2,170,230,44,160,20,2.2,30,{kind:'judge',fx:'smite',ang:1}),
-  U('세라핌','🔥',3,250,300,26,150,26,1.3,38,{kind:'seraph',fx:'light',fly:1,cap:3,ang:1})]},
+  U('세라핌','🔥',3,210,250,22,150,26,1.3,38,{kind:'seraph',fx:'light',fly:1,cap:3,ang:1})]},
  {name:'악마',px:'fic7',icon:'😈',style:'피와 영혼을 대가로 몰아치는 군단',base:'🔥',skill:'지옥문',skillCd:5,skillDesc:'영혼 게이지가 가득 찼을 때(60) 영혼을 모두 써서 내 맨 앞 유닛 뒤에 지옥문을 엽니다. 0.5초마다 임프가 1마리씩, 4초 동안 8마리가 쏟아집니다. 문에서 나온 임프는 처치 보상이 없습니다',passive:'<b>피의 계약</b>: 골드가 모자라면 모자란 만큼을 기지 체력으로 냅니다 (1골드당 기지 체력 2). 기지 체력이 1시대에는 85%, 2시대에는 60%, 3시대에는 30% 아래로 내려가게는 쓸 수 없습니다. <b>영혼 게이지</b>: 적 유닛이 쓰러지면 +5, 아군이 쓰러지면 +3 (최대 60).',units:[
-  U('임프','👿',1,40,65,10,22,46,.8,18,{kind:'imp',dem:1}),
+  U('임프','👿',1,40,50,10,22,46,.8,18,{kind:'imp',dem:1}),
   U('저주술사','🔮',1,80,80,16,140,26,1.3,24,{kind:'curser',fx:'curse',dem:1}),
   U('지옥견','🐕',2,150,320,30,24,50,1,30,{kind:'hound',dem:1}),
-  U('대악마','👹',3,270,650,44,30,22,1.4,46,{kind:'archdemon',cap:3,dem:1}),
+  U('대악마','👹',3,230,540,37,30,22,1.4,46,{kind:'archdemon',cap:3,dem:1}),
   U('피의 광신도','🗡️',1,55,140,20,22,34,1,24,{kind:'zealot',dem:1}),
   U('서큐버스','💜',1,85,95,15,130,28,1.2,26,{kind:'succubus',fx:'curse',dem:1}),
   U('영혼 수확자','💀',2,170,360,38,34,26,1.3,30,{kind:'reaper',dem:1}),
-  U('타락천사','🦇',3,230,380,38,160,26,1.3,36,{kind:'fallen',fx:'dark',fly:1,cap:3,dem:1})]},
+  U('타락천사','🦇',3,200,330,32,160,26,1.3,36,{kind:'fallen',fx:'dark',fly:1,cap:3,dem:1})]},
  {name:'드워프',px:'fic4',icon:'🧔',style:'느리지만 버티는 진지전',base:'⛰️',skill:'바위 방벽',skillCd:45,skillDesc:'내 맨 앞 유닛 앞에 바위 벽을 세웁니다 (체력 1시대 500, 2시대 750, 3시대 1000). 적은 벽을 부숴야 지나갈 수 있고, 벽은 10초 뒤에 사라집니다',passive:'2시대부터 기지에 포탑이 생겨 가까이 온 적을 쏩니다 (시대가 오를수록 강해집니다). 대신 유닛들이 느립니다. 공격을 하면 7초 동안 이동속도가 2배가 됩니다. 기지와 건물에 주는 피해가 1.5배입니다',units:[
   U('도끼병','🪓',1,60,160,19,24,20,1.1,24,{kind:'axe'}),
   U('석궁병','🎯',1,85,95,24,130,20,1.6,24,{kind:'xbow',fx:'bolt'}),
@@ -486,7 +486,7 @@ const HDESC=[
 const HTXT=['⬆ 레벨 업!','🛡 성역!','👹 피의 포효!','🤖 강습 슈트!','🌪 폭풍 화살!','🌊 대해의 왕!','👑 영웅 등장!','🕊 천상의 날개!','😈 악마의 계약!'];
 const lvK=l=>1+HERO_UP*(l-1);
 // ---- 천사: 빛의 낙인 / 부활의 빛 / 유닛 능력 수치
-const DF_T=3,DF_DPS=6,DF_R=55,DF_BOOM=25,DF_ASH_R=60,DF_ASH_T=3,DF_ASH_DPS=8,DF_SPR=60,MK_N=5,MK_IMM=1,DV_T=.5,MK_K=.05,MK_CAP=60,AG_CD=10,HEAL_CD=1.5,HEAL_AMT=22,HEAL_R=160,DIVE_CD=10,DIVE_R=220,DIVE_MUL=1.5,SER_CD=8,SER_R=150,SER_D=12,MONK_HEAL=.2,MONK_R=80,REV_T=10,REV_N=4;
+const DF_T=3,DF_DPS=6,DF_R=55,DF_BOOM=25,DF_ASH_R=60,DF_ASH_T=3,DF_ASH_DPS=8,DF_SPR=60,MK_N=5,MK_IMM=0,DV_T=.5,MK_K=.05,MK_CAP=60,AG_CD=10,HEAL_CD=1.5,HEAL_AMT=22,HEAL_R=160,DIVE_CD=10,DIVE_R=220,DIVE_MUL=1.5,SER_CD=8,SER_R=150,SER_D=12,MONK_HEAL=.2,MONK_R=80,REV_T=10,REV_N=4;
 // ---- 악마: 피의 계약 / 영혼 게이지 / 지옥문 / 유닛 능력 수치
 const SOUL_MAX=60,SOUL_FOE=5,SOUL_OWN=3,GATE_T=4.5,GATE_I=.5,GATE_N=8,GATE_C=60,GATE_K=1.3,BC_K=2,BC_MIN=300,BC_FL=[300,850,600,300],IMP_SW=.03,IMP_SWN=5,IMP_SWR=60,CURSE_K=1.15,CURSE_T=4,HOUND_R=180,HOUND_HEAL=.3,DST_R=200,DST_MAX=10,DST_K=.05,ZEAL_SELF=.03,CHARM_CD=6,CHARM_T=2,AH_T=5,AH_M=.5;
 const bcOk=(p,need)=>p.f===6&&need>0&&p.base-need*BC_K>=(BC_FL[p.age]??BC_MIN);  // 피의 계약: 모자란 골드를 기지 체력으로 (1시대 85%, 2시대 60%, 3시대 30% 아래로는 안 됨)
@@ -607,7 +607,7 @@ const AUG_LIST=[
  [6,4,'불사의 광기','🩸','한 번, 쓰러질 만큼 맞으면 체력 1로 버티고 1초 동안 죽지 않으며 공격 속도가 50% 빨라집니다. 1초가 지나면 쓰러집니다',{undying:1}],
  [6,5,'생명 흡수','💗','매혹된 적은 매초 최대 체력의 4%를 잃고, 서큐버스가 그만큼 회복합니다',{charmDrain:.04}],
  [6,5,'연쇄 매혹','💞','매혹이 풀리는 순간, 매혹이 가까운 다른 지상 적(140 안)에게 옮겨가 1.5초 동안 홀립니다 (한 번만 옮겨감)',{charmJump:1}],
- [6,6,'넓은 낫','🌙','낫을 크게 휘둘러 앞쪽 70 안의 모든 지상 적을 벱니다 (주변 적 25%). 벤 적 1명마다 체력을 3% 회복합니다',{sweep:70,sweepHeal:.03}],
+ [6,6,'넓은 낫','🌙','낫을 크게 휘둘러 앞쪽 70 안의 모든 지상 적을 벱니다 (주변 적 25%). 벤 적 1명마다 체력을 1% 회복합니다 (최대 10%)',{sweep:70,sweepHeal:.01}],
  [6,6,'영혼 갈취','👻','처치한 적의 영혼이 3배가 됩니다 (기본 2배)',{soulX:3}],
  [6,7,'불씨 전염','🔥','흑염에 타는 적은 1초마다 가장 가까운 다른 적(60 안)에게 검은 불꽃을 옮겨 붙입니다',{dfSpread:1}],
  [6,7,'재의 저주','💀','흑염 폭발 자리에 3초 동안 검은 재가 남습니다. 재 안의 적은 초당 8 피해(시대 배율)를 받고 받는 회복량이 50% 줄어듭니다',{dfAsh:1}],
@@ -818,7 +818,7 @@ function command(side,cmd){
   if(p.f!==4)return false;if(p.tc===undefined)p.tc=TMAX;
   if(p.on){p.on=0;return true}
   if(p.lk>0||p.tc<1)return false;p.on=1;ev('w');return true}
- if(cmd==='hero'){const d=HEROES[p.f];if(!d)return false;  // 영웅: 없으면 소환, 있으면 궁극기
+ if(cmd==='hero'){const d=HEROES[p.f];if(!d||NO_HERO)return false;  // 영웅: 없으면 소환, 있으면 궁극기
   if(p.hs===1){const r=heroUnit(p);if(!r||(p.hl||1)<HR_LV||p.hr>0)return false;const [L,h]=r,keep=S;S=L;let ok=false;try{ok=heroUlt(L.p.indexOf(p),h)}finally{S=keep}if(ok)p.hr=HR_CD;return ok}
   if(p.hs===2||p.age<HERO_AGE||p.gold<HERO_COST)return false;p.gold-=HERO_COST;heroSpawn(side);return true}
  if(cmd==='skill'){
@@ -981,7 +981,7 @@ function think(side){
  const lvEl=$('lv'),lv=lvEl?+lvEl.value||1:1;
  if(lv<1&&Math.random()<0.25)return;  // 쉬움: 반응이 느림
  if(!S.plan)S.plan=[null,null];
- {const H=HEROES[f];if(H&&!(X.noHero)){if(!p.hs&&p.age>=HERO_AGE&&p.gold>=HERO_COST+(p.age>=3?0:120))command(side,'hero');  // 컴퓨터 영웅: 여유 골드가 있으면 소환, 싸움이 크면 궁극기
+ {const H=HEROES[f];if(H&&!NO_HERO&&!(X.noHero)){if(!p.hs&&p.age>=HERO_AGE&&p.gold>=HERO_COST+(p.age>=3?0:120))command(side,'hero');  // 컴퓨터 영웅: 여유 골드가 있으면 소환, 싸움이 크면 궁극기
   else if(p.hs===1&&(p.hl||1)>=HR_LV&&!(p.hr>0)){const r=heroUnit(p);if(r){const h=r[1],n=S.units.filter(e=>e.side!==side&&hit(e)&&Math.abs(e.x-h.x)<=200).length;if(n>=3||(n>=1&&h.hp<h.max*.5))command(side,'hero')}}}}
  if(!S.plan[side]){const c=(AI_PLANS[f]||[])[of]||['균형'];S.plan[side]=c[Math.floor(Math.random()*c.length)]}
  const plan=X.plan&&X.plan[f]||S.plan[side];
@@ -1512,7 +1512,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
       const n=A&&A.tent||3,kd=side?-1:1,l=S.units.filter(e=>e.side!==side&&hit(e)&&(e.x-from)*kd>-(e.d.size+d.size)/2&&Math.abs(e.x-from)-(e.d.size+d.size)/2<=range+(d.reach-d.range)).sort((a,b)=>Math.abs(a.x-from)-Math.abs(b.x-from)).slice(0,n);
       for(const e of l){onHit(e);S.shots.push({k:'tent',a:from,b:e.x,r:0,t:.6,d:.6,side})}return}
      if(!fly){onHit(tgt);
-      if(d.kind==='reaper'&&A&&A.sweep){const l=S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&!e.d.wall&&(e.x-from)*dir>=-8&&(e.x-from)*dir<=A.sweep+e.d.size/2);l.forEach(e=>onHit(e,SPLASH_K));if(u.hp>0)u.hp=Math.min(u.max,u.hp+u.max*A.sweepHeal*(l.length+1)*hK(u));S.shots.push({k:'rsweep',a:from,b:from+dir*A.sweep,r:0,t:.4,d:.4,side})}  // 넓은 낫: 크게 횡베기
+      if(d.kind==='reaper'&&A&&A.sweep){const l=S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&!e.d.wall&&(e.x-from)*dir>=-8&&(e.x-from)*dir<=A.sweep+e.d.size/2);l.forEach(e=>onHit(e,SPLASH_K));if(u.hp>0)u.hp=Math.min(u.max,u.hp+u.max*Math.min(.1,A.sweepHeal*(l.length+1))*hK(u));S.shots.push({k:'rsweep',a:from,b:from+dir*A.sweep,r:0,t:.4,d:.4,side})}  // 넓은 낫: 크게 횡베기
       else if(d.kind==='reaper'){const n=A&&A.reapN||1;S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&!e.d.wall&&(e.x-tgt.x)*dir>=0&&(e.x-tgt.x)*dir<=45).sort((a,b)=>(a.x-b.x)*dir).slice(0,n).forEach(e=>onHit(e,SPLASH_K));S.shots.push({k:'scythe',a:tgt.x,b:tgt.x,r:0,t:FX.scythe,side})}  // 영혼 수확자: 뒤의 적까지 벰 (25%)
       if(d.kind==='trident'&&tideHi(S.p[side])){const n=A&&A.triple?2:1;let px=tgt.x;  // 어인 전사: 삼지창이 뒤의 적까지 꿰뚫음
        const bh=S.units.filter(e=>e!==tgt&&e.side!==side&&hit(e)&&!air(e)&&(e.x-tgt.x)*dir>0&&(e.x-tgt.x)*dir<=40*n).sort((a,b)=>(a.x-b.x)*dir).slice(0,n);
@@ -1988,7 +1988,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
  5:[['😇','한눈에 보기',`${pc}<ul><li><b>빠르고 가벼운 하늘 군단</b>입니다. 유닛이 싸고 빠르며, 케루빔·치유 천사·대천사·세라핌은 하늘을 날아 근접 공격에 맞지 않습니다.</li><li>때릴 때마다 <b>빛의 낙인</b>이 쌓이고, 5개가 되면 빛기둥이 떨어집니다. 오래 싸울수록 강해집니다.</li><li>👍 강점: 빠른 이동, 회복과 부활로 버티는 긴 싸움</li><li>👎 약점: 체력이 낮아 범위 공격·폭발 피해에 약하고, 원거리 유닛이 많은 상대에게 하늘 유닛이 잘 떨어집니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (65골드): 빠른 앞줄. 10초마다 공격 한 번을 막습니다.</li><li>${u(1)} (75골드): 사거리 150. 하늘 유닛에게 1.5배.</li><li>${u(4)} (55골드): 날아다니는 싼 견제꾼. 낙인을 2개씩 쌓습니다.</li><li>${u(5)} (70골드): 튼튼한 앞줄. 쓰러지며 주변 아군을 20% 회복합니다.</li><li>${u(2)} (150골드, 2시대): 하늘에서 가장 다친 아군을 치유합니다.</li><li>${u(6)} (170골드, 2시대): 느리지만 한 방이 큰 원거리. 낙인 3개 이상인 적에게 2배.</li><li>${u(3)} (260골드, 3시대): 날아다니는 근접 전사. 10초마다 적 원거리 유닛 앞으로 강림합니다.</li><li>${u(7)} (250골드, 3시대): 8초마다 주변 적의 낙인을 한꺼번에 터뜨립니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 수호 천사·수도사로 앞을 막고 천궁수·케루빔으로 낙인을 쌓습니다.</li><li><b>중반</b>: 치유 천사로 오래 버티며 심판관으로 낙인이 쌓인 적을 지웁니다.</li><li><b>후반</b>: 세라핌으로 낙인을 터뜨리고, 대천사로 뒷줄을 노립니다. 크게 싸운 직후 부활의 빛을 쓰세요.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>빛의 낙인</b>: 천사 유닛이 때릴 때마다 1개 (케루빔 2개). 5개면 최대 체력 5%(최대 60) 빛기둥, 터진 적은 1초 동안 낙인이 안 쌓임. 적 발밑의 금빛 점이 낙인 수입니다.</li><li><b>부활의 빛</b> (50초): 최근 10초 안에 쓰러진 아군 최대 4명을 그 자리에서 체력 50%로 되살립니다. 쓰러진 아군이 없으면 쓸 수 없으니, 큰 싸움 한가운데에서 쓰세요.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>빛의 낙인</b>: 천사 유닛이 때릴 때마다 1개 (케루빔 2개). 5개면 최대 체력 5%(최대 60) 빛기둥. 적 발밑의 금빛 점이 낙인 수입니다.</li><li><b>부활의 빛</b> (50초): 최근 10초 안에 쓰러진 아군 최대 4명을 그 자리에서 체력 50%로 되살립니다. 쓰러진 아군이 없으면 쓸 수 없으니, 큰 싸움 한가운데에서 쓰세요.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비가 체력 낮은 천사들을 한꺼번에 노리니, 화살비가 빠진 뒤 몰아치세요.</li><li>${vs(1)}: 고블린 물량은 근접이라 하늘 유닛을 못 때립니다. 케루빔·세라핌을 늘리세요. 하피는 천궁수로 잡습니다.</li><li>${vs(2)}: 드론·미사일봇이 하늘 유닛을 잘 잡으니, 수도사·수호 천사 앞줄을 두껍게 하세요.</li><li>${vs(3)}: 장궁수가 많으면 대천사 강림으로 뒷줄을 끊으세요.</li><li>${vs(4)}: 밀물이 켜졌을 때는 물러서 버티고, 밀물이 잠기면 밀어붙이세요.</li></ul>`]]};
  G[6]=[['😈','한눈에 보기',`${pc}<ul><li><b>피와 영혼을 대가로 몰아치는 군단</b>입니다. 싸고 공격적인 유닛으로 계속 밀어붙입니다.</li><li><b>피의 계약</b>: 골드가 모자라도 기지 체력(1골드당 2)으로 유닛을 뽑을 수 있습니다. 모자란 골드를 낼 수 있으면 버튼 막대가 붉게 바뀝니다. 기지 체력 300 아래로는 쓸 수 없습니다.</li><li>👍 강점: 빠른 물량, 싸움이 길어질수록 차는 영혼과 대악마의 분노</li><li>👎 약점: 회복이 거의 없고, 계약을 너무 쓰면 기지가 위험해집니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (40골드): 빠른 소모용. 여러 마리가 붙어 다닐수록 공격력이 오릅니다.</li><li>${u(4)} (55골드): 공격력이 높지만 때릴 때마다 자기 체력을 잃습니다.</li><li>${u(1)} (80골드): 원거리. 맞힌 적이 받는 피해 +15%.</li><li>${u(5)} (85골드): 원거리. 6초마다 적 하나를 2초 동안 홀립니다.</li><li>${u(2)} (150골드, 2시대): 체력이 가장 낮은 적을 물어 끝내고 회복합니다.</li><li>${u(6)} (170골드, 2시대): 뒤의 적까지 베고, 처치하면 영혼 2배.</li><li>${u(3)} (270골드, 3시대): 주변 아군이 쓰러질수록 강해지는 괴물.</li><li>${u(7)} (230골드, 3시대): 날아다니는 원거리. 맞은 적을 검은 불꽃으로 태우고, 불타다 쓰러진 적은 폭발합니다.</li></ul>`],
@@ -2000,7 +2000,7 @@ let tutP=0;
 function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 한 유닛) + 종족 가이드 탭. 옆으로 밀 필요 없음
  const f=F[i];
  const ag=t===99||t===98?0:t>=101&&t<=103?t-100:1;t=ag?100+ag:t;  // 98: 영웅 탭  // 더보기: 시대를 고르면 그 시대 유닛 설명이 세로로 모두 나옴
- const tabs=[1,2,3].map(g=>`<button data-t="${100+g}" class="${t===100+g?'on':''}">${g}시대 <small>${f.units.filter(d=>d.age===g).map(d=>pxH(uPx(d))).join('')}</small></button>`).join('')+(HEROES[i]?`<button data-t="98" class="${t===98?'on':''}">👑 영웅 <small>${pxH(uPx(HEROES[i]))}</small></button>`:'')+`<button data-t="99" class="${t===99?'on':''}">📖 종족 가이드</button>`;
+ const tabs=[1,2,3].map(g=>`<button data-t="${100+g}" class="${t===100+g?'on':''}">${g}시대 <small>${f.units.filter(d=>d.age===g).map(d=>pxH(uPx(d))).join('')}</small></button>`).join('')+(!NO_HERO&&HEROES[i]?`<button data-t="98" class="${t===98?'on':''}">👑 영웅 <small>${pxH(uPx(HEROES[i]))}</small></button>`:'')+`<button data-t="99" class="${t===99?'on':''}">📖 종족 가이드</button>`;
  let body;
  if(t===98){const h=HEROES[i],hq=HDESC[i],qi=hq.indexOf('<b>스킬'),ri=hq.indexOf('<b>궁극기');  // 영웅 탭: 그림·스탯·스킬·레벨
   const st=[['형태',kind(h)],['시대',HERO_AGE+'시대'],['비용',HERO_COST+'골드'],['체력',h.hp],['공격력',h.dmg],['공격 간격',h.cd+'초'],['사거리',h.range],['이동속도',h.speed]];
@@ -2020,7 +2020,7 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
   const tmH=d.kind==='tamer'?sub('rider','🏹 엘프 기수',[['형태','하위 유닛 · 원거리'],['체력',RIDER.hp],['공격력',RIDER.dmg],['공격 간격',RIDER.cd+'초'],['사거리',RIDER.range],['이동속도',RIDER.speed]],'<p>늑대에서 내린 엘프입니다. 뒤에서 활을 쏩니다.</p><p>처치 보상은 70골드 기준으로 계산됩니다. 시대 배율이 적용됩니다.</p>')+sub('wolf','🐺 늑대',[['형태','하위 유닛 · 근접'],['체력',WOLF.hp],['공격력',WOLF.dmg],['공격 간격',WOLF.cd+'초'],['사거리',WOLF.range],['이동속도',WOLF.speed]],`<p>조련사의 체력이 ${TAMER_SPLIT*100}% 밑으로 내려가 내리는 순간, 앞쪽의 가장 가까운 지상 적에게 한 번 돌진해 물고, 돌진하며 부딪친 지상 적을 모두 ${WOLF_PUSH}만큼 밀어냅니다 (공중 유닛 제외, 첫 돌진 한 번만).</p><p>앞줄에서 적을 막습니다. 회피는 하지 못합니다. 처치 보상은 100골드 기준입니다.</p>`):'';
   return`<div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(d))}" alt=""><b>${d.name}</b>${d.kind==='summoner'?'<span class="stag">🧚 정령 소환</span>':d.kind==='tamer'?'<span class="stag">🐺 늑대 기수</span>':''}</div></div>
 <div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 능력</h4>${ability(d).split('<br>').map(x=>`<p>${x}</p>`).join('')}</div><div class="ab"><h4>✨ 증강 후보 <span style="font-weight:400;color:#94a3b8">(둘 중 하나)</span></h4>${augs.map(a=>`<p>${a.icon} <b>${a.name}</b>: ${a.desc}</p>`).join('')}</div></div></div></div>${spH}${tmH}`;};
-  body=`<div class="ius"><div class="isk"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}${HEROES[i]?`<div>👑 <b>영웅 ${HEROES[i].name}</b>: 그림·능력치·스킬은 위의 👑 영웅 탭에서 볼 수 있습니다</div>`:''}</div>${f.units.map((d,j)=>j).filter(j=>f.units[j].age===ag).map(one).join('')}</div>`;
+  body=`<div class="ius"><div class="isk"><div>✨ <b>특수기 ${f.skill}</b> (재사용 ${f.skillCd}초): ${f.skillDesc}</div>${f.passive?`<div>⭐ <b>고유 능력</b>: ${f.passive}</div>`:''}${!NO_HERO&&HEROES[i]?`<div>👑 <b>영웅 ${HEROES[i].name}</b>: 그림·능력치·스킬은 위의 👑 영웅 탭에서 볼 수 있습니다</div>`:''}</div>${f.units.map((d,j)=>j).filter(j=>f.units[j].age===ag).map(one).join('')}</div>`;
  }else{const T=GUIDE(i),n=T.length;tutP=Math.max(0,Math.min(n-1,tutP));const [ic,ti,h]=T[tutP];
   body=`<div class="tut"><div class="pg"><h3>${ic} ${ti}<small>${tutP+1} / ${n}</small></h3>${h}</div><div class="tnav"><button data-tp="${tutP-1}" ${tutP?'':'disabled'}>◀ 이전</button><div class="dots">${T.map((_,j)=>`<i data-tp="${j}" class="${j===tutP?'on':''}"></i>`).join('')}</div><button data-tp="${tutP+1}" ${tutP<n-1?'':'disabled'}>다음 ▶</button></div></div>`}
  $('infoBody').innerHTML=`<div class="ih">${pxH(f.px)}<b>${f.name}</b><span>· ${f.style}</span></div>
@@ -3072,7 +3072,7 @@ function augModal(ch){  // 큰 증강 설명창 (열려 있을 때만 다시 그
   mk('span','i',b).textContent=x.icon;mk('span','n',b).textContent=x.name;mk('span','d',b).textContent=x.desc;mk('span','go',b).textContent='눌러서 선택하기';
   b.onclick=()=>{act('aug:'+x.id);closeAug()}});
 }
-function heroBtn(a){const hb=$('hero'),hd=HEROES[a.f],sh=!!hd&&!spec&&running&&S.over===null&&!tut;hb.style.display=sh?'flex':'none';if(!sh)return;  // 영웅 버튼 하나: 소환 → 궁극기 → 부활 대기
+function heroBtn(a){const hb=$('hero'),hd=HEROES[a.f],sh=!NO_HERO&&!!hd&&!spec&&running&&S.over===null&&!tut;hb.style.display=sh?'flex':'none';if(!sh)return;  // 영웅 버튼 하나: 소환 → 궁극기 → 부활 대기
  const hs=a.hs||0,lv=a.hl||1;let t,sub,pg,dis,cls='';
  if(hs===1){if(lv<HR_LV){t=`★${lv} ${hd.name}`;sub=`궁극기 ★${HR_LV}부터`;pg=0;dis=true;cls='lk'}else if(a.hr>0){t=`${Math.ceil(a.hr)}초`;sub=HRN[a.f];pg=1-a.hr/HR_CD;dis=true;cls='cd'}else{t='⚡ 궁극기!';sub=HRN[a.f];pg=1;dis=false;cls='rd'}}
  else if(hs===2){t=`부활 ${Math.ceil(a.hrT||0)}초`;sub=hd.name;pg=1-(a.hrT||0)/hResp(a);dis=true;cls='cd'}
@@ -3278,7 +3278,7 @@ function think3(pi){
  const A=laneOf(pi,'atk'),D=laneOf(pi,'def');if(!A)return;
  const duel=A[0]===D[0];
  const keep=S;S=A[0];const ch=augChoices(A[1]);S=keep;
- if(HEROES[f]){if(!p.hs&&p.age>=HERO_AGE&&p.gold>=HERO_COST+120)cmd3(pi,'hero','atk');else if(p.hs===1&&(p.hl||1)>=HR_LV&&!(p.hr>0)){const r=heroUnit(p);if(r){const [L,h]=r,n=L.units.filter(e=>e.side!==h.side&&hit(e)&&Math.abs(e.x-h.x)<=200).length;if(n>=3)cmd3(pi,'hero','atk')}}}  // 영웅
+ if(HEROES[f]&&!NO_HERO){if(!p.hs&&p.age>=HERO_AGE&&p.gold>=HERO_COST+120)cmd3(pi,'hero','atk');else if(p.hs===1&&(p.hl||1)>=HR_LV&&!(p.hr>0)){const r=heroUnit(p);if(r){const [L,h]=r,n=L.units.filter(e=>e.side!==h.side&&hit(e)&&Math.abs(e.x-h.x)<=200).length;if(n>=3)cmd3(pi,'hero','atk')}}}  // 영웅
  if(ch.length){const pr=AI_AUG[f]||[],r=a=>{const k=pr.indexOf(a.name);return k<0?99:k};ch.sort((a,b)=>r(a)-r(b));cmd3(pi,'aug:'+ch[0].id,'atk')}
  const info=([L,sd])=>{const dx=u=>sd?W-u.x:u.x,mine=L.units.filter(u=>u.side===sd&&u.d!==SKELETON&&u.hp>0),foe=L.units.filter(u=>u.side!==sd&&u.d!==SKELETON&&u.hp>0&&!u.under);
   const v=l=>l.reduce((s,u)=>s+u.d.cost*(u.hp+(u.sh||0))/(u.max+(u.shMax||0)),0);
