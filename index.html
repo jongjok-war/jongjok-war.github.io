@@ -182,7 +182,7 @@ img.pxi{width:1.3em;height:1.3em;image-rendering:pixelated;vertical-align:-.3em;
 
 <div class="card"><button data-f="4"><span class="big"><img class="pxi" data-px="fic5" alt=""><b>어인</b></span>밀물에 깨어나는 바다 종족<br>밀물을 켜면 유닛마다 숨은 능력 발동<br>거북 방패병 · 뱀장어 술사 · 심해 해신관 · 세이렌<br>특수: 해일 (적 밀어내기·감속, 아군 50% 회복)<br>고유: 밀물 부르기 (켜고 끄는 10초 게이지)</button><button class="more" data-more="4">더보기</button></div>
 <div class="card"><button data-f="5"><span class="big"><img class="pxi" data-px="fic6" alt=""><b>천사</b></span>빠르고 가벼운 하늘 군단<br>수호 천사 · 천궁수 → 치유 천사 → 대천사<br>특수: 부활의 빛 (방금 쓰러진 아군 4명 부활)<br>고유: 빛의 낙인 (5개가 쌓이면 빛기둥)</button><button class="more" data-more="5">더보기</button></div>
-<div class="card"><button data-f="6"><span class="big"><img class="pxi" data-px="fic7" alt=""><b>악마</b></span>피와 영혼을 대가로 몰아치는 군단<br>임프 · 저주술사 → 지옥견 → 대악마<br>골드가 모자라면 기지 체력으로 계약<br>특수: 지옥문 (영혼 60을 모두 써서 강화 임프 8마리)<br>고유: 피의 계약 · 영혼 게이지</button><button class="more" data-more="6">더보기</button></div>
+<div class="card"><button data-f="6"><span class="big"><img class="pxi" data-px="fic7" alt=""><b>악마</b></span>피와 영혼을 대가로 몰아치는 군단<br>임프 · 저주술사 → 지옥견 → 대악마<br>골드가 모자라면 기지 체력으로 계약<br>특수: 지옥문 (영혼 60을 모두 써서 임프 8마리)<br>고유: 피의 계약 · 영혼 게이지</button><button class="more" data-more="6">더보기</button></div>
 <button class="nav" id="nextF" aria-label="다음 진영">▶</button>
 </div>
 <div id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -388,7 +388,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.74';
+const VERSION='1.75';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -446,7 +446,7 @@ const F=[
   U('수도사','📿',1,70,150,16,24,28,1.2,24,{kind:'monk',ang:1}),
   U('심판관','⚖️',2,170,230,44,160,20,2.2,30,{kind:'judge',fx:'smite',ang:1}),
   U('세라핌','🔥',3,250,300,26,150,26,1.3,38,{kind:'seraph',fx:'light',fly:1,cap:3,ang:1})]},
- {name:'악마',px:'fic7',icon:'😈',style:'피와 영혼을 대가로 몰아치는 군단',base:'🔥',skill:'지옥문',skillCd:5,skillDesc:'영혼 게이지가 가득 찼을 때(60) 영혼을 모두 써서 내 맨 앞 유닛 뒤에 지옥문을 엽니다. 0.5초마다 임프가 1마리씩, 4초 동안 8마리가 쏟아집니다. 문에서 나온 임프는 체력·공격력 +30% (처치 보상 없음)',passive:'<b>피의 계약</b>: 골드가 모자라면 모자란 만큼을 기지 체력으로 냅니다 (1골드당 기지 체력 2). 기지 체력이 1시대에는 85%, 2시대에는 60%, 3시대에는 30% 아래로 내려가게는 쓸 수 없습니다. <b>영혼 게이지</b>: 적 유닛이 쓰러지면 +5, 아군이 쓰러지면 +3 (최대 60).',units:[
+ {name:'악마',px:'fic7',icon:'😈',style:'피와 영혼을 대가로 몰아치는 군단',base:'🔥',skill:'지옥문',skillCd:5,skillDesc:'영혼 게이지가 가득 찼을 때(60) 영혼을 모두 써서 내 맨 앞 유닛 뒤에 지옥문을 엽니다. 0.5초마다 임프가 1마리씩, 4초 동안 8마리가 쏟아집니다. 문에서 나온 임프는 처치 보상이 없습니다',passive:'<b>피의 계약</b>: 골드가 모자라면 모자란 만큼을 기지 체력으로 냅니다 (1골드당 기지 체력 2). 기지 체력이 1시대에는 85%, 2시대에는 60%, 3시대에는 30% 아래로 내려가게는 쓸 수 없습니다. <b>영혼 게이지</b>: 적 유닛이 쓰러지면 +5, 아군이 쓰러지면 +3 (최대 60).',units:[
   U('임프','👿',1,40,65,10,22,46,.8,18,{kind:'imp',dem:1}),
   U('저주술사','🔮',1,80,80,16,140,26,1.3,24,{kind:'curser',fx:'curse',dem:1}),
   U('지옥견','🐕',2,150,320,30,24,50,1,30,{kind:'hound',dem:1}),
@@ -486,14 +486,14 @@ const HDESC=[
 const HTXT=['⬆ 레벨 업!','🛡 성역!','👹 피의 포효!','🤖 강습 슈트!','🌪 폭풍 화살!','🌊 대해의 왕!','👑 영웅 등장!','🕊 천상의 날개!','😈 악마의 계약!'];
 const lvK=l=>1+HERO_UP*(l-1);
 // ---- 천사: 빛의 낙인 / 부활의 빛 / 유닛 능력 수치
-const DF_T=3,DF_DPS=6,DF_R=45,DF_BOOM=25,MK_N=5,MK_IMM=1,DV_T=.5,MK_K=.05,MK_CAP=60,AG_CD=10,HEAL_CD=1.5,HEAL_AMT=22,HEAL_R=160,DIVE_CD=10,DIVE_R=220,DIVE_MUL=1.5,SER_CD=8,SER_R=150,SER_D=12,MONK_HEAL=.2,MONK_R=80,REV_T=10,REV_N=4;
+const DF_T=3,DF_DPS=6,DF_R=55,DF_BOOM=25,DF_ASH_R=60,DF_ASH_T=3,DF_ASH_DPS=8,DF_SPR=60,MK_N=5,MK_IMM=1,DV_T=.5,MK_K=.05,MK_CAP=60,AG_CD=10,HEAL_CD=1.5,HEAL_AMT=22,HEAL_R=160,DIVE_CD=10,DIVE_R=220,DIVE_MUL=1.5,SER_CD=8,SER_R=150,SER_D=12,MONK_HEAL=.2,MONK_R=80,REV_T=10,REV_N=4;
 // ---- 악마: 피의 계약 / 영혼 게이지 / 지옥문 / 유닛 능력 수치
 const SOUL_MAX=60,SOUL_FOE=5,SOUL_OWN=3,GATE_T=4.5,GATE_I=.5,GATE_N=8,GATE_C=60,GATE_K=1.3,BC_K=2,BC_MIN=300,BC_FL=[300,850,600,300],IMP_SW=.03,IMP_SWN=5,IMP_SWR=60,CURSE_K=1.15,CURSE_T=4,HOUND_R=180,HOUND_HEAL=.3,DST_R=200,DST_MAX=10,DST_K=.05,ZEAL_SELF=.03,CHARM_CD=6,CHARM_T=2,AH_T=5,AH_M=.5;
 const bcOk=(p,need)=>p.f===6&&need>0&&p.base-need*BC_K>=(BC_FL[p.age]??BC_MIN);  // 피의 계약: 모자란 골드를 기지 체력으로 (1시대 85%, 2시대 60%, 3시대 30% 아래로는 안 됨)
 const impSw=u=>{let n=0;for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&o.d.kind==='imp'&&Math.abs(o.x-u.x)<=IMP_SWR)n++;return Math.min(n,IMP_SWN)};  // 임프 떼거리: 주변 임프 수
 const hK=e=>e.ahT>0?(e.ahM||AH_M):1;  // 타락천사에게 맞은 적: 회복량 감소
-function gateStep(dt){if(!S.gates||!S.gates.length)return;  // 지옥문: 0.5초마다 임프 (최대 8마리, 체력·공격 +30%)
- for(const q of S.gates){q.t-=dt;q.c-=dt;if(q.c<=0&&q.n<GATE_N&&q.t>0){q.c=GATE_I;q.n++;const im=spawn(q.side,F[S.p[q.side].f].units[0]||F[6].units[0],q.x);im.gi=1;im.hp*=GATE_K;im.max*=GATE_K;im.dmg*=GATE_K;fxAt('pop',q.x,0,q.side)}}
+function gateStep(dt){if(!S.gates||!S.gates.length)return;  // 지옥문: 0.5초마다 임프 (최대 8마리)
+ for(const q of S.gates){q.t-=dt;q.c-=dt;if(q.c<=0&&q.n<GATE_N&&q.t>0){q.c=GATE_I;q.n++;const im=spawn(q.side,F[S.p[q.side].f].units[0]||F[6].units[0],q.x);im.gi=1;fxAt('pop',q.x,0,q.side)}}
  S.gates=S.gates.filter(q=>q.t>0)}
 const revL=side=>((S.adl||[])[side]||[]).filter(q=>(S.clock||0)-q.t<=REV_T);
 const RIDER=U('조련사','🐺',2,70,90,20,130,24,1.3,24,{kind:'rider',fx:'arrow'}),WOLF=U('늑대','🐺',2,100,130,18,24,40,1,26,{kind:'wolf'});
@@ -606,11 +606,11 @@ const AUG_LIST=[
  [6,4,'광기','🗡️','공격력이 30% 늘어납니다',{dmgMul:1.3}],
  [6,4,'불사의 광기','🩸','한 번, 쓰러질 만큼 맞으면 체력 1로 버티고 1초 동안 죽지 않으며 공격 속도가 50% 빨라집니다. 1초가 지나면 쓰러집니다',{undying:1}],
  [6,5,'생명 흡수','💗','매혹된 적은 매초 최대 체력의 4%를 잃고, 서큐버스가 그만큼 회복합니다',{charmDrain:.04}],
- [6,5,'상심','💔','매혹이 풀리는 순간, 홀렸던 적이 최대 체력의 5% 피해를 받습니다',{heartbreak:.05}],
+ [6,5,'연쇄 매혹','💞','매혹이 풀리는 순간, 매혹이 가까운 다른 지상 적(140 안)에게 옮겨가 1.5초 동안 홀립니다 (한 번만 옮겨감)',{charmJump:1}],
  [6,6,'넓은 낫','🌙','낫을 크게 휘둘러 앞쪽 70 안의 모든 지상 적을 벱니다 (주변 적 25%). 벤 적 1명마다 체력을 3% 회복합니다',{sweep:70,sweepHeal:.03}],
  [6,6,'영혼 갈취','👻','처치한 적의 영혼이 3배가 됩니다 (기본 2배)',{soulX:3}],
- [6,7,'어둠의 화살','🏹','4번째 공격마다 앞으로 220 거리를 꿰뚫는 어둠 화살을 쏩니다 (맞을 때마다 피해가 10%씩 줄어들며, 최소 50%)',{pierce:{n:4,len:220}}],
- [6,7,'절망','💔','맞은 적은 5초 동안 받는 회복량이 50% 줄어듭니다',{ah:1}],
+ [6,7,'불씨 전염','🔥','흑염에 타는 적은 1초마다 가장 가까운 다른 적(60 안)에게 검은 불꽃을 옮겨 붙입니다',{dfSpread:1}],
+ [6,7,'재의 저주','💀','흑염 폭발 자리에 3초 동안 검은 재가 남습니다. 재 안의 적은 초당 8 피해(시대 배율)를 받고 받는 회복량이 50% 줄어듭니다',{dfAsh:1}],
  [7,0,'휠윈드','🌀','전투 중 2초마다 도끼를 휘두르며 회전해 주변(반경 45)의 적에게 공격력만큼 피해를 줍니다 (주 목표 외에는 25%)',{whirl:{cd:2,r:45}}],
  [7,0,'광전사','😤','체력이 절반 아래일 때 준 피해의 15%만큼 체력을 회복합니다',{leech:.15}],
  [7,1,'철갑 볼트','🔩','큰 적(체력 300 이상)에게 주는 추가 피해가 +100%가 됩니다 (기본 +50%)',{bigMul:2}],
@@ -919,7 +919,7 @@ function sweep(){
   if(u.d.kind==='summoner')for(const e of S.units)if(e.owner===u.id){e.hp=0;e.noGold=1;fxAt('summon',e.x,0,e.side)}  // 정령술사가 쓰러지면 정령도 사라짐
   if(u.d.kind==='monk'&&!u.gone){const ma=augOf(u),hk=ma&&ma.martyr||MONK_HEAL;fxAt('mburst',u.x,MONK_R,u.side);for(const e of S.units)if(e.side===u.side&&e.hp>0&&!e.d.wall&&Math.abs(e.x-u.x)<=MONK_R){e.hp=Math.min(e.max,e.hp+(e.max*hk)*hK(e));fxAt('heal',e.x,0,e.side)}}  // 수도사: 쓰러지며 주변 아군 회복
   if(u.crsT>0&&u.crsJ){let n=null,nd=101;for(const o of S.units)if(o.side===u.side&&o.hp>0&&hit(o)&&!o.d.wall){const q=Math.abs(o.x-u.x);if(q<nd){nd=q;n=o}}if(n&&!imm(n)){n.crsT=CURSE_T;n.crsK=u.crsK;n.crsJ=1;S.shots.push({k:'chain',a:u.x,b:n.x,r:1,t:.4,d:.4,side:1-u.side});fxAt('cHit',n.x,0,1-u.side)}}  // 저주 전염
-  if(u.burn>0&&u.dfB&&!u.d.wall){const sd=1-u.side,m=mult(S.p[sd].age);fxAt('boom',u.x,DF_R,sd);ev('x');for(const o of S.units)if(o.side===u.side&&o.hp>0&&hit(o)&&!o.d.wall&&Math.abs(o.x-u.x)<=DF_R)hurt(o,DF_BOOM*m,{side:sd,ui:-1})}  // 흑염: 불타던 적이 쓰러지면 폭발
+  if(u.burn>0&&u.dfB&&!u.d.wall){const sd=1-u.side,m=mult(S.p[sd].age);S.shots.push({k:'dfboom',a:u.x,b:u.x,r:DF_R,t:.8,d:.8,side:sd});ev('x');if(u.dfA&&u.dfA.dfAsh){S.zones.push({x:u.x,r:DF_ASH_R,t:DF_ASH_T,dps:DF_ASH_DPS*m,side:sd,src:{side:sd,ui:-1},ah:1});S.shots.push({k:'dfash',a:u.x,b:u.x,r:DF_ASH_R,t:DF_ASH_T,d:DF_ASH_T,side:sd})}for(const o of S.units)if(o.side===u.side&&o.hp>0&&hit(o)&&!o.d.wall&&Math.abs(o.x-u.x)<=DF_R)hurt(o,DF_BOOM*m,{side:sd,ui:-1})}  // 흑염: 불타던 적이 쓰러지면 폭발
   if(u.gone)continue;  // 수비 유닛 환급
   S.p.forEach((pp,si)=>{if(pp.f!==6||u.d===SKELETON)return;let g=0;if(u.side!==si){const ku=u.killer&&u.killer.u,ka=ku&&ku.d.kind==='reaper'?augOf(ku):null;g=SOUL_FOE*(ku&&ku.d.kind==='reaper'&&ku.side===si?(ka&&ka.soulX||2):1)}else if(!u.gi)g=SOUL_OWN;pp.soul=Math.min(SOUL_MAX,(pp.soul||0)+g)});  // 영혼 게이지
   if(S.p[u.side].f===6&&!u.gi)for(const h of S.units)if(h.side===u.side&&h!==u&&h.hp>0&&h.d.kind==='archdemon'&&Math.abs(h.x-u.x)<=DST_R){const ha=augOf(h);h.dstK=ha&&ha.dstK||DST_K;h.dst=Math.min(ha&&ha.dstMax||DST_MAX,(h.dst||0)+1)}  // 대악마: 주변 아군이 쓰러질 때마다 분노 (영구)
@@ -953,7 +953,7 @@ const AI_AUG=[['폭발 화살','기사도','방패벽','결사 항전','대형 �
  ['저격','두터운 축복','정령 둘','마력 폭주','생명의 샘','함께 사냥','사냥 본능','빠른 발놀림','퇴각','빠른 축복','거대 정령','폭렬 마법','깊은 뿌리','우두머리 늑대','가시 덫','긴 비행'],
  ['삼중 찌르기','거대 촉수','넓은 등껍질','과충전','거대 소용돌이','깊은 노래','심해의 일격','약점 포착','물살 흡수','감전','회복의 노래','긴 소용돌이','단단한 등껍질','재빠른 잠수','깊은 공포','긴 밧줄'],
  ['축복받은 화살','최후의 심판','응징의 빛','빛의 순환','빛의 방패','천벌','넘치는 은총','구원의 강림','고행','반격','잔광','빛의 연쇄','순교','정화의 불','빠른 날갯짓','작은 천사'],
- ['깊은 저주','분노의 군주','포식','광기','절망','넓은 낫','굶주린 무리','상심','끓는 피','영혼 갈취','피 냄새','저주 전염','어둠의 화살','생명 흡수','불사의 광기','작은 악마'],
+ ['깊은 저주','분노의 군주','포식','광기','재의 저주','넓은 낫','굶주린 무리','연쇄 매혹','끓는 피','영혼 갈취','피 냄새','저주 전염','불씨 전염','생명 흡수','불사의 광기','작은 악마'],
  ['휠윈드','치명적 일격','전투의 함성','빠른 곡괭이질','광전사','대지 분쇄','철갑 볼트','다이너마이트']];
 // 작전 후보 [내 진영][상대 진영]
 const AI_PLANS=[
@@ -1156,7 +1156,9 @@ function step(dt){
   if(u.poison>0){u.poison-=dt;
    if(u.pspread)for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&Math.abs(o.x-u.x)<=u.pspread){DOT=dt;hurt(o,u.pdps*dt,u.psrc);DOT=0}  // 맹독: 독 구름
    DOT=dt;hurt(u,u.pdps*dt,u.psrc);DOT=0;if(u.hp<=0)continue}
-  if(u.burn>0){u.burn-=dt;DOT=dt;hurt(u,u.bdps*dt,u.bsrc);DOT=0;if(u.hp<=0)continue}
+  if(u.burn>0){u.burn-=dt;DOT=dt;hurt(u,u.bdps*dt,u.bsrc);DOT=0;if(u.hp<=0)continue;if(u.burn<=0)u.dfB=0;
+   if(u.dfB&&u.dfA&&u.dfA.dfSpread){u.dfT=(u.dfT??1)-dt;if(u.dfT<=0){u.dfT=1;let n=null,nd=DF_SPR+1;for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&hit(o)&&!o.d.wall&&!bld(o)&&!(o.burn>0&&o.dfB)){const q=Math.abs(o.x-u.x);if(q<nd){nd=q;n=o}}
+    if(n){n.burn=DF_T;n.bdps=u.bdps;n.bsrc=u.bsrc;n.dfB=1;n.dfA=u.dfA;n.dfT=1;S.shots.push({k:'dfjump',a:u.x,b:n.x,r:0,t:.35,d:.35,side:1-u.side})}}}}  // 불씨 전염
   if(u.slowT>0)u.slowT-=dt;
   if(u.rootT>0)u.rootT-=dt;
   if(u.drgT>0){u.drgT-=dt;if(u.drgT<=0){u.drgT=0;u.under=false}}  // 물귀신에 끌려간 적: 시간이 지나면 반드시 물 밖으로
@@ -1164,7 +1166,7 @@ function step(dt){
   if(u.fearT>0){u.fearT-=dt;  // 공포: 공격하지 못하고, 빨라진 채로 앞뒤로 왔다 갔다 함
    if(!bld(u)&&!(u.rootT>0)){u.fdT=(u.fdT||0)-dt;if(u.fdT<=0){u.fdT=.4+Math.random()*.5;u.fdir=Math.random()<.5?-1:1}u.x=Math.min(W-70,Math.max(70,u.x+u.fdir*u.d.speed*1.6*dt))}continue}
   if(u.chmT>0){u.chmT-=dt;{const cu=u.chU,ca=u.chA;if(ca&&ca.charmDrain&&cu){const dd=u.max*ca.charmDrain*dt;DOT=dt;hurt(u,dd,{side:cu.side,ui:-1});DOT=0;if(cu.hp>0)cu.hp=Math.min(cu.max,cu.hp+dd*hK(cu))}
-   if(u.chmT<=0&&ca&&ca.heartbreak&&cu){hurt(u,u.max*ca.heartbreak,{side:cu.side,ui:-1});S.shots.push({k:'smite',a:u.x,b:u.x,r:0,t:FX.smite,side:cu.side});fxAt('charm',u.x,0,cu.side)}if(u.chmT<=0)u.chU=u.chA=null}  // 생명 흡수 / 상심
+   if(u.chmT<=0&&ca&&ca.charmJump&&cu&&!u.chJ){let n=null,nd=141;for(const o of S.units)if(o!==u&&o.side===u.side&&o.hp>0&&hit(o)&&!o.d.wall&&!bld(o)&&!air(o)&&!(o.chmT>0)){const q=Math.abs(o.x-u.x);if(q<nd){nd=q;n=o}}if(n){n.chmT=1.5;n.chU=cu;n.chA=ca;n.chJ=1;S.shots.push({k:'heart',a:u.x,b:n.x,r:0,t:.3,d:.3,side:cu.side});fxAt('charm',n.x,0,cu.side)}}if(u.chmT<=0){u.chU=u.chA=null;u.chJ=0}}  // 생명 흡수 / 연쇄 매혹
    if(u.hp<=0)continue;if(!bld(u)&&!(u.rootT>0))u.x=Math.min(W-70,Math.max(70,u.x+(u.side?-1:1)*u.d.speed*.8*dt));continue}  // 매혹: 공격하지 못하고 홀린 듯 앞으로 걸어감
   if(u.eaT>0)u.eaT-=dt;
   if(u.d.kind==='troll'&&!(u.eaT>0)&&!(u.empT>0)){const ta=augOf(u),tk=ta&&ta.eatK||.1;  // 트롤: 소환된 트롤마다 딱 한 번, 사거리 안 체력 20% 이하 적을 잡아먹고 체력 50 회복
@@ -1483,7 +1485,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
       if(d.kind==='zealot'&&k===1&&u.hp>1){u.hp=Math.max(1,u.hp-u.max*ZEAL_SELF)}  // 피의 광신도: 때릴 때마다 자기 체력 3%
       if(d.kind==='curser'&&!imm(e)){e.crsT=A&&A.curseT||CURSE_T;e.crsK=A&&A.curseK||CURSE_K;if(A&&A.curseJump)e.crsJ=1}  // 저주술사: 받는 피해 증가
       if(d.kind==='fallen'&&A&&A.ah&&!imm(e)){e.ahT=AH_T;e.ahM=AH_M}  // 타락천사 절망: 회복량 감소
-      if(d.kind==='fallen'&&e.hp>0&&!e.d.wall&&!bld(e)){e.burn=DF_T;e.bdps=DF_DPS*mult(S.p[side].age);e.bsrc=src;e.dfB=1}  // 타락천사 흑염: 검은 불꽃 (불타는 중에 쓰러지면 폭발)
+      if(d.kind==='fallen'&&e.hp>0&&!e.d.wall&&!bld(e)){e.burn=DF_T;e.bdps=DF_DPS*mult(S.p[side].age);e.bsrc=src;e.dfB=1;e.dfA=A}  // 타락천사 흑염: 검은 불꽃 (불타는 중에 쓰러지면 폭발)
       if(A&&A.popHit)fxAt('pop',e.x,A.id,side);
       if(imm(e))return;  // 바위 방벽: 상태 이상 무시
       if(A&&A.knock&&Math.random()<A.knock.chance){e.x=Math.min(W-70,Math.max(70,e.x+dir*A.knock.dist));fxAt('knock',e.x,A.id,side)}
@@ -1539,7 +1541,7 @@ if(d.kind==='xbow'&&e.max+(e.shMax||0)>=300)k*=1+.5*(A&&A.bigMul||1);  // 석궁
  });
  for(const q of S.proj){q.t-=dt;if(q.t<=0)q.f()}S.proj=S.proj.filter(q=>q.t>0);  // 날아가던 투사체가 떨어짐
  trapStep(dt);boomStep(dt);vxStep(dt);gateStep(dt);
- for(const z of S.zones){z.t-=dt;for(const e of S.units)if(e.side!==z.side&&hit(e)&&!(z.gnd&&hiF(e))&&Math.abs(e.x-z.x)<=z.r){DOT=dt;hurt(e,z.dps*dt,z.src);DOT=0}}
+ for(const z of S.zones){z.t-=dt;for(const e of S.units)if(e.side!==z.side&&hit(e)&&!(z.gnd&&hiF(e))&&Math.abs(e.x-z.x)<=z.r){DOT=dt;hurt(e,z.dps*dt,z.src);DOT=0;if(z.ah){e.ahT=Math.max(e.ahT||0,.3);e.ahM=AH_M}}}
  S.zones=S.zones.filter(z=>z.t>0);
  sweep();
  S.shots=S.shots.filter(s=>(s.t-=dt)>0);
@@ -1564,7 +1566,7 @@ function finish(){
 const send=m=>{if(conn&&conn.open)conn.send(m);if(mode==='host')for(const c of specs)if(c.open)try{c.send(m)}catch(_){}};  // 방장은 관전자에게도 같은 화면을 보냄
 function snap(){return{t:'s',o:S.over,g:S.gg,w:specs.length,
  p:S.p.map(p=>[p.f,Math.floor(p.gold),Math.ceil(p.base),p.age,+p.skill.toFixed(1),+p.rage.toFixed(1),+p.shield.toFixed(1),p.aug,p.pend,Math.ceil(p.tax),p.eco,+(p.tc??TMAX).toFixed(1),+(p.sg||0).toFixed(1),p.on?1:0,+(p.lk||0).toFixed(1),dkOf(p),p.bl||0,+(p.nk||0).toFixed(1),Math.ceil(p.ncd||0),+(p.nkO||0).toFixed(1),p.hs||0,p.hl||1,Math.floor(p.hx||0),Math.ceil(p.hr||0),Math.ceil(p.hrT||0),+(p.kt||0).toFixed(1),Math.floor(p.soul||0)]),a:Math.ceil(S.augT),
- u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.drgT>0?536870912:0)|(u.ghT>0?1073741824:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0)|(u.vulT>0?268435456:0)|(u.fearT>0?1024:0)|((u.gAnT>0?3:u.throwT>0?1:u.harpT>0?2:0)<<26),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1,morOf(u)|(pzOf(u)&3)<<2|(pzOf(u)>>2&1)<<22|(u.morFx>0?16:0)|(u.stT>0?32:0)|(u.d.kind==='dulla'&&dSpr(u)?64:0)|(u.empT>0?128:0)|(u.hbT>0||u.roT>0||u.wgT>0||u.dcT>0?256:0)|(u.d===SUIT?512:0)|(Math.min(7,u.mk||0)<<10)|(u.d.kind==='aguard'&&!(u.agT>0)?8192:0)|(u.wgT>0?16384:0)|(Math.min(15,u.dst||0)<<15)|(u.crsT>0?524288:0)|(u.ahT>0?1048576:0)|(u.chmT>0?2097152:0)]),
+ u:S.units.map(u=>[u.id,u.side,u.ui,Math.round(u.x),Math.max(1,Math.round(100*u.hp/u.max)),u.lane,(u.poison>0?1:0)|(u.d.charge&&u.idle>=2?2:0)|(u.slowT>0?4:0)|(u.burn>0?8:0)|(u.stunT>0?16:0)|(u.poison>0&&u.pspread?32:0)|(u.rootT>0?64:0)|(u.under?128:0)|(u.drgT>0?536870912:0)|(u.ghT>0?1073741824:0)|(u.d.kind==='axe'&&u.hp<u.max*.5?256:0)|(u.slamT>.25?512:0)|(u.big?2048:0)|(u.slamT>0&&u.slamT<=.25?4096:0)|(u.digT>0?8192:0)|(u.flyT>0?16384:0)|(u.atkT>0?32768:0)|(u.hasteT>0?65536:0)|(u.eatT>0?131072:0)|(u.spinT>0?262144:0)|(u.tm===1?524288:0)|(u.tm===2?1048576:0)|(u.tm===3?2097152:0)|(u.turCd>0?4194304:0)|(esL(u)<<23)|(u.castT>0?33554432:0)|(u.vulT>0?268435456:0)|(u.fearT>0?1024:0)|((u.gAnT>0?3:u.throwT>0?1:u.harpT>0?2:0)<<26),u.shMax?Math.round(100*u.sh/u.shMax):u.esh>0?Math.round(100*u.esh/(3*u.eshL)):-1,morOf(u)|(pzOf(u)&3)<<2|(pzOf(u)>>2&1)<<22|(u.morFx>0?16:0)|(u.stT>0?32:0)|(u.d.kind==='dulla'&&dSpr(u)?64:0)|(u.empT>0?128:0)|(u.hbT>0||u.roT>0||u.wgT>0||u.dcT>0?256:0)|(u.d===SUIT?512:0)|(Math.min(7,u.mk||0)<<10)|(u.d.kind==='aguard'&&!(u.agT>0)?8192:0)|(u.wgT>0?16384:0)|(Math.min(15,u.dst||0)<<15)|(u.crsT>0?524288:0)|(u.ahT>0?1048576:0)|(u.chmT>0?2097152:0)|(u.burn>0&&u.dfB?8388608:0)]),
  s:S.shots.map(t=>[Math.round(t.a),Math.round(t.b),t.k,t.side,+t.t.toFixed(2),t.r,t.d?+t.d.toFixed(2):0]),e:S.evq.splice(0)}}
 // 참가자 화면: 0.1초마다 오는 위치 사이를 부드럽게 이어 그린다
 function gx(u,now){if(u.from===undefined)return u.x;return u.from+(u.x-u.from)*Math.min(1,(now-u.t0)/110)}
@@ -1573,7 +1575,7 @@ function load(m){
  for(const u of S.units)old[u.id]=u;
  S.over=m.o;S.gg=m.g;specN=m.w||0;
  S.p=m.p.map(([f,gold,base,age,skill,rage,shield,aug,pend,tax,eco,tc,sg,on,lk,dk,bl,nk,ncd,nkO,hs,hl,hx,hr,hrT,kt,soul])=>({f,gold,base,age,skill,rage,shield,aug,pend,tax,eco,tc,sg,on,lk,dk,bl,nk,ncd,nkO,hs,hl,hx,hr,hrT,kt,soul}));S.augT=m.a;
- S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp,xb])=>({moS:(xb||0)&3,pzS:((xb||0)>>2&3)|((xb||0)>>22&1)<<2,mfS:!!((xb||0)&16),stS:!!((xb||0)&32),gsS:!!((xb||0)&64),emS:!!((xb||0)&128),hbS:!!((xb||0)&256),mkS:(xb||0)>>10&7,agS:!!((xb||0)&8192),wgS:!!((xb||0)&16384),dsS:(xb||0)>>15&15,crS:!!((xb||0)&524288),ahS:!!((xb||0)&1048576),chS:!!((xb||0)&2097152),shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),held:!!(fx&1024),vul:!!(fx&268435456),drg:!!(fx&536870912),gho:!!(fx&1073741824),an:(fx>>26)&3,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui===-4?WOLF:ui===-5?((xb||0)&512?SUIT:HEROES[S.p[side].f]||SKELETON):ui<0?SKELETON:dOf(F[S.p[side].f].units[ui],xb),x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
+ S.units=m.u.map(([id,side,ui,x,hp,lane,fx,sp,xb])=>({moS:(xb||0)&3,pzS:((xb||0)>>2&3)|((xb||0)>>22&1)<<2,mfS:!!((xb||0)&16),stS:!!((xb||0)&32),gsS:!!((xb||0)&64),emS:!!((xb||0)&128),hbS:!!((xb||0)&256),mkS:(xb||0)>>10&7,agS:!!((xb||0)&8192),wgS:!!((xb||0)&16384),dsS:(xb||0)>>15&15,crS:!!((xb||0)&524288),ahS:!!((xb||0)&1048576),chS:!!((xb||0)&2097152),dfS:!!((xb||0)&8388608),shp:sp,psn:!!(fx&1),chg:!!(fx&2),slw:!!(fx&4),brn:!!(fx&8),stn:!!(fx&16),tox:!!(fx&32),rt:!!(fx&64),under:!!(fx&128),enr:!!(fx&256),slU:!!(fx&512),big:fx&2048?1.4:0,slD:!!(fx&4096),dig:!!(fx&8192),fly:!!(fx&16384),atk:!!(fx&32768),hst:!!(fx&65536),eat:!!(fx&131072),spin:!!(fx&262144),tIn:!!(fx&524288),tOn:!!(fx&1048576),tOut:!!(fx&2097152),tCd:!!(fx&4194304),es:(fx>>23)&3,cst:!!(fx&33554432),held:!!(fx&1024),vul:!!(fx&268435456),drg:!!(fx&536870912),gho:!!(fx&1073741824),an:(fx>>26)&3,tS:(fx&(524288|2097152))?(old[id]&&old[id].tS!==undefined&&((old[id].tIn&&fx&524288)||(old[id].tOut&&fx&2097152))?old[id].tS:now):undefined,ui,id,side,d:ui===-2?SPIRIT:ui===-3?WALL:ui===-4?WOLF:ui===-5?((xb||0)&512?SUIT:HEROES[S.p[side].f]||SKELETON):ui<0?SKELETON:dOf(F[S.p[side].f].units[ui],xb),x,from:old[id]?gx(old[id],now):x,t0:now,hp,max:100,lane}));
  S.shots=m.s.map(([a,b,k,side,t,r,d])=>({a,b,k,side,t,r,d:d||0}));for(const k of m.e||[])sfxEv(k);
  if(was===null&&S.over!==null)finish();
 }
@@ -1881,7 +1883,7 @@ function ability(d){
  if(d.kind==='zealot')a.push(`피의 대가: 공격력이 높은 대신, 때릴 때마다 자기 최대 체력의 ${ZEAL_SELF*100}%를 잃습니다 (체력 1 아래로는 안 내려감)`);
  if(d.kind==='succubus')a.push(`매혹: ${CHARM_CD}초마다 사거리 안 가장 가까운 지상 적 1명을 ${CHARM_T}초 동안 홀립니다 (공격하지 못하고 앞으로 걸어옴)`);
  if(d.kind==='reaper')a.push('낫: 공격할 때 바로 뒤(45 안)의 적 1명도 함께 벱니다 (25%). 영혼 수확자가 처치한 적은 영혼을 2배로 줍니다');
- if(d.kind==='fallen')a.push(`🕊 하늘 유닛 (근접 공격에 맞지 않음)<br>흑염: 맞은 적은 ${DF_T}초 동안 검은 불꽃에 타며 초당 ${DF_DPS} 피해를 받습니다 (시대 배율). 불타는 중에 쓰러진 적은 폭발해 주변 ${DF_R} 안의 다른 적에게 ${DF_BOOM} 피해를 줍니다 (시대 배율)`);
+ if(d.kind==='fallen')a.push(`🕊 하늘 유닛 (근접 공격에 맞지 않음)<br>흑염: 맞은 적은 ${DF_T}초 동안 검은 불꽃에 타며 초당 ${DF_DPS} 피해를 받습니다 (시대 배율). 불타는 중에 쓰러진 적은 검은 불꽃으로 폭발해 주변 ${DF_R} 안의 다른 적에게 ${DF_BOOM} 피해를 줍니다 (시대 배율)`);
  if(d.kind==='hammer')a.push('대지 강타: 모든 공격마다 두 망치를 들어 올렸다가 내려찍어 앞쪽 90 거리에 바위를 솟게 합니다. 맞은 적은 모두 피해를 받고 0.5초 기절합니다');
  return a.join('<br>')||'-';
 }
@@ -1991,7 +1993,7 @@ const GUIDE=i=>{const f=F[i],u=j=>`${pxH(uPx(f.units[j]))} <b>${f.units[j].name}
  G[6]=[['😈','한눈에 보기',`${pc}<ul><li><b>피와 영혼을 대가로 몰아치는 군단</b>입니다. 싸고 공격적인 유닛으로 계속 밀어붙입니다.</li><li><b>피의 계약</b>: 골드가 모자라도 기지 체력(1골드당 2)으로 유닛을 뽑을 수 있습니다. 모자란 골드를 낼 수 있으면 버튼 막대가 붉게 바뀝니다. 기지 체력 300 아래로는 쓸 수 없습니다.</li><li>👍 강점: 빠른 물량, 싸움이 길어질수록 차는 영혼과 대악마의 분노</li><li>👎 약점: 회복이 거의 없고, 계약을 너무 쓰면 기지가 위험해집니다.</li></ul>`],
   ['🗡️','유닛 역할',`<ul><li>${u(0)} (40골드): 빠른 소모용. 여러 마리가 붙어 다닐수록 공격력이 오릅니다.</li><li>${u(4)} (55골드): 공격력이 높지만 때릴 때마다 자기 체력을 잃습니다.</li><li>${u(1)} (80골드): 원거리. 맞힌 적이 받는 피해 +15%.</li><li>${u(5)} (85골드): 원거리. 6초마다 적 하나를 2초 동안 홀립니다.</li><li>${u(2)} (150골드, 2시대): 체력이 가장 낮은 적을 물어 끝내고 회복합니다.</li><li>${u(6)} (170골드, 2시대): 뒤의 적까지 베고, 처치하면 영혼 2배.</li><li>${u(3)} (270골드, 3시대): 주변 아군이 쓰러질수록 강해지는 괴물.</li><li>${u(7)} (230골드, 3시대): 날아다니는 원거리. 맞은 적을 검은 불꽃으로 태우고, 불타다 쓰러진 적은 폭발합니다.</li></ul>`],
   ['📋','운영 순서',`<ul><li><b>초반</b>: 임프·광신도로 앞을 채우고 저주술사로 피해를 늘립니다. 골드가 조금 모자라면 피의 계약으로 먼저 뽑아 주도권을 잡으세요.</li><li><b>중반</b>: 지옥견으로 다친 적을 정리하고, 영혼 수확자로 영혼을 빨리 모읍니다.</li><li><b>후반</b>: 대악마를 아군 사이에 두어 분노를 쌓고, 영혼이 60이 되면 지옥문을 여세요.</li></ul>`],
-  ['✨','특수기 · 고유 능력',`<ul><li><b>영혼 게이지</b>: 적이 쓰러지면 +5, 아군이 쓰러지면 +3 (지옥문 임프 제외). 특수기 버튼에 표시됩니다.</li><li><b>지옥문</b>: 영혼이 60으로 가득 차면 모두 써서 내 맨 앞 유닛 뒤에 문을 열고, 0.5초마다 임프를 1마리씩 4초 동안 8마리 내보냅니다. 문에서 나온 임프는 체력·공격력 +30%이고 처치 보상이 없습니다.</li><li><b>피의 계약</b>: 모자란 골드만큼 기지 체력 2배를 냅니다. 1시대에는 기지 체력 85%, 2시대 60%, 3시대 30%까지만 쓸 수 있습니다.</li></ul>`],
+  ['✨','특수기 · 고유 능력',`<ul><li><b>영혼 게이지</b>: 적이 쓰러지면 +5, 아군이 쓰러지면 +3 (지옥문 임프 제외). 특수기 버튼에 표시됩니다.</li><li><b>지옥문</b>: 영혼이 60으로 가득 차면 모두 써서 내 맨 앞 유닛 뒤에 문을 열고, 0.5초마다 임프를 1마리씩 4초 동안 8마리 내보냅니다. 문에서 나온 임프는 처치 보상이 없습니다.</li><li><b>피의 계약</b>: 모자란 골드만큼 기지 체력 2배를 냅니다. 1시대에는 기지 체력 85%, 2시대 60%, 3시대 30%까지만 쓸 수 있습니다.</li></ul>`],
   ['⚔️','상대별 요령',`<ul><li>${vs(0)}: 화살비에 임프가 한꺼번에 쓰러지지만 영혼이 빨리 찹니다. 지옥문은 화살비가 빠진 뒤 여세요.</li><li>${vs(1)}: 물량 싸움입니다. 영혼 수확자와 대악마로 길게 싸우세요.</li><li>${vs(2)}: 보호막을 쓴 동안에는 밀지 말고, 저주술사를 늘려 단단한 기계를 녹이세요.</li><li>${vs(3)}: 장궁수 뒷줄은 서큐버스 매혹과 지옥견으로 끊으세요.</li><li>${vs(5)}: 치유 천사·부활은 타락천사로 막고, 하늘 유닛은 저주술사로 잡습니다.</li></ul>`]];
  return G[i]||[[f.icon,'한눈에 보기',`${pc}<p>${f.style}</p>`]]};
 let tutP=0;
@@ -2333,10 +2335,28 @@ function fx(t,X,ground,s,k){
   g.globalAlpha=1;g.lineWidth=1;
  }else if(t.k==='crit'){   // 치명타
   const yy=ground-46*s-p*16*s;g.globalAlpha=1-p;g.font=`bold ${13*s}px system-ui`;g.lineWidth=3;g.strokeStyle='#7f1d1d';g.strokeText('치명타!',bx,yy);g.fillStyle='#fca5a5';g.fillText('치명타!',bx,yy);g.globalAlpha=1;g.lineWidth=1;
- }else if(t.k==='curse'||t.k==='dark'){  // 저주술사 보랏빛 구슬 / 타락천사 어둠 화살
-  const x=lerp(p),y=y0-6*s,dr=bx<ax?-1:1,cu=t.k==='curse',c1=cu?'#c084fc':'#7f1d1d',c2=cu?'#581c87':'#1f1820';g.save();g.fillStyle=c1;for(let i=1;i<4;i++){g.globalAlpha=.5-i*.13;g.fillRect(x-dr*i*5*s-2*s,y-1.5*s+Math.sin(i+performance.now()/80)*s,4*s,3*s)}g.globalAlpha=1;g.shadowColor=cu?'#a855f7':'#dc2626';g.shadowBlur=8*s;g.fillStyle=c2;g.beginPath();g.arc(x,y,3.4*s,0,7);g.fill();g.fillStyle=c1;g.beginPath();g.arc(x,y,1.8*s,0,7);g.fill();g.restore();
- }else if(t.k==='cHit'||t.k==='dHit'){  // 저주·어둠 맞음
-  g.save();g.globalAlpha=1-p;g.fillStyle=t.k==='cHit'?'#d8b4fe':'#ef4444';for(let i=0;i<6;i++){const a=i*1.05+.5,r=(4+9*p)*s;g.fillRect(ax+Math.cos(a)*r-1.5*s,y0-4*s+Math.sin(a)*r-1.5*s,3*s,3*s)}g.restore();
+ }else if(t.k==='dark'){  // 타락천사 흑염탄: 검은 불덩이 + 보랏빛 꼬리 불꽃
+  const x=lerp(p),y=y0-6*s,dr=bx<ax?-1:1,tn=performance.now();g.save();for(let i=1;i<7;i++){g.globalAlpha=.75-i*.1;g.fillStyle=i%2?'#7e22ce':'#1e0b2e';const r=(4.5-i*.5)*s;g.beginPath();g.arc(x-dr*i*4*s,y+Math.sin(i*1.7+tn/60)*1.6*s,r,0,7);g.fill()}
+  g.globalAlpha=1;g.shadowColor='#a855f7';g.shadowBlur=12*s;g.fillStyle='#0b0712';g.beginPath();g.arc(x,y,5*s,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#c026d3';g.beginPath();g.arc(x+dr*s,y-s,2.4*s,0,7);g.fill();g.fillStyle='#f5d0fe';g.fillRect(x+dr*s-s,y-2*s,2*s,2*s);g.restore();
+ }else if(t.k==='dfjump'){  // 불씨 전염: 검은 불씨가 포물선으로 옮겨 붙음
+  const x=lerp(p),y=y0-10*s-Math.sin(p*Math.PI)*22*s;g.save();g.shadowColor='#a855f7';g.shadowBlur=8*s;g.fillStyle='#1e0b2e';g.beginPath();g.arc(x,y,3.5*s,0,7);g.fill();g.fillStyle='#d946ef';g.beginPath();g.arc(x,y,1.6*s,0,7);g.fill();g.restore();
+ }else if(t.k==='dfboom'){  // 흑염 폭발: 범위 고리 + 검은 불기둥 + 보랏빛 충격파
+  const RR=R,up=Math.min(1,p/.25),fd=p>.5?(1-p)/.5:1,tn=performance.now();g.save();
+  g.globalAlpha=.5*fd;g.fillStyle='#1e0b2e';g.beginPath();g.ellipse(ax,ground,RR,RR*.3,0,0,7);g.fill();
+  g.globalAlpha=fd;g.strokeStyle='#a855f7';g.lineWidth=3*s;const sc=Math.min(1,p*3);g.beginPath();g.ellipse(ax,ground,RR*sc,RR*.3*sc,0,0,7);g.stroke();
+  g.globalAlpha=.55*(1-p);g.fillStyle='#581c87';g.beginPath();g.ellipse(ax,ground-2*s,RR*.75*up,RR*.6*up,0,Math.PI,0);g.fill();
+  for(let i=0;i<8;i++){const fx=ax+(i-3.5)/3.5*RR*.85,h=(30+((i*29)%4)*9)*s*up*(1-Math.abs(i-3.5)/8),wv=Math.sin(tn/60+i)*2.5*s;g.globalAlpha=.95*fd;const gr=g.createLinearGradient(0,ground-h,0,ground);gr.addColorStop(0,'rgba(192,38,211,0)');gr.addColorStop(.35,'#a21caf');gr.addColorStop(.7,'#3b0764');gr.addColorStop(1,'#0b0712');g.fillStyle=gr;g.beginPath();g.moveTo(fx-6*s,ground);g.quadraticCurveTo(fx-5*s+wv,ground-h*.6,fx+wv,ground-h);g.quadraticCurveTo(fx+5*s+wv,ground-h*.6,fx+6*s,ground);g.fill()}
+  g.fillStyle='#e879f9';for(let i=0;i<12;i++){const a=i*.52,r=6*s+RR*.9*p;g.globalAlpha=fd*(1-p);g.fillRect(ax+Math.cos(a)*r-1.5*s,ground-14*s+Math.sin(a)*r*.6-p*20*s,3*s,3*s)}
+  g.restore();g.lineWidth=1;
+ }else if(t.k==='dfash'){  // 재의 저주: 검은 재 장판 (범위 표시 + 연기 + 불씨)
+  const fd=Math.min(1,(1-p)*4),tn=performance.now();g.save();g.globalAlpha=.45*fd;g.fillStyle='#18101f';g.beginPath();g.ellipse(ax,ground,R,R*.3,0,0,7);g.fill();
+  g.globalAlpha=.8*fd;g.strokeStyle='#7e22ce';g.lineWidth=2*s;g.setLineDash([6*s,4*s]);g.lineDashOffset=-tn/50;g.beginPath();g.ellipse(ax,ground,R,R*.3,0,0,7);g.stroke();g.setLineDash([]);
+  for(let i=0;i<9;i++){const q=((tn/1100)+i/9)%1,px=ax+Math.sin(i*2.1)*R*.8;g.globalAlpha=fd*.6*(1-q);g.fillStyle='#3f3f46';g.beginPath();g.arc(px,ground-q*30*s,(3+4*q)*s,0,7);g.fill();g.globalAlpha=fd*(1-q);g.fillStyle='#d946ef';g.fillRect(px+3*s,ground-q*22*s,2*s,2*s)}
+  g.restore();g.lineWidth=1;
+ }else if(t.k==='curse'){  // 저주술사 보랏빛 구슬
+  const x=lerp(p),y=y0-6*s,dr=bx<ax?-1:1,cu=1,c1=cu?'#c084fc':'#7f1d1d',c2=cu?'#581c87':'#1f1820';g.save();g.fillStyle=c1;for(let i=1;i<4;i++){g.globalAlpha=.5-i*.13;g.fillRect(x-dr*i*5*s-2*s,y-1.5*s+Math.sin(i+performance.now()/80)*s,4*s,3*s)}g.globalAlpha=1;g.shadowColor=cu?'#a855f7':'#dc2626';g.shadowBlur=8*s;g.fillStyle=c2;g.beginPath();g.arc(x,y,3.4*s,0,7);g.fill();g.fillStyle=c1;g.beginPath();g.arc(x,y,1.8*s,0,7);g.fill();g.restore();
+ }else if(t.k==='cHit'||t.k==='dHit'){  // 저주·흑염 맞음
+  g.save();if(t.k==='dHit'){g.globalAlpha=.6*(1-p);g.fillStyle='#1e0b2e';g.beginPath();g.arc(ax,y0-4*s,(5+8*p)*s,0,7);g.fill()}g.globalAlpha=1-p;g.fillStyle=t.k==='cHit'?'#d8b4fe':'#d946ef';for(let i=0;i<6;i++){const a=i*1.05+.5,r=(4+9*p)*s;g.fillRect(ax+Math.cos(a)*r-1.5*s,y0-4*s+Math.sin(a)*r-1.5*s,3*s,3*s)}g.restore();
  }else if(t.k==='heart'){  // 서큐버스 매혹: 분홍 하트가 날아감
   const x=lerp(p),y=y0-10*s-Math.sin(p*Math.PI)*12*s;g.save();g.font=`${12*s}px system-ui`;g.textAlign='center';g.fillText('💗',x,y);g.restore();
  }else if(t.k==='charm'){  // 매혹 걸림
@@ -2988,7 +3008,10 @@ function drawUnit(u,x,yg,face,col,s,k,now){  // 유닛 하나 그리기 (1대1·
   if(u.crS??u.crsT>0){g.save();g.globalAlpha=.55+.2*Math.sin(now/180+u.id);g.strokeStyle='#a855f7';g.lineWidth=2*s;g.setLineDash([3*s,3*s]);g.lineDashOffset=now/60;g.beginPath();g.ellipse(x,yg,z*.55,z*.17,0,0,7);g.stroke();g.restore();g.lineWidth=1}  // 저주
   if(u.ahS??u.ahT>0){g.save();g.font=`${9*s}px system-ui`;g.textAlign='center';g.fillText('💔',x+z*.45,y-z*.75);g.restore()}  // 회복 감소
   if(u.chS??u.chmT>0){g.save();g.font=`${9*s}px system-ui`;g.textAlign='center';for(let i=0;i<3;i++){const a=now/300+i*2.1;g.fillText('💗',x+Math.cos(a)*z*.45,y-z*.95+Math.sin(a)*3*s)}g.restore()}  // 매혹
-  const slw=u.slw??u.slowT>0,brn=u.brn??u.burn>0,stn=u.stn??u.stunT>0;
+  const dfl=u.dfS??(u.burn>0&&u.dfB);if(dfl){g.save();const R=z*.55,cy=y-z*.45;g.globalAlpha=.55+.15*Math.sin(now/90+u.id);const gr=g.createRadialGradient(x,cy,1,x,cy,R*1.4);gr.addColorStop(0,'rgba(88,28,135,.85)');gr.addColorStop(1,'rgba(15,10,25,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,cy,R*1.4,z*.75,0,0,7);g.fill();  // 흑염: 검보라 불꽃이 몸을 감쌈
+   for(let i=0;i<10;i++){const q=((now/480)+i/10+u.id*.23)%1,fx=x+Math.sin(i*2.4+u.id)*R,fy=y-q*z*1.2,w=(6-4*q)*s,h=(15-8*q)*s,sw=Math.sin(now/70+i)*2*s;g.globalAlpha=.95*(1-q*.8);g.fillStyle=i%3?'#4c1d95':'#0b0712';g.beginPath();g.moveTo(fx-w,fy);g.quadraticCurveTo(fx+sw,fy-h*1.7,fx+w,fy);g.closePath();g.fill();g.fillStyle='#c026d3';g.beginPath();g.moveTo(fx-w*.45,fy);g.quadraticCurveTo(fx+sw*.6,fy-h*.9,fx+w*.45,fy);g.closePath();g.fill();g.fillStyle='#f5d0fe';g.globalAlpha=.9*(1-q);g.fillRect(fx+sw-1*s,fy-h*1.2,2*s,2*s)}
+   g.restore()}
+  const slw=u.slw??u.slowT>0,brn=(u.brn??u.burn>0)&&!dfl,stn=u.stn??u.stunT>0;
   if(stn){g.font=`${13*s}px system-ui`;g.fillText('💫',x+Math.sin(now/120)*6*s,y-z-14*s)}
   if(brn){g.font='12px system-ui';g.fillText('🔥',x-z/2-4,y-z+8)}
   if(slw){g.font='11px system-ui';g.fillText('❄️',x+z/2+4,y-z+8)}
