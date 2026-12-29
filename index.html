@@ -388,7 +388,7 @@ body.tri #bar .h3.d{background:#2563eb;color:#fff;border:1.5px solid #1e3a8a}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // 게임을 고치면 이 번호를 올린다. 둘의 번호가 다르면 대전을 막는다.
-const VERSION='1.69';
+const VERSION='1.70';
 const W=1000,COLOR=['#2563eb','#dc2626'],$=id=>document.getElementById(id);
 const U=(name,icon,age,cost,hp,dmg,range,speed,cd,size,extra)=>({name,icon,age,cost,hp,dmg,range,speed,cd,size,...extra});
 const F=[
@@ -463,8 +463,8 @@ const F=[
 const NF=7;  // 드워프(7)는 재설계 중이라 선택 목록에서 숨김
 // 소환·설치물: 정령(정령술사가 부름), 바위 방벽(드워프 특수기)
 // 조련사: 늑대에서 내린 엘프 기수, 늑대 (따로 생산 불가)
-// ---- 영웅: 종족마다 1명, 2시대부터 250골드, 필드에 1명. 죽으면 40초 뒤 기지에서 무료로 다시 나옴 (레벨 유지)
-const HERO_COST=250,HERO_AGE=2,HERO_RESP=40,HERO_XR=220,HERO_UP=.12,HERO_LV=[0,150,400,750,1200],HQ_CD=12,HR_CD=45,HR_LV=3;
+// ---- 영웅: 종족마다 1명, 2시대부터 250골드, 필드에 1명. 죽으면 레벨에 따라 30~50초 뒤 기지에서 무료로 다시 나옴 (레벨 유지)
+const HERO_COST=250,HERO_AGE=2,HERO_RESP=40,HRESP=[0,30,35,40,45,50],HERO_XR=220,HERO_UP=.12,HERO_LV=[0,150,400,750,1200],HQ_CD=12,HR_CD=45,HR_LV=3;
 const HEROES=[
  U('성기사','🛡️',2,250,850,34,26,26,1.2,34,{kind:'h_pal',hero:1,hum:1}),
  U('오우거 족장','👹',2,250,1000,45,30,20,1.6,42,{kind:'h_ogre',hero:1}),
@@ -720,7 +720,8 @@ function heroUlt(side,h){const p=S.p[side],k=h.d.kind;h.castT=.8;h.ulA=1;
  else if(k==='h_dem'){for(const e of S.units)if(e.side===side&&e.hp>0&&!e.d.wall&&Math.abs(e.x-h.x)<=200)e.dcT=8;h.hbT=8;p.soul=Math.min(SOUL_MAX,(p.soul||0)+30);fxAt('hcall',h.x,8,side);ev('O')}
  else if(k==='h_ang'){for(const e of S.units)if(e.side===side&&e.hp>0&&!e.d.wall&&Math.abs(e.x-h.x)<=200)e.wgT=6;h.hbT=6;fxAt('hcall',h.x,7,side);ev('S')}
  else return false;return true}
-const heroTick=(p,dt,go)=>{if(p.hr>0)p.hr-=dt;if(p.kt>0)p.kt-=dt;if(p.hs===1&&!heroUnit(p)){p.hs=2;p.hrT=HERO_RESP}if(p.hs===2){p.hrT-=dt;if(p.hrT<=0){p.hrT=0;p.hs=0;go()}}};
+const hResp=p=>HRESP[p.hl||1]||HERO_RESP;  // 부활 시간: ★1 30초 ~ ★5 50초
+const heroTick=(p,dt,go)=>{if(p.hr>0)p.hr-=dt;if(p.kt>0)p.kt-=dt;if(p.hs===1&&!heroUnit(p)){p.hs=2;p.hrT=hResp(p)}if(p.hs===2){p.hrT-=dt;if(p.hrT<=0){p.hrT=0;p.hs=0;go()}}};
 // 공격을 받을 수 있는 유닛 (땅속 광부는 안 맞음)
 const hit=e=>e.hp>0&&!e.under;
 const siege=d=>!!d&&(d.kind==='dragon'||d.name==='대포'||d.kind==='cata');  // 건물·기지에 1.5배 피해를 주는 유닛
@@ -907,7 +908,7 @@ function sweep(){
  for(const u of dead){
   if(u.d===SKELETON)continue;
   if(u.d.wall){fxAt('dirt',u.x,30,u.side);continue}
-  if(u.d.hero){const hp=S.p[u.side];hp.hs=2;hp.hrT=HERO_RESP}  // 영웅이 쓰러지면 40초 뒤 부활
+  if(u.d.hero){const hp=S.p[u.side];hp.hs=2;hp.hrT=hResp(hp)}  // 영웅이 쓰러지면 레벨에 따라 30~50초 뒤 부활
   if(!u.gone){const xv=u.d.hero?HERO_COST:u.d.cost||0;if(xv)for(const h of S.units)if(h.d.hero&&h.side!==u.side&&h.hp>0&&Math.abs(h.x-u.x)<=HERO_XR)heroXp(S.p[h.side],h,xv)}  // 영웅 경험치: 주변에서 적이 쓰러짐
   {const ku=u.killer&&u.killer.u;if(ku&&ku.roT>0&&ku.hp>0){ku.hp=Math.min(ku.max,ku.hp+(ku.max*.15)*hK(ku));fxAt('heal',ku.x,0,ku.side)}}  // 피의 포효: 처치하면 체력 15% 회복
   if(u.d.kind==='summoner')for(const e of S.units)if(e.owner===u.id){e.hp=0;e.noGold=1;fxAt('summon',e.x,0,e.side)}  // 정령술사가 쓰러지면 정령도 사라짐
@@ -1987,7 +1988,7 @@ function showInfo(i,t=0){  // 더보기: 종족 요약 + 유닛 탭(한 번에 �
   const pics=(PZ[h.kind]||[uPx(h)]).filter((v,j,a)=>a.indexOf(v)===j).map(k=>`<img src="${pxSrc(k)}" alt="" style="width:64px;image-rendering:pixelated">`).join('');
   const suit=i===2?`<div class="isub"><div class="isubh">↳ 궁극기 강습 슈트로 변신한 모습 (10초)</div><div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(SUIT))}" alt=""><b>🤖 강습 슈트</b><span class="stag">변신</span></div></div><div><div class="st">${[['형태','근접 · 파동'],['체력',SUIT.hp],['공격력',SUIT.dmg],['공격 간격',SUIT.cd+'초'],['사거리',SUIT.range],['이동속도',SUIT.speed]].map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div></div></div></div>`:'';
   body=`<div class="ius"><div class="iu"><div><div class="pic"><img src="${pxSrc(uPx(h))}" alt=""><b>${h.name}</b><span class="stag">👑 영웅</span></div></div>
-<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 스킬</h4><p>${hq.slice(0,qi).trim()}</p><p>${hq.slice(qi,ri).trim().replace(/\.$/,'')}</p><p>${hq.slice(ri).trim()}</p></div><div class="ab"><h4>👑 영웅 규칙</h4><p>${HERO_AGE}시대부터 ${HERO_COST}골드로 소환, 전장에 한 명만 나옵니다. 화면의 둥근 영웅 버튼(PC는 H 키)으로 소환하고, 궁극기도 같은 버튼으로 씁니다.</p><p>스킬은 자동으로 씁니다 (${HQ_CD}초마다). 궁극기는 ★${HR_LV}부터, 재사용 ${HR_CD}초.</p><p>주변 ${HERO_XR} 안에서 적이 쓰러지면 경험치를 얻어 ★5까지 오릅니다. 쓰러지면 ${HERO_RESP}초 뒤 기지에서 무료로 다시 나오고 레벨은 유지됩니다.</p></div></div>
+<div><div class="st">${st.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div><div class="two"><div class="ab"><h4>⚔️ 스킬</h4><p>${hq.slice(0,qi).trim()}</p><p>${hq.slice(qi,ri).trim().replace(/\.$/,'')}</p><p>${hq.slice(ri).trim()}</p></div><div class="ab"><h4>👑 영웅 규칙</h4><p>${HERO_AGE}시대부터 ${HERO_COST}골드로 소환, 전장에 한 명만 나옵니다. 화면의 둥근 영웅 버튼(PC는 H 키)으로 소환하고, 궁극기도 같은 버튼으로 씁니다.</p><p>스킬은 자동으로 씁니다 (${HQ_CD}초마다). 궁극기는 ★${HR_LV}부터, 재사용 ${HR_CD}초.</p><p>주변 ${HERO_XR} 안에서 적이 쓰러지면 경험치를 얻어 ★5까지 오릅니다. 쓰러지면 기지에서 무료로 다시 나오고 레벨은 유지됩니다. 부활 시간은 레벨이 높을수록 깁니다 (★1 30초, ★2 35초, ★3 40초, ★4 45초, ★5 50초).</p></div></div>
 <div class="ab" style="margin-top:6px"><h4>⭐ 레벨별 능력치 (시대 배율 전)</h4><div class="st">${lv}</div></div><div class="ab" style="margin-top:6px"><h4>🎞️ 모습</h4><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">${pics}</div></div></div></div>${suit}</div>`}
  else if(t!==99){const one=t=>{const d=f.units[t],augs=AUG.filter(a=>a.f===i&&a.u===t);
   const st=[['형태',kind(d)],['시대',d.age+'시대'],['비용',d.cost+'골드'],['체력',d.hp],['공격력',d.dmg],['공격 간격',d.cd+'초'],['사거리',d.range],['이동속도',d.speed]];
@@ -3013,7 +3014,7 @@ function augModal(ch){  // 큰 증강 설명창 (열려 있을 때만 다시 그
 function heroBtn(a){const hb=$('hero'),hd=HEROES[a.f],sh=!!hd&&!spec&&running&&S.over===null&&!tut;hb.style.display=sh?'flex':'none';if(!sh)return;  // 영웅 버튼 하나: 소환 → 궁극기 → 부활 대기
  const hs=a.hs||0,lv=a.hl||1;let t,sub,pg,dis,cls='';
  if(hs===1){if(lv<HR_LV){t=`★${lv} ${hd.name}`;sub=`궁극기 ★${HR_LV}부터`;pg=0;dis=true;cls='lk'}else if(a.hr>0){t=`${Math.ceil(a.hr)}초`;sub=HRN[a.f];pg=1-a.hr/HR_CD;dis=true;cls='cd'}else{t='⚡ 궁극기!';sub=HRN[a.f];pg=1;dis=false;cls='rd'}}
- else if(hs===2){t=`부활 ${Math.ceil(a.hrT||0)}초`;sub=hd.name;pg=1-(a.hrT||0)/HERO_RESP;dis=true;cls='cd'}
+ else if(hs===2){t=`부활 ${Math.ceil(a.hrT||0)}초`;sub=hd.name;pg=1-(a.hrT||0)/hResp(a);dis=true;cls='cd'}
  else{t=a.age<HERO_AGE?`🔒 ${HERO_AGE}시대`:`💰${HERO_COST}`;sub=`영웅 ${hd.name}`;pg=a.age<HERO_AGE?0:Math.min(1,a.gold/HERO_COST);dis=a.age<HERO_AGE||a.gold<HERO_COST;cls='buy'}
  setT($('heroT'),t);setT($('heroS'),sub);const pv=Math.round(pg*100)+'%';if(hb._pg!==pv){hb._pg=pv;hb.style.setProperty('--pg',pv)}if(hb.className!==cls)hb.className=cls;hb.disabled=dis;
  const src=pxSrc(uPx(hd));if($('heroI')._s!==src){$('heroI')._s=src;$('heroI').src=src}}
